@@ -1,18 +1,20 @@
 # Notice
 
-`z502-precapture-c103` — Nikon Z50II (C1.03) C15/C30 14-bit TicoRAW Pre-Capture (`V1.1`) & All-Profile Smooth Battery Percentage HUD (`v18`).
+`z502-precapture-c103` — Nikon Z50II (C1.03) C15/C30 14-bit TicoRAW Pre-Capture (`V1.1`), All-Profile Smooth Battery Percentage HUD (`v18`), and Source-Only AF Subject-Detection & Model Upgrade Builder (`v2.0`).
 
 ## License
 
 Licensed under the **GNU Affero General Public License v3.0 or later** (`AGPL-3.0-or-later`, unmodified text in `LICENSE`).
 
-Every `.c`, `.S`, `.ld`, and `.py` source file carries its copyright and `SPDX-License-Identifier: AGPL-3.0-or-later` notice, which must be preserved in all redistributions and derivative works along with full source disclosure (`src/a2/`, `tools/`, `config/`, and `tests/`).
+Every `.c`, `.S`, `.ld`, and `.py` source file in this repository carries its copyright and `SPDX-License-Identifier: AGPL-3.0-or-later` notice, which must be preserved in all redistributions and derivative works along with full source disclosure (`src/`, `tools/`, `config/`, and `tests/`).
 
 ## Attribution, Acknowledgements & Upstream License Boundaries
 
-Sincere thanks to the open-source authors and projects whose research, ideas, and external tools made this Z50II plugin possible. All code in this repository is clean-room original code written for Nikon Z50II C1.03, keeping strict license separation from non-AGPL upstream projects:
+Sincere thanks to the open-source authors and projects whose research and tools made this Z50II plugin possible. **All files stored in this repository are clean-room original code or pure compatibility descriptors; third-party binary arenas and neural network weights are NOT redistributed here and must be supplied locally by the user from their respective upstream repositories:**
 
 - **[RdWing/z63patch](https://github.com/RdWing/z63patch)** (`AGPL-3.0`): Inspired the Table-Free 5-Hook A2 Pre-Capture design (`mark` / `keep` / `re-store` / `fill` / `release` lifecycle).
+- **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)** (`GPL-3.0`, compatible with `AGPL-3.0-or-later` under GPLv3 §13): Source of the external Z8 `data/arena_v35.bin` Single-Point AF arena (relocated locally at build time via `tools/build_af_combo.py --z8-arena`) and `docs/06-dynamic-area.md` Dynamic-Area AF gate research. Neither `arena_v35.bin` nor any upstream `.bin` is bundled in this repository.
+- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)**: Optional external source for `PCNNP744_V4/V3/V2.BIN`, `PCNNP740.BIN`, and `PCNNP754.BIN` subject-detection weights supplied locally via `tools/build_af_combo.py --e7-models`. No model weights or binaries from `expeed7-models` are redistributed in this repository.
 - **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** (`CC BY-NC-SA 4.0` + commercial photography exception): Informed TicoRAW CBR length estimation, Adobe Camera Raw `0xC7D5` compatibility fields, preview `SubIFD` layout, and documentation layout. Conceptual/format reference only; zero `CC BY-NC-SA` code is copied into this repository.
 - **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** (`GPL-3.0-only`): Foundational Z-series firmware research and ecosystem context. Reference only; zero `GPL-3.0-only` code is copied into this repository.
 - **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** & `ZFlashCore` (`CC BY-NC-SA 4.0`): External SAPLUGIN v6 format specification and end-user GUI/CLI flashing tool (`anyz.cam`). Invoked strictly externally; no `ZFlashCore` source code is bundled here.
@@ -20,10 +22,10 @@ Sincere thanks to the open-source authors and projects whose research, ideas, an
 ## Firmware, Anti-Circumvention & Intellectual Property Boundary
 
 - No rights to Nikon trademarks, firmware, cryptographic keys, or proprietary vendor binaries are claimed or granted. This project is not affiliated with, endorsed, or supported by Nikon Corporation or Adobe Inc.
-- **No Nikon firmware images, decryption keys, exploits, or bypass/decryption tools are included or distributed.** Users must supply their own camera hardware and legally obtained stock C1.03 EG payload (`eg2295_0103d0.bi`).
-- Prebuilt `.zplugin` packages use the SAPLUGIN v6 differential patch format: each package stores only the patch metadata (record offsets, lengths, CRC-32/SHA-256 verification digests) and the newly authored/modified bytes — **zero unmodified stock Nikon firmware bytes are redistributed**.
-- All `.bin` NOR sector dumps, raw `.NEF`/`.DNG` captures, decrypted `.bi` images, and compiled build outputs are excluded via `.gitignore` and omitted from releases.
-- Minimal 4-byte instruction words and addresses in `config/` and `src/a2/` represent purely functional interface compatibility points needed to verify stock C1.03 identity before patching (fail-closed safety guard).
+- **No Nikon firmware images, decryption keys, exploits, bypass tools, upstream binary arenas, or model weights are included or distributed in this repository.** Users must supply their own camera hardware, legally obtained stock C1.03 EG payload (`eg2295_0103d0.bi`), and any external upstream inputs (`arena_v35.bin`, `expeed7-models`) locally when building optional AF upgrades.
+- Prebuilt `.zplugin` packages in `releases/v1.1-combo-c15c30-battv18-20261215/` use the exact differential SAPLUGIN v6 format (`0` unmodified stock Nikon firmware bytes redistributed; built strictly from clean-room `AGPL-3.0-or-later` sources in `src/a2/` and `tools/`).
+- All `.bin` NOR sector dumps, raw `.NEF`/`.DNG` captures, decrypted `.bi` images, and compiled build outputs are excluded via `.gitignore`.
+- Minimal 4-byte instruction words and addresses in `config/` and `src/` represent purely functional interface compatibility points needed to verify stock C1.03 identity before patching (fail-closed safety guard).
 - Users are solely responsible for ensuring that downloading, compiling, and using hardware patches complies with applicable laws in their jurisdiction (including copyright, interoperability, and anti-circumvention rules).
 
 ## Warranty

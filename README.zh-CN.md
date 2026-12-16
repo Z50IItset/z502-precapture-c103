@@ -1,15 +1,19 @@
 <p align="right"><a href="README.md">English</a> | <b>简体中文</b></p>
 
-# z502-precapture-c103 — Nikon Z50II C15/C30 14-bit RAW 预拍摄与实验性电量百分比插件
+# z502-precapture-c103 — Nikon Z50II C15/C30 14-bit RAW 预拍摄、电量百分比及单点/动态 AF 与模型升级构建器
 
-适用于 **Nikon Z50II 原厂固件 C1.03**（`eg2295_0103d0.bi`）的持久化 NOR 固件补丁（`.zplugin`，SAPLUGIN v6，通过 `ZFlashKit` / SAPP 刷入与一键恢复）。
+适用于 **Nikon Z50II 原厂固件 C1.03**（`eg2295_0103d0.bi`）的持久化 NOR 固件补丁（`.zplugin`，SAPLUGIN v6，通过 `ZFlashKit` / SAPP 刷入与一键恢复）与洁净室源码构建套件。
 
-封版合体包 `Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin` 将两项功能无冲突合并（同时提供独立单功能包）：
+- **封版预编译发布包（`v1.1`，[`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)）：** **预拍摄 `V1.1` + 电量 `v18`** 零冲突合体包（严格 0 字节原厂固件副本，纯源码可复现）。
+- **纯源码 AF 升级构建器（`v2.0`，`tools/build_af_combo.py` + `src/af/` + `config/c103-af-singlepoint-dyn-map.json`）：** 在 `V1.1 + v18` 基础上叠加 **单点 AF 主体侦测**、**动态区域 AF (S/M/L) 主体侦测** 与可选 **EXPEED 7 IPU 模型（鸟类 `744 V4/V3/V2`、动物 `740`、飞机 `754`）**，供用户本地结合自备原厂固件与上游开源仓库合成个人 `.zplugin` *（为严守开源协议与版权边界，本仓库不托管任何第三方二进制或神经网络权重，见 [NOTICE.md](NOTICE.md)）*。
 
-| 模式 / 位置 | Z50II 原厂固件 (C1.03) | 合体补丁 (`V1.1 + v18`) |
+| 模式 / 功能 | Z50II 原厂固件 (C1.03) | `V1.1 + v18` *(预编译)* / `v2.0` *(本地构建)* |
 |---|---|---|
 | **C15 / C30**（高速画面捕捉+） | 15 / 30 fps，**仅支持 JPEG**（预拍设置 `d3` `0.3 / 0.5 / 1.0 s`） | **15 / 30 fps 原生 `.NEF`（14-bit TicoRAW HE）**，含完整预览槽（`subIFD0`/`subIFD2`），支持预拍（实测 `AUTO` / `U2` 1 s、C30 1 s），**Adobe Camera Raw 原生直开** |
 | **电量百分比** *(尝鲜 / 实验参考)* | 仅 5 格电池图标 | 拍照 LCD/EVF 与录像 LCD/EVF 原电池位替换为**基于电压推算的平滑 `XX%`**（`0..100%`） |
+| **单点 AF 主体侦测** | 不支持主体侦测 | **单点 AF 主体侦测 + 双框共存** *(经 `tools/build_af_combo.py` 构建)* |
+| **动态区域 AF (S / M / L)** | 不支持主体侦测 | **动态区域 AF (S / M / L) 主体侦测**且保留原生动态框与辅助点（`S`/`M` 锁眼部小框，`L` 显示头/身大框） *(经 `tools/build_af_combo.py` 构建)* |
+| **EXPEED 7 对焦模型** | 原厂 C1.03 权重 | 升级 **鸟类（`744 V4/V3/V2`）、动物（`740`）、飞机（`754`）** IPU 模型（`0.0 ms` 额外延迟；自动 `QDATA` 保持原厂不变） *(经 `tools/build_af_combo.py` 构建)* |
 
 > [!WARNING]
 > `.zplugin` 会修改非易失性 SPI NOR 闪存（`64 KiB` 扇区）并以 EL1 最高权限运行。
@@ -18,12 +22,13 @@
 
 ---
 
-## 实机已验证 vs 离线实验边界
+## 实机已验证 vs 纯源码构建边界
 
-- **封版实机验证范围（`releases/v1.1-combo-c15c30-battv18-20261215/`）：**
-  - **预拍摄 `V1.1`**：基于无表 5 钩子 A2 架构解锁 C15（`15 fps`）+ C30（`30 fps`）14-bit RAW 预拍。真机已实测通过 C15（`AUTO` 与 `U2` 模式 `1 s` 预拍）、C30（`1 s` 预拍）、机内回放放大、Adobe Camera Raw 原生直开，以及 14-bit 色阶连续性。
-  - **电量百分比 `v18` *(以尝试/参考为主)***：四模显示已验证全部正常（拍照 LCD / 拍照 EVF / 录像 LCD / 录像 EVF）；**但该功能是通过读取端电压（`F3EC`）查表估算，并无硬件库仑计 SoC 支持，受负载压降、温度与电池老化差异影响，准确度有限，请以尝试与参考为主。如社区有更好的电压/负载补偿或电量读取方案，非常欢迎提交 PR 或建议！**
-  - **合体包（`V1.1 + v18`）**：将 A2 载荷重定位至 `0x401ac000`，与 `0x401a0000` 的 `v18` `0 字节`重叠（共 13 个 NOR 单元）。已完成写后 `13/13` 单元只读回读（`diff = 0`）封版验证。
+- **封版实机验证 `v1.1` 发布包（`releases/v1.1-combo-c15c30-battv18-20261215/`）：**
+  - **预拍摄 `V1.1`**、**电量百分比 `v18` *(尝鲜参考)*** 与 **`V1.1 + v18` 合体包**（13 单元、632 records、0 字节未修改原厂固件、`13/13` 回读 `diff = 0`）。
+- **实机验证的纯源码 `v2.0` AF 构建器（`tools/build_af_combo.py`、`src/af/`、`config/c103-af-singlepoint-dyn-map.json`）：**
+  - 在 `V1.1 + v18` 基础上合入 **单点 AF 主体侦测**（`0x401E4000`）、**动态区域 AF (S/M/L)**（`0x401E5DC0`，原创 `src/af/dynappend.S` + `D1..D6` + `S1` mode-2 放行）与可选 **EXPEED 7 专用模型（鸟类 `744 V4/V3/V2` / 动物 `740` / 飞机 `754`）**。
+  - 已在 Z50II C1.03 真机刷入本地构建的 91 单元 5 合 1 包（`Bird V4`）并实测通过：`AF-C` 单点双框、动态区域 `S/M` 锁眼小框 + `L` 头/身大框（保留辅助点）、升级后鸟类/动物/飞机模型、C15/C30 RAW 预拍与四模电量百分比。由于本仓库严守纯 `AGPL-3.0-or-later` 源码合规且不分发第三方二进制/权重，请在本地运行 `tools/build_af_combo.py` 生成 `.zplugin`。详见 [docs/af-singlepoint-dyn-models.zh-CN.md](docs/af-singlepoint-dyn-models.zh-CN.md)。
 - **离线实验扩展（当前 `src/a2/` 中的 `V1.2`）：**
   - 当前 `src/a2/` 还包含 `a2_pre_count` 扩展（`V1.2`，将 `d3` 的 `Max` 档改为 C15 `3 s` 45 帧 / C30 `2 s` 60 帧 + 菜单文本替换）。`V1.2` 仅在离线 Unicorn 仿真通过 `32/32` 用例，**尚未真机实测**，也**不包含在 `V1.1 + v18` 封版发布包内**。
 
@@ -65,11 +70,12 @@
 
 ## 安装与一键恢复原厂
 
-封版包可从本仓库 GitHub Releases 页面或 [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md) 获取：
+预编译纯洁净室 `.zplugin` 包位于 [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)：
 
-- **推荐主力合体包：** `Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`（`23,566 B`，13 单元）
-- **独立预拍包（仅 `V1.1`，如不需要电压百分比推荐此包）：** `standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin`（`6,444 B`，5 单元）
+- **主力合体包（`V1.1 + v18`）：** `Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`（`23,566 B`，13 单元）
+- **独立预拍包（仅 `V1.1`，保留原厂电池图标）：** `standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin`（`6,444 B`，5 单元）
 - **独立电量包（仅 `v18` 尝鲜）：** `standalone/Z50II-C103-Battery-Icon-Pct-AllProfiles-v18.zplugin`（`17,378 B`，9 单元）
+- **完整 AF 升级（单点 + 动态区域 AF S/M/L + 升级模型 + `V1.1` + `v18`）：** 请按下方构建命令在本地通过 `tools/build_af_combo.py` 一键合成（详见 [docs/af-singlepoint-dyn-models.zh-CN.md](docs/af-singlepoint-dyn-models.zh-CN.md)）。
 
 ### 方式一：使用 ZFlashKit 图形界面直接安装（推荐）
 
@@ -130,6 +136,12 @@ python tools/build_combo.py --eg /path/to/eg2295_0103d0.bi --out build/combo
 
 # 4. 运行 27 项 A2 Unicorn 离线全链仿真测试
 python tests/test_a2_unicorn_b2.py
+
+# 5. 本地构建与校验 v2.0 对焦增强合体包（需本地克隆对应上游仓库）
+python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --out build/af_code --emit-zplugin Z50II-C103-COMBO-PreCapV11-BattV18-SinglePointAF-DynAF.zplugin
+python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --ipu-keys 740,744,754 --bird v4 --out build/af_v4 --emit-zplugin Z50II-C103-COMBO-PreCapV11-BattV18-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754.zplugin
+python tests/test_dynappend_unicorn.py
+python tests/test_af_combo_verify.py
 ```
 
 ---
@@ -145,6 +157,9 @@ python tests/test_a2_unicorn_b2.py
 | Z50II C1.03 真机 — **C30（`30 fps`，1 s 预拍）**（`V1.1`） | **实机通过** |
 | Z50II C1.03 真机 — **电量百分比 `v18`**：拍照 LCD/EVF、录像 LCD/EVF 显示正常 *(基于电压估算，精度有限)* | **显示通过** |
 | **合体包 `V1.1 + v18` `.zplugin`** 刷写（13 单元、632 records、3,086 B）→ `13/13` 回读 `diff = 0` & `HISTORY ACTIVE, revertable=yes` | **已封版验证** |
+| `tests/test_dynappend_unicorn.py`（动态区域 AF 显示尾钩 Unicorn 仿真：S/M/L 追加、0 检出透传、边界分支） | **通过 (3/3 组)** |
+| `tests/test_af_combo_verify.py`（本地从纯源码构建并双向回放校验 `v2.0` 纯代码版与 `Bird V4` 5 合 1 `.zplugin`） | **通过** |
+| Z50II C1.03 真机 — **本地构建 `v2.0` 5 合 1（`Bird V4`，91 单元）**：单点 AF 双框（`AF-C`）、动态区域 `S/M` 眼部框 + `L` 头/身大框（保留辅助点）、鸟类 `744 V4`/动物 `740`/飞机 `754`、预拍 `V1.1`、电量 `v18` | **实机通过** |
 
 **尚未真机实测：** `V1.2` 扩展预拍时长（`a2_pre_count` 实现的 C15 `3 s` / C30 `2 s`）。
 
@@ -165,6 +180,8 @@ python tests/test_a2_unicorn_b2.py
 本项目得益于以下开源项目与研究者的无私分享与工具支持，在此谨致以诚挚感谢：
 
 - **[RdWing/z63patch](https://github.com/RdWing/z63patch)** — 提供了无表 5 钩子 A2 预拍摄生命周期架构（`mark` / `keep` / `re-store` / `fill` / `release`）的核心思路。
+- **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)** — 提供了单点 AF 主体侦测竞技场、双框共存桩及 `06-dynamic-area.md` 动态区域 AF 研究成果（已重定位并适配至 Z50II C1.03）。
+- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** — 提供了重新训练的 EXPEED 7 主体侦测 IPU 权重（`PCNNP744_V4/V3/V2.BIN`、`PCNNP740.BIN`、`PCNNP754.BIN`）与评测基准方法。
 - **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** — 提供了 TicoRAW CBR 长度估算、Adobe Camera Raw `0xC7D5` 兼容字段（`tag 0x000b` / `0x000d`）、`SubIFD` 预览槽结构与项目文档编写规范参考。
 - **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** — 尼康 Z 系列固件研究与补丁工具链基础设施参考。
 - **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)**（`ZFlashCore`）— 提供了 SAPLUGIN v6 `.zplugin` 差分包格式、SAPP 服务引导与一键图形化安装/恢复工具。
