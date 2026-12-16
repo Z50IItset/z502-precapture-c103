@@ -1,0 +1,30 @@
+# Nikon firmware, NOR sector dumps, sample captures, and session artifacts
+*.bi
+*.bin
+*.nef
+*.NEF
+*.dng
+*.DNG
+*.raw
+*.qcow2
+sessions/
+releases/*/stock-preimages-*/
+firmware/
+
+# Dry-run & temporary build outputs
+build/
+*.dryrun
+*.dryrun.json
+*.o
+*.elf
+*.disasm
+*.log
+*.tmp
+
+# Python / OS noise
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+._*

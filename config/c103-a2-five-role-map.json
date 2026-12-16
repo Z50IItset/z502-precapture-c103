@@ -1,0 +1,1750 @@
+{
+  "schema": "z50ii-c103-a2-five-role-map/1",
+  "phase": "A",
+  "created_date": "2026-12-15",
+  "evidence_policy": {
+    "primary_source": "C1.03 EG original image bytes",
+    "c102_usage": "C1.02 and old plan are search hypotheses only; no conclusion or address is imported without C1.03 byte verification",
+    "device_actions": 0,
+    "firmware_writes": 0,
+    "plugin_build_or_install": 0
+  },
+  "firmware": {
+    "filename": "eg2295_0103d0.bi",
+    "relative_path_from_plugin_root": "../../firmware/Z50_2_0103/eg2295_0103d0.bi",
+    "size_bytes": 80017781,
+    "sha256": "824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8",
+    "base_va": "0x40160000",
+    "file_offset_formula": "VA - 0x40160000",
+    "nor_va_base": "0x40000000",
+    "nor_offset_formula": "VA - 0x40000000",
+    "index_path": "sessions/c103-baseline-20261211/eg-c103.fwidx",
+    "index_role": "address-navigation aid; mapped instructions are independently checked against the raw image"
+  },
+  "roles": {
+    "mark": {
+      "status": "mapped; C15 caller not uniquely resolved by static evidence",
+      "target_va": "0x40f516d0",
+      "target_role": "original member/ID record constructor candidate",
+      "abi": {
+        "x0": "request",
+        "x1": "caller-provided member/count record pointer",
+        "x2": "caller-provided ID/member record pointer",
+        "request_plus_0x18": "M",
+        "request_plus_0x20": "Q (address used by the C1.03 request builder is M+0x264)"
+      },
+      "direct_caller_count": 7,
+      "call_sites": [
+        {
+          "call_va": "0x40f510c4",
+          "target_va": "0x40f516d0",
+          "instruction_word": "0x94000183",
+          "description": "x0=sp request; x2=x21. 同一调用路径在 C1.03 写 M+0x178/+0x17c；最强 C15 候选。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40f510c4",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40f510b0",
+                "word": "0xfd0017e0"
+              },
+              {
+                "va": "0x40f510b4",
+                "word": "0xaa1503e2"
+              },
+              {
+                "va": "0x40f510b8",
+                "word": "0x2900a7ec"
+              },
+              {
+                "va": "0x40f510bc",
+                "word": "0x390003ea"
+              },
+              {
+                "va": "0x40f510c0",
+                "word": "0xf90013e8"
+              },
+              {
+                "va": "0x40f510c4",
+                "word": "0x94000183"
+              },
+              {
+                "va": "0x40f510c8",
+                "word": "0x2f00e5e0"
+              },
+              {
+                "va": "0x40f510cc",
+                "word": "0xf942ca68"
+              },
+              {
+                "va": "0x40f510d0",
+                "word": "0x9e660009"
+              },
+              {
+                "va": "0x40f510d4",
+                "word": "0xd360fd2a"
+              },
+              {
+                "va": "0x40f510d8",
+                "word": "0xb9011909"
+              }
+            ]
+          }
+        },
+        {
+          "call_va": "0x40f514b4",
+          "target_va": "0x40f516d0",
+          "instruction_word": "0x94000087",
+          "description": "栈上 request；x2=x20；随后读取当前 M 并写 M+0x118/+0x11c。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40f514b4",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40f514a0",
+                "word": "0xfd001be0"
+              },
+              {
+                "va": "0x40f514a4",
+                "word": "0xaa1403e2"
+              },
+              {
+                "va": "0x40f514a8",
+                "word": "0x2901a7ec"
+              },
+              {
+                "va": "0x40f514ac",
+                "word": "0x390023ea"
+              },
+              {
+                "va": "0x40f514b0",
+                "word": "0xf90017e8"
+              },
+              {
+                "va": "0x40f514b4",
+                "word": "0x94000087"
+              },
+              {
+                "va": "0x40f514b8",
+                "word": "0xd29ebb89"
+              },
+              {
+                "va": "0x40f514bc",
+                "word": "0xf942ca68"
+              },
+              {
+                "va": "0x40f514c0",
+                "word": "0xf2a05249"
+              },
+              {
+                "va": "0x40f514c4",
+                "word": "0xf2c00149"
+              },
+              {
+                "va": "0x40f514c8",
+                "word": "0xf2e00009"
+              }
+            ]
+          }
+        },
+        {
+          "call_va": "0x40f5698c",
+          "target_va": "0x40f516d0",
+          "instruction_word": "0x97ffeb51",
+          "description": "request=sp+0x130；x1=x21+0x14；x2=x21+0x28。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40f5698c",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40f56978",
+                "word": "0x9104c3e0"
+              },
+              {
+                "va": "0x40f5697c",
+                "word": "0x7100011f"
+              },
+              {
+                "va": "0x40f56980",
+                "word": "0x1a8a07f3"
+              },
+              {
+                "va": "0x40f56984",
+                "word": "0xb9000133"
+              },
+              {
+                "va": "0x40f56988",
+                "word": "0xb90163f3"
+              },
+              {
+                "va": "0x40f5698c",
+                "word": "0x97ffeb51"
+              },
+              {
+                "va": "0x40f56990",
+                "word": "0xd29ebb89"
+              },
+              {
+                "va": "0x40f56994",
+                "word": "0xb9400a8a"
+              },
+              {
+                "va": "0x40f56998",
+                "word": "0xf2a05249"
+              },
+              {
+                "va": "0x40f5699c",
+                "word": "0xf942caa8"
+              },
+              {
+                "va": "0x40f569a0",
+                "word": "0xf2c00149"
+              }
+            ]
+          }
+        },
+        {
+          "call_va": "0x40f56ae0",
+          "target_va": "0x40f516d0",
+          "instruction_word": "0x97ffeafc",
+          "description": "request=sp+0x130；x1=x29+0x1a4；x2=x29+0x1cc。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40f56ae0",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40f56acc",
+                "word": "0x9104c3e0"
+              },
+              {
+                "va": "0x40f56ad0",
+                "word": "0x7100011f"
+              },
+              {
+                "va": "0x40f56ad4",
+                "word": "0x1a8907f4"
+              },
+              {
+                "va": "0x40f56ad8",
+                "word": "0xb9000274"
+              },
+              {
+                "va": "0x40f56adc",
+                "word": "0xb90163f4"
+              },
+              {
+                "va": "0x40f56ae0",
+                "word": "0x97ffeafc"
+              },
+              {
+                "va": "0x40f56ae4",
+                "word": "0xf942caa8"
+              },
+              {
+                "va": "0x40f56ae8",
+                "word": "0xb940030a"
+              },
+              {
+                "va": "0x40f56aec",
+                "word": "0xb9648509"
+              },
+              {
+                "va": "0x40f56af0",
+                "word": "0xb9011d14"
+              },
+              {
+                "va": "0x40f56af4",
+                "word": "0xb901190a"
+              }
+            ]
+          }
+        },
+        {
+          "call_va": "0x40f5733c",
+          "target_va": "0x40f516d0",
+          "instruction_word": "0x97ffe8e5",
+          "description": "request=sp+0x130；x1=x22-0xb4；x2=x22。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40f5733c",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40f57328",
+                "word": "0xb90163fa"
+              },
+              {
+                "va": "0x40f5732c",
+                "word": "0x97e49f18"
+              },
+              {
+                "va": "0x40f57330",
+                "word": "0xd102d2c1"
+              },
+              {
+                "va": "0x40f57334",
+                "word": "0x9104c3e0"
+              },
+              {
+                "va": "0x40f57338",
+                "word": "0xaa1603e2"
+              },
+              {
+                "va": "0x40f5733c",
+                "word": "0x97ffe8e5"
+              },
+              {
+                "va": "0x40f57340",
+                "word": "0xf94003a8"
+              },
+              {
+                "va": "0x40f57344",
+                "word": "0xb940032a"
+              },
+              {
+                "va": "0x40f57348",
+                "word": "0xb9648509"
+              },
+              {
+                "va": "0x40f5734c",
+                "word": "0xb9011d1a"
+              },
+              {
+                "va": "0x40f57350",
+                "word": "0xb901190a"
+              }
+            ]
+          }
+        },
+        {
+          "call_va": "0x40f57480",
+          "target_va": "0x40f516d0",
+          "instruction_word": "0x97ffe894",
+          "description": "request=sp+0x130；调用前清零 x1/x2 指向的记录。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40f57480",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40f5746c",
+                "word": "0x2900fc5f"
+              },
+              {
+                "va": "0x40f57470",
+                "word": "0xb900005f"
+              },
+              {
+                "va": "0x40f57474",
+                "word": "0xf900abe8"
+              },
+              {
+                "va": "0x40f57478",
+                "word": "0xfd00afe0"
+              },
+              {
+                "va": "0x40f5747c",
+                "word": "0xb90163ea"
+              },
+              {
+                "va": "0x40f57480",
+                "word": "0x97ffe894"
+              },
+              {
+                "va": "0x40f57484",
+                "word": "0xf94003b6"
+              },
+              {
+                "va": "0x40f57488",
+                "word": "0xd2877e08"
+              },
+              {
+                "va": "0x40f5748c",
+                "word": "0xd29ebb89"
+              },
+              {
+                "va": "0x40f57490",
+                "word": "0xf2a079c8"
+              },
+              {
+                "va": "0x40f57494",
+                "word": "0xf2a05249"
+              }
+            ]
+          }
+        },
+        {
+          "call_va": "0x40f60398",
+          "target_va": "0x40f516d0",
+          "instruction_word": "0x97ffc4ce",
+          "description": "x1=x19+0x14；该路径不单独据此判为 C15。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40f60398",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40f60384",
+                "word": "0xfd400140"
+              },
+              {
+                "va": "0x40f60388",
+                "word": "0xb9411d0a"
+              },
+              {
+                "va": "0x40f6038c",
+                "word": "0xf90017e9"
+              },
+              {
+                "va": "0x40f60390",
+                "word": "0xfd001be0"
+              },
+              {
+                "va": "0x40f60394",
+                "word": "0xb9003bea"
+              },
+              {
+                "va": "0x40f60398",
+                "word": "0x97ffc4ce"
+              },
+              {
+                "va": "0x40f6039c",
+                "word": "0xd29ebb89"
+              },
+              {
+                "va": "0x40f603a0",
+                "word": "0xf942ca68"
+              },
+              {
+                "va": "0x40f603a4",
+                "word": "0xf2a05249"
+              },
+              {
+                "va": "0x40f603a8",
+                "word": "0xf2c00149"
+              },
+              {
+                "va": "0x40f603ac",
+                "word": "0xf2e00009"
+              }
+            ]
+          }
+        }
+      ],
+      "target_entry_guard": {
+        "kind": "instruction_guard",
+        "focus_va": "0x40f516d0",
+        "before_instructions": 5,
+        "after_instructions": 5,
+        "instructions": [
+          {
+            "va": "0x40f516bc",
+            "word": "0xa94453f5"
+          },
+          {
+            "va": "0x40f516c0",
+            "word": "0xa9435bf7"
+          },
+          {
+            "va": "0x40f516c4",
+            "word": "0xf94013f8"
+          },
+          {
+            "va": "0x40f516c8",
+            "word": "0x910183ff"
+          },
+          {
+            "va": "0x40f516cc",
+            "word": "0x14031b40"
+          },
+          {
+            "va": "0x40f516d0",
+            "word": "0xd10103ff"
+          },
+          {
+            "va": "0x40f516d4",
+            "word": "0xa9015bf7"
+          },
+          {
+            "va": "0x40f516d8",
+            "word": "0xa90253f5"
+          },
+          {
+            "va": "0x40f516dc",
+            "word": "0xa9037bf3"
+          },
+          {
+            "va": "0x40f516e0",
+            "word": "0xaa0003f3"
+          },
+          {
+            "va": "0x40f516e4",
+            "word": "0xd287db16"
+          }
+        ]
+      },
+      "c15_entry": {
+        "status": "unresolved",
+        "strongest_candidate_call_va": "0x40f510c4",
+        "candidate_basis": [
+          "its containing C1.03 path writes P+0x178 and P+0x17c from P=[R+0x590]",
+          "the same path prepares request Q from M+0x264 before the mark call",
+          "0x40f417c0 branches to 0x40f50b30, but the upstream indirect entry and current-mode condition are not statically closed"
+        ],
+        "safe_complete_coverage_call_vas": [
+          "0x40f510c4",
+          "0x40f514b4",
+          "0x40f5698c",
+          "0x40f56ae0",
+          "0x40f5733c",
+          "0x40f57480",
+          "0x40f60398"
+        ],
+        "admission_filter": [
+          "require C1.03 HSFC_MODE at 0x0a03ce7a48 to equal 6 (C15 interpretation; read instruction at 0x40f63590)",
+          "require request.M == active_R+0x590 and request.Q == request.M+0x264 for the same frame generation",
+          "require active_S == [R+0x4a0] and active_E == [R+0x540], with valid, non-null pointers and the selector-specific descriptor layout",
+          "at each of the seven callsites validate the caller-specific x1/x2 record identity; if the frame or record identity is not proven, pass through unchanged",
+          "preserve original x0/x1/x2 and call the C1.03 target exactly once; preserve its return value"
+        ],
+        "non_c15_behavior": "pass through unchanged"
+      }
+    },
+    "keep": {
+      "status": "C1.03 handoff callsite mapped",
+      "target_va": "0x4101f3e0",
+      "resolved_implementation_va": "0x410185c8",
+      "call_sites": [
+        {
+          "call_va": "0x40e74760",
+          "target_va": "0x4101f3e0",
+          "instruction_word": "0x9406ab20",
+          "description": "R=x23；x0=E=[R+0x540]；非空路径调用 RING_FREE。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40e74760",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40e7474c",
+                "word": "0x2a1f03e0"
+              },
+              {
+                "va": "0x40e74750",
+                "word": "0x97ff78ca"
+              },
+              {
+                "va": "0x40e74754",
+                "word": "0xf972b268"
+              },
+              {
+                "va": "0x40e74758",
+                "word": "0xb5000088"
+              },
+              {
+                "va": "0x40e7475c",
+                "word": "0xf942a2e0"
+              },
+              {
+                "va": "0x40e74760",
+                "word": "0x9406ab20"
+              },
+              {
+                "va": "0x40e74764",
+                "word": "0xf902a2ff"
+              },
+              {
+                "va": "0x40e74768",
+                "word": "0x910003e0"
+              },
+              {
+                "va": "0x40e7476c",
+                "word": "0x97f82123"
+              },
+              {
+                "va": "0x40e74770",
+                "word": "0x910023e0"
+              },
+              {
+                "va": "0x40e74774",
+                "word": "0x910003e1"
+              }
+            ]
+          }
+        }
+      ],
+      "save_slot_va": "[current handoff SP]",
+      "after_call_original_action": "str xzr,[x23,#0x540] at 0x40e74764",
+      "contract": "Only the admitted C15 frame may save E to [SP] and skip this RING_FREE call; all other frames pass through."
+    },
+    "re_store": {
+      "status": "C1.03 handoff timer site mapped",
+      "target_va": "0x40c7cbf8",
+      "call_sites": [
+        {
+          "call_va": "0x40e7476c",
+          "target_va": "0x40c7cbf8",
+          "instruction_word": "0x97f82123",
+          "description": "x0=SP；target reads CNTPCT_EL0, converts the value, then stores to [x0].",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40e7476c",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40e74758",
+                "word": "0xb5000088"
+              },
+              {
+                "va": "0x40e7475c",
+                "word": "0xf942a2e0"
+              },
+              {
+                "va": "0x40e74760",
+                "word": "0x9406ab20"
+              },
+              {
+                "va": "0x40e74764",
+                "word": "0xf902a2ff"
+              },
+              {
+                "va": "0x40e74768",
+                "word": "0x910003e0"
+              },
+              {
+                "va": "0x40e7476c",
+                "word": "0x97f82123"
+              },
+              {
+                "va": "0x40e74770",
+                "word": "0x910023e0"
+              },
+              {
+                "va": "0x40e74774",
+                "word": "0x910003e1"
+              },
+              {
+                "va": "0x40e74778",
+                "word": "0x97f82127"
+              },
+              {
+                "va": "0x40e7477c",
+                "word": "0xd295b588"
+              },
+              {
+                "va": "0x40e74780",
+                "word": "0xf2a07948"
+              }
+            ]
+          }
+        }
+      ],
+      "timer_store_instruction": {
+        "va": "0x40c7cc0c",
+        "word": "0xf9000008",
+        "description": "str x8,[x0]"
+      },
+      "contract": "Before the original timer call, restore the saved E from [SP] to R+0x540 only when the same admitted frame is active and the slot is empty; then execute the original timer function."
+    },
+    "fill": {
+      "status": "C1.03 RAW entry builder and post-call hooks mapped",
+      "target_va": "0x40e7ca98",
+      "direct_caller_count": 2,
+      "call_sites": [
+        {
+          "call_va": "0x40e7ca3c",
+          "target_va": "0x40e7ca98",
+          "instruction_word": "0x94000017",
+          "description": "x0=成员索引；x1=R；x2=[R+0x4a0]=S；x3=[R+0x4a8+stride]；x4=entry 输出。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40e7ca3c",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40e7ca28",
+                "word": "0xb86a6900"
+              },
+              {
+                "va": "0x40e7ca2c",
+                "word": "0x8b1b0e88"
+              },
+              {
+                "va": "0x40e7ca30",
+                "word": "0xf9425282"
+              },
+              {
+                "va": "0x40e7ca34",
+                "word": "0xaa1403e1"
+              },
+              {
+                "va": "0x40e7ca38",
+                "word": "0xf9425503"
+              },
+              {
+                "va": "0x40e7ca3c",
+                "word": "0x94000017"
+              },
+              {
+                "va": "0x40e7ca40",
+                "word": "0x2a0003f5"
+              },
+              {
+                "va": "0x40e7ca44",
+                "word": "0x321a03e0"
+              },
+              {
+                "va": "0x40e7ca48",
+                "word": "0x2a1f03e1"
+              },
+              {
+                "va": "0x40e7ca4c",
+                "word": "0x2a1f03e2"
+              },
+              {
+                "va": "0x40e7ca50",
+                "word": "0x2a1f03e3"
+              }
+            ]
+          },
+          "hook_va_after_call": "0x40e7ca40",
+          "hook_guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40e7ca40",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40e7ca2c",
+                "word": "0x8b1b0e88"
+              },
+              {
+                "va": "0x40e7ca30",
+                "word": "0xf9425282"
+              },
+              {
+                "va": "0x40e7ca34",
+                "word": "0xaa1403e1"
+              },
+              {
+                "va": "0x40e7ca38",
+                "word": "0xf9425503"
+              },
+              {
+                "va": "0x40e7ca3c",
+                "word": "0x94000017"
+              },
+              {
+                "va": "0x40e7ca40",
+                "word": "0x2a0003f5"
+              },
+              {
+                "va": "0x40e7ca44",
+                "word": "0x321a03e0"
+              },
+              {
+                "va": "0x40e7ca48",
+                "word": "0x2a1f03e1"
+              },
+              {
+                "va": "0x40e7ca4c",
+                "word": "0x2a1f03e2"
+              },
+              {
+                "va": "0x40e7ca50",
+                "word": "0x2a1f03e3"
+              },
+              {
+                "va": "0x40e7ca54",
+                "word": "0x94001bff"
+              }
+            ]
+          }
+        },
+        {
+          "call_va": "0x40e7cf58",
+          "target_va": "0x40e7ca98",
+          "instruction_word": "0x97fffed0",
+          "description": "第二条 builder 路径：x1=R；x2=[R+0x4a0]=S；x3=[R+0x4c8+stride]；x4=entry 输出。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40e7cf58",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40e7cf44",
+                "word": "0xb86a6900"
+              },
+              {
+                "va": "0x40e7cf48",
+                "word": "0x8b1c0e88"
+              },
+              {
+                "va": "0x40e7cf4c",
+                "word": "0xf9425282"
+              },
+              {
+                "va": "0x40e7cf50",
+                "word": "0xaa1403e1"
+              },
+              {
+                "va": "0x40e7cf54",
+                "word": "0xf9426503"
+              },
+              {
+                "va": "0x40e7cf58",
+                "word": "0x97fffed0"
+              },
+              {
+                "va": "0x40e7cf5c",
+                "word": "0x2a0003f6"
+              },
+              {
+                "va": "0x40e7cf60",
+                "word": "0x2a1503e0"
+              },
+              {
+                "va": "0x40e7cf64",
+                "word": "0x2a1f03e1"
+              },
+              {
+                "va": "0x40e7cf68",
+                "word": "0x2a1f03e2"
+              },
+              {
+                "va": "0x40e7cf6c",
+                "word": "0x2a1f03e3"
+              }
+            ]
+          },
+          "hook_va_after_call": "0x40e7cf5c",
+          "hook_guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40e7cf5c",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40e7cf48",
+                "word": "0x8b1c0e88"
+              },
+              {
+                "va": "0x40e7cf4c",
+                "word": "0xf9425282"
+              },
+              {
+                "va": "0x40e7cf50",
+                "word": "0xaa1403e1"
+              },
+              {
+                "va": "0x40e7cf54",
+                "word": "0xf9426503"
+              },
+              {
+                "va": "0x40e7cf58",
+                "word": "0x97fffed0"
+              },
+              {
+                "va": "0x40e7cf5c",
+                "word": "0x2a0003f6"
+              },
+              {
+                "va": "0x40e7cf60",
+                "word": "0x2a1503e0"
+              },
+              {
+                "va": "0x40e7cf64",
+                "word": "0x2a1f03e1"
+              },
+              {
+                "va": "0x40e7cf68",
+                "word": "0x2a1f03e2"
+              },
+              {
+                "va": "0x40e7cf6c",
+                "word": "0x2a1f03e3"
+              },
+              {
+                "va": "0x40e7cf70",
+                "word": "0x94001ab8"
+              }
+            ]
+          }
+        }
+      ],
+      "abi": {
+        "x0": "selected member/index",
+        "x1": "R",
+        "x2": "S=[R+0x4a0]",
+        "x3": "per-path input record",
+        "x4": "entry output object",
+        "callee_saved_setup": {
+          "x21": "x1/R",
+          "x20": "x2/S",
+          "x22": "x3",
+          "x19": "x4/entry"
+        }
+      },
+      "member_group": {
+        "count_field": "R+0x14",
+        "records_start": "R+0x1c",
+        "record_stride": 12,
+        "proof_vas": [
+          "0x40e7c970",
+          "0x40e7c9cc",
+          "0x40e7c9dc",
+          "0x40e7ca0c"
+        ]
+      },
+      "m_plus_0x2f4_layout_selector": {
+        "read_va": "0x40e7cba8",
+        "comparison_va": "0x40e7cbb8",
+        "branch_va": "0x40e7cbc4",
+        "value_1": {
+          "entry_plus_0x08": "S+0x938",
+          "entry_plus_0x10": "S+0x950",
+          "entry_plus_0x20": "0"
+        },
+        "value_not_1": {
+          "entry_plus_0x08": "S+0x120",
+          "entry_plus_0x10": "S+0x140",
+          "entry_plus_0x20": "S+0x100"
+        },
+        "interpretation": "selects descriptor source slots; it does not write P+0x178/P+0x17c in this builder"
+      },
+      "s_plus_0x58_layout": {
+        "status": "four qword values directly loaded; semantic field names remain opaque",
+        "base": "S=[R+0x4a0]",
+        "fields": [
+          {
+            "offset": "0x58",
+            "type": "u64",
+            "destination_register": "x8"
+          },
+          {
+            "offset": "0x60",
+            "type": "u64",
+            "destination_register": "x11"
+          },
+          {
+            "offset": "0x68",
+            "type": "u64",
+            "destination_register": "x10"
+          },
+          {
+            "offset": "0x70",
+            "type": "u64",
+            "destination_register": "x9"
+          }
+        ],
+        "load_vas": [
+          "0x40e74be8",
+          "0x40e74bec"
+        ]
+      },
+      "preview_pointer_lifecycle": "Builder requires non-null S. S slots are selected by M+0x2f4; no slot is read after the teardown clears R+0x4a0."
+    },
+    "release": {
+      "status": "C1.03 alternate teardown callsite mapped",
+      "target_va": "0x4101f3e0",
+      "resolved_implementation_va": "0x410185c8",
+      "call_sites": [
+        {
+          "call_va": "0x40e6fd14",
+          "target_va": "0x4101f3e0",
+          "instruction_word": "0x9406bdb3",
+          "description": "R=x19=entry x0；x0=[R+0x540]=E；call 后清 R+0x540。",
+          "guard": {
+            "kind": "instruction_guard",
+            "focus_va": "0x40e6fd14",
+            "before_instructions": 5,
+            "after_instructions": 5,
+            "instructions": [
+              {
+                "va": "0x40e6fd00",
+                "word": "0xb4000060"
+              },
+              {
+                "va": "0x40e6fd04",
+                "word": "0x9406acb4"
+              },
+              {
+                "va": "0x40e6fd08",
+                "word": "0xf9023a7f"
+              },
+              {
+                "va": "0x40e6fd0c",
+                "word": "0xf942a260"
+              },
+              {
+                "va": "0x40e6fd10",
+                "word": "0xb4000060"
+              },
+              {
+                "va": "0x40e6fd14",
+                "word": "0x9406bdb3"
+              },
+              {
+                "va": "0x40e6fd18",
+                "word": "0xf902a27f"
+              },
+              {
+                "va": "0x40e6fd1c",
+                "word": "0xf9413a60"
+              },
+              {
+                "va": "0x40e6fd20",
+                "word": "0xb4000060"
+              },
+              {
+                "va": "0x40e6fd24",
+                "word": "0x9406bfde"
+              },
+              {
+                "va": "0x40e6fd28",
+                "word": "0xf9013a7f"
+              }
+            ]
+          }
+        }
+      ],
+      "teardown_order": [
+        {
+          "offset": "0x470",
+          "release_call_va": "0x40e6fd04",
+          "clear_va": "0x40e6fd08",
+          "target_va": "0x4101afd4"
+        },
+        {
+          "offset": "0x540",
+          "release_call_va": "0x40e6fd14",
+          "clear_va": "0x40e6fd18",
+          "target_va": "0x4101f3e0"
+        },
+        {
+          "offset": "0x4a0",
+          "release_call_va": "0x40e6fe30",
+          "clear_va": "0x40e6fe38",
+          "target_va": "0x4101a324"
+        }
+      ],
+      "lifetime_conclusion": "R+0x470 and S=[R+0x4a0] are separate pointer slots with distinct release functions; this teardown clears/frees +0x470, then E at +0x540, then S at +0x4a0. Do not infer aliasing or use S after the +0x4a0 destructor."
+    }
+  },
+  "instruction_evidence": [
+    {
+      "va": "0x40f516d0",
+      "word": "0xd10103ff",
+      "claim": "mark 候选目标函数序言"
+    },
+    {
+      "va": "0x40f51704",
+      "word": "0xa941a260",
+      "claim": "从 request+0x18/+0x20 成对取 M 与 Q"
+    },
+    {
+      "va": "0x40f510ac",
+      "word": "0x91099108",
+      "claim": "以 M+0x264 形成 Q 地址"
+    },
+    {
+      "va": "0x40f510c0",
+      "word": "0xf90013e8",
+      "claim": "Q 指针写入栈上 request"
+    },
+    {
+      "va": "0x40f50dcc",
+      "word": "0xb9017928",
+      "claim": "C15 最强候选路径写 P+0x178"
+    },
+    {
+      "va": "0x40f50dd0",
+      "word": "0xb9017d2b",
+      "claim": "C15 最强候选路径写 P+0x17c"
+    },
+    {
+      "va": "0x40f417c0",
+      "word": "0x14003cdc",
+      "claim": "无条件 B 到 0x40f50b30；上游间接入口仍未闭合"
+    },
+    {
+      "va": "0x40f63590",
+      "word": "0xb9400108",
+      "claim": "读取 C1.03 HSFC_MODE u32"
+    },
+    {
+      "va": "0x40e745e4",
+      "word": "0xf9400e77",
+      "claim": "C15 handoff 从 request+0x18 建立 R=x23"
+    },
+    {
+      "va": "0x40e74600",
+      "word": "0xf942a2e8",
+      "claim": "读取 E=[R+0x540]"
+    },
+    {
+      "va": "0x40e74614",
+      "word": "0xf942cae0",
+      "claim": "读取 M=[R+0x590]"
+    },
+    {
+      "va": "0x40e7475c",
+      "word": "0xf942a2e0",
+      "claim": "keep 前读取 E=[R+0x540]"
+    },
+    {
+      "va": "0x40e74764",
+      "word": "0xf902a2ff",
+      "claim": "keep 原调用后清 R+0x540"
+    },
+    {
+      "va": "0x40e74768",
+      "word": "0x910003e0",
+      "claim": "re-store 前 x0=当前 SP"
+    },
+    {
+      "va": "0x40c7cbfc",
+      "word": "0xd53be029",
+      "claim": "计时函数读取 CNTPCT_EL0"
+    },
+    {
+      "va": "0x40c7cc0c",
+      "word": "0xf9000008",
+      "claim": "计时函数将结果写到 [x0]"
+    },
+    {
+      "va": "0x4101f3e0",
+      "word": "0x17ffe47a",
+      "claim": "RING_FREE thunk 尾跳到 0x410185c8"
+    },
+    {
+      "va": "0x40e7c96c",
+      "word": "0xaa0003f3",
+      "claim": "fill caller request=x19"
+    },
+    {
+      "va": "0x40e7c970",
+      "word": "0xf9400e74",
+      "claim": "从 request+0x18 取 R=x20"
+    },
+    {
+      "va": "0x40e7c974",
+      "word": "0xf942ca88",
+      "claim": "读取 M=[R+0x590]"
+    },
+    {
+      "va": "0x40e7c9cc",
+      "word": "0x91007299",
+      "claim": "group-record 起点 R+0x1c"
+    },
+    {
+      "va": "0x40e7c9dc",
+      "word": "0xb9401688",
+      "claim": "R+0x14 的成员/组计数"
+    },
+    {
+      "va": "0x40e7ca0c",
+      "word": "0x9100314a",
+      "claim": "组记录步长 0x0c"
+    },
+    {
+      "va": "0x40e7caa8",
+      "word": "0xaa0103f5",
+      "claim": "builder x21=R"
+    },
+    {
+      "va": "0x40e7caac",
+      "word": "0xaa0403f3",
+      "claim": "builder x19=entry 输出"
+    },
+    {
+      "va": "0x40e7cab0",
+      "word": "0xaa0303f6",
+      "claim": "builder x22=x3 输入记录"
+    },
+    {
+      "va": "0x40e7cab4",
+      "word": "0xf942caa8",
+      "claim": "builder 读取 M=[R+0x590]"
+    },
+    {
+      "va": "0x40e7cab8",
+      "word": "0xaa0203f4",
+      "claim": "builder x20=S"
+    },
+    {
+      "va": "0x40e7cba8",
+      "word": "0xb942f50a",
+      "claim": "M+0x2f4 selector"
+    },
+    {
+      "va": "0x40e7cbb8",
+      "word": "0x7100055f",
+      "claim": "selector 与 1 比较"
+    },
+    {
+      "va": "0x40e7cbc4",
+      "word": "0x54000641",
+      "claim": "非 1 分支至 S+0x120/+0x140/+0x100 路径"
+    },
+    {
+      "va": "0x40e7cbcc",
+      "word": "0x9124e28a",
+      "claim": "selector=1 路径的 S+0x938"
+    },
+    {
+      "va": "0x40e7cbd0",
+      "word": "0x9125428b",
+      "claim": "selector=1 路径的 S+0x950"
+    },
+    {
+      "va": "0x40e7cc8c",
+      "word": "0x9104828a",
+      "claim": "selector!=1 路径的 S+0x120"
+    },
+    {
+      "va": "0x40e7cc90",
+      "word": "0x9105028b",
+      "claim": "selector!=1 路径的 S+0x140"
+    },
+    {
+      "va": "0x40e7cc94",
+      "word": "0x91040289",
+      "claim": "selector!=1 路径的 S+0x100"
+    },
+    {
+      "va": "0x40e7cc98",
+      "word": "0xa900ae6a",
+      "claim": "把两路 S 指针写入 entry+8/+0x10"
+    },
+    {
+      "va": "0x40e7cca0",
+      "word": "0xf9001269",
+      "claim": "把第三路指针或零写入 entry+0x20"
+    },
+    {
+      "va": "0x40e74b34",
+      "word": "0xf9400c13",
+      "claim": "另一原厂路径从输入+0x18 建立 R=x19"
+    },
+    {
+      "va": "0x40e74b5c",
+      "word": "0xf9425268",
+      "claim": "S=[R+0x4a0]"
+    },
+    {
+      "va": "0x40e74b8c",
+      "word": "0xf942ca68",
+      "claim": "M=[R+0x590]"
+    },
+    {
+      "va": "0x40e74b94",
+      "word": "0xb9426508",
+      "claim": "读取 M+0x264"
+    },
+    {
+      "va": "0x40e74be4",
+      "word": "0xf9425268",
+      "claim": "再次读取 S=[R+0x4a0]"
+    },
+    {
+      "va": "0x40e74be8",
+      "word": "0xa946a50a",
+      "claim": "读取 S+0x68 与 S+0x70 两个 qword"
+    },
+    {
+      "va": "0x40e74bec",
+      "word": "0xa945ad08",
+      "claim": "读取 S+0x58 与 S+0x60 两个 qword"
+    },
+    {
+      "va": "0x40e74f08",
+      "word": "0xb9428d0c",
+      "claim": "读取 M+0x28c"
+    },
+    {
+      "va": "0x40e74f28",
+      "word": "0xb942f50a",
+      "claim": "另一配置路径读取 M+0x2f4"
+    },
+    {
+      "va": "0x40e74680",
+      "word": "0xa944250a",
+      "claim": "从 E+0x40/+0x48 读两个 qword"
+    },
+    {
+      "va": "0x40e74684",
+      "word": "0xa9432d08",
+      "claim": "从 E+0x30/+0x38 读两个 qword"
+    },
+    {
+      "va": "0x40e52f10",
+      "word": "0xb9809808",
+      "claim": "CBR job 从 +0x98 读取系数表索引"
+    },
+    {
+      "va": "0x40e52f2c",
+      "word": "0xb8687928",
+      "claim": "按索引从 DRAM 系数表取 F"
+    },
+    {
+      "va": "0x40e52f3c",
+      "word": "0x7940300a",
+      "claim": "读取 job+0x18 宽"
+    },
+    {
+      "va": "0x40e52f44",
+      "word": "0x7940340b",
+      "claim": "读取 job+0x1a 高"
+    },
+    {
+      "va": "0x40e52f5c",
+      "word": "0x1b0a7d08",
+      "claim": "乘 F×width"
+    },
+    {
+      "va": "0x40e52f70",
+      "word": "0x1b0b7d08",
+      "claim": "乘以 height"
+    },
+    {
+      "va": "0x40e52f88",
+      "word": "0x9ba97d08",
+      "claim": "乘法魔数实现除以 80"
+    },
+    {
+      "va": "0x40e52f94",
+      "word": "0xd366fd08",
+      "claim": "右移 0x26"
+    },
+    {
+      "va": "0x40e52f9c",
+      "word": "0x12174108",
+      "claim": "512 对齐并限幅 mask"
+    },
+    {
+      "va": "0x40e52fa0",
+      "word": "0xb9000668",
+      "claim": "写入计算长度"
+    },
+    {
+      "va": "0x40e6fc34",
+      "word": "0xaa0003f3",
+      "claim": "teardown R=x19=入口 x0"
+    },
+    {
+      "va": "0x40e6fc38",
+      "word": "0xf942ca68",
+      "claim": "读取 M=[R+0x590]"
+    },
+    {
+      "va": "0x40e6fcfc",
+      "word": "0xf9423a60",
+      "claim": "读取 teardown 的 R+0x470"
+    },
+    {
+      "va": "0x40e6fd04",
+      "word": "0x9406acb4",
+      "claim": "释放 R+0x470 对象"
+    },
+    {
+      "va": "0x40e6fd08",
+      "word": "0xf9023a7f",
+      "claim": "清 R+0x470"
+    },
+    {
+      "va": "0x40e6fd0c",
+      "word": "0xf942a260",
+      "claim": "读取 E=[R+0x540]"
+    },
+    {
+      "va": "0x40e6fd14",
+      "word": "0x9406bdb3",
+      "claim": "释放 E"
+    },
+    {
+      "va": "0x40e6fd18",
+      "word": "0xf902a27f",
+      "claim": "清 R+0x540"
+    },
+    {
+      "va": "0x40e6fe28",
+      "word": "0xf9425260",
+      "claim": "读取 S=[R+0x4a0]"
+    },
+    {
+      "va": "0x40e6fe30",
+      "word": "0x9406a93d",
+      "claim": "释放 S"
+    },
+    {
+      "va": "0x40e6fe38",
+      "word": "0xf902527f",
+      "claim": "清 R+0x4a0"
+    }
+  ],
+  "direct_xref_checks": [
+    {
+      "target_va": "0x40f516d0",
+      "call_vas": [
+        "0x40f510c4",
+        "0x40f514b4",
+        "0x40f5698c",
+        "0x40f56ae0",
+        "0x40f5733c",
+        "0x40f57480",
+        "0x40f60398"
+      ]
+    },
+    {
+      "target_va": "0x40e7ca98",
+      "call_vas": [
+        "0x40e7ca3c",
+        "0x40e7cf58"
+      ]
+    },
+    {
+      "target_va": "0x4101f3e0",
+      "call_vas": [
+        "0x40e65204",
+        "0x40e65230",
+        "0x40e6fd14",
+        "0x40e74760"
+      ]
+    }
+  ],
+  "ring_free_other_direct_callers": [
+    {
+      "call_va": "0x40e65204",
+      "classification": "other RING_FREE caller; not mapped as A2 keep/release"
+    },
+    {
+      "call_va": "0x40e65230",
+      "classification": "other RING_FREE caller; not mapped as A2 keep/release"
+    }
+  ],
+  "tail_branches": [
+    {
+      "va": "0x4101f3e0",
+      "word": "0x17ffe47a",
+      "target_va": "0x410185c8",
+      "claim": "RING_FREE thunk"
+    }
+  ],
+  "field_verification": {
+    "R_plus_0x540": {
+      "status": "confirmed pointer slot E",
+      "evidence_vas": [
+        "0x40e74600",
+        "0x40e7475c",
+        "0x40e74764",
+        "0x40e6fd0c",
+        "0x40e6fd18"
+      ]
+    },
+    "R_plus_0x590": {
+      "status": "confirmed pointer slot M",
+      "evidence_vas": [
+        "0x40e74614",
+        "0x40e7c974",
+        "0x40e7cab4"
+      ]
+    },
+    "R_plus_0x4a0": {
+      "status": "confirmed resource pointer S",
+      "evidence_vas": [
+        "0x40e74b5c",
+        "0x40e7ca30",
+        "0x40e6fe28",
+        "0x40e6fe38"
+      ]
+    },
+    "R_plus_0x14": {
+      "status": "confirmed count used to bound the C1.03 group loop",
+      "evidence_vas": [
+        "0x40e7c9dc"
+      ]
+    },
+    "M_plus_0x264": {
+      "status": "field address confirmed; Q semantic role is consistent with request construction; selector value meanings unresolved",
+      "evidence_vas": [
+        "0x40f510ac",
+        "0x40f516d0",
+        "0x40e74b94"
+      ]
+    },
+    "M_plus_0x28c": {
+      "status": "confirmed read by configuration branch; exact quality-value mapping unresolved",
+      "evidence_vas": [
+        "0x40e74f08",
+        "0x40e74f24"
+      ]
+    },
+    "M_plus_0x11c": {
+      "status": "confirmed stores in M-backed per-frame context; semantic label unresolved",
+      "evidence_vas": [
+        "0x40f510d8",
+        "0x40f56af0",
+        "0x40f5734c"
+      ]
+    },
+    "M_plus_0x2f4": {
+      "status": "confirmed descriptor-slot selector in RAW entry builder",
+      "evidence_vas": [
+        "0x40e7cba8",
+        "0x40e7cbb8",
+        "0x40e7cbc4"
+      ]
+    },
+    "S_plus_0x58": {
+      "status": "four consecutive u64 values at S+0x58..S+0x77; field semantics unresolved",
+      "evidence_vas": [
+        "0x40e74be8",
+        "0x40e74bec"
+      ]
+    },
+    "E_fields": {
+      "E_plus_0x30": "first qword loaded with E+0x34; independent +0x34 field meaning unresolved",
+      "E_plus_0x38": "low 16 bits width, next 16 bits height in the TDEC job path",
+      "E_plus_0x40": "qword passed into the TDEC descriptor path; full DMA/buffer semantic remains conditional",
+      "evidence_vas": [
+        "0x40e74680",
+        "0x40e74684",
+        "0x40e52f3c",
+        "0x40e52f44"
+      ]
+    },
+    "cbr_length_formula": {
+      "status": "formula shape verified; F=30 and numeric C15 geometry are unproven",
+      "formula": "(floor(F * width * height / 80)) & 0x3fffe00",
+      "if_F_is_30": "((30 * width * height) // 80) & ~511, subject to 0x3fffe00 cap",
+      "coefficient_source": {
+        "job_index_offset": "0x98",
+        "dram_table_va": "0x0a02aeb970",
+        "table_value_in_EG": "not present / not established from C1.03 static bytes"
+      },
+      "runtime_geometry_source": "E+0x38 packed u16 width and u16 height",
+      "unreferenced_candidate_pair": {
+        "va": "0x44cea474",
+        "width": 5568,
+        "height": 3712,
+        "adrp_reference_hits": 0,
+        "pointer_literal_refs": 0,
+        "interpretation": "candidate bytes only; no active C15 linkage established"
+      },
+      "unreferenced_capacity_candidate": {
+        "va": "0x44cea4a0",
+        "bytes": "0x782400",
+        "adrp_reference_hits": 0,
+        "pointer_literal_refs": 0
+      },
+      "conditional_arithmetic": {
+        "formula_bytes": "0x764400",
+        "candidate_capacity_bytes": "0x782400",
+        "difference_bytes": 122880,
+        "formula_to_capacity_percent": 98.4393289114
+      }
+    }
+  },
+  "negative_assertions": [
+    {
+      "id": "reject_donor_E_offset",
+      "va": "0x40e74600",
+      "decoder": "unsigned_imm12_load_store",
+      "expected_displacement": 1344,
+      "rejected_wrong_displacement": 1728,
+      "description": "C1.03 uses E+0x540, not the donor +0x6c0."
+    },
+    {
+      "id": "reject_confusing_M_selectors",
+      "va": "0x40e7cba8",
+      "decoder": "unsigned_imm12_load_store",
+      "expected_displacement": 756,
+      "rejected_wrong_displacement": 652,
+      "description": "fill selector is M+0x2f4, not M+0x28c."
+    },
+    {
+      "id": "reject_S_descriptor_minus_8",
+      "va": "0x40e74bec",
+      "decoder": "ldp64_signed_imm7",
+      "expected_displacement": 88,
+      "rejected_wrong_displacement": 80,
+      "description": "the paired load is based at S+0x58, not S+0x50."
+    },
+    {
+      "id": "reject_group_count_at_plus_10",
+      "va": "0x40e7c9dc",
+      "decoder": "unsigned_imm12_load_store",
+      "expected_displacement": 20,
+      "rejected_wrong_displacement": 16,
+      "description": "the loop count load is R+0x14, not R+0x10."
+    }
+  ],
+  "nor_units": {
+    "granularity_bytes": 65536,
+    "nor_base_va": "0x40000000",
+    "formula": "floor((VA-0x40000000)/65536)",
+    "assignments": [
+      {
+        "role": "mark",
+        "vas": [
+          "0x40f516d0",
+          "0x40f510c4",
+          "0x40f514b4",
+          "0x40f5698c",
+          "0x40f56ae0",
+          "0x40f5733c",
+          "0x40f57480",
+          "0x40f60398"
+        ],
+        "unit_indices": [
+          245,
+          246
+        ]
+      },
+      {
+        "role": "keep",
+        "vas": [
+          "0x40e74760"
+        ],
+        "unit_indices": [
+          231
+        ]
+      },
+      {
+        "role": "re-store",
+        "vas": [
+          "0x40e7476c"
+        ],
+        "unit_indices": [
+          231
+        ]
+      },
+      {
+        "role": "fill",
+        "vas": [
+          "0x40e7ca3c",
+          "0x40e7ca40",
+          "0x40e7cf58",
+          "0x40e7cf5c"
+        ],
+        "unit_indices": [
+          231
+        ]
+      },
+      {
+        "role": "release",
+        "vas": [
+          "0x40e6fd14"
+        ],
+        "unit_indices": [
+          230
+        ]
+      }
+    ],
+    "aggregate_hook_units": [
+      230,
+      231,
+      245,
+      246
+    ],
+    "code_cave": {
+      "range_va": [
+        "0x401a0000",
+        "0x40200000"
+      ],
+      "half_open": true,
+      "start_file_offset": "0x40000",
+      "end_file_offset": "0xa0000",
+      "unit_indices": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    "unit_ranges": [
+      {
+        "index": 26,
+        "va_start": "0x401a0000",
+        "va_end_exclusive": "0x401b0000"
+      },
+      {
+        "index": 27,
+        "va_start": "0x401b0000",
+        "va_end_exclusive": "0x401c0000"
+      },
+      {
+        "index": 28,
+        "va_start": "0x401c0000",
+        "va_end_exclusive": "0x401d0000"
+      },
+      {
+        "index": 29,
+        "va_start": "0x401d0000",
+        "va_end_exclusive": "0x401e0000"
+      },
+      {
+        "index": 30,
+        "va_start": "0x401e0000",
+        "va_end_exclusive": "0x401f0000"
+      },
+      {
+        "index": 31,
+        "va_start": "0x401f0000",
+        "va_end_exclusive": "0x40200000"
+      },
+      {
+        "index": 230,
+        "va_start": "0x40e60000",
+        "va_end_exclusive": "0x40e70000"
+      },
+      {
+        "index": 231,
+        "va_start": "0x40e70000",
+        "va_end_exclusive": "0x40e80000"
+      },
+      {
+        "index": 245,
+        "va_start": "0x40f50000",
+        "va_end_exclusive": "0x40f60000"
+      },
+      {
+        "index": 246,
+        "va_start": "0x40f60000",
+        "va_end_exclusive": "0x40f70000"
+      }
+    ]
+  },
+  "validation_contract": {
+    "script": "verify_a2_map.py",
+    "read_only": true,
+    "checks": [
+      "firmware size and SHA-256",
+      "C1.03 call targets and tail branch",
+      "every 11-instruction hook guard",
+      "exact direct caller sets for mark/fill/RING_FREE",
+      "field instruction words",
+      "four deliberately wrong-offset negative assertions",
+      "formula arithmetic and NOR unit mapping",
+      "manifest artifact hashes"
+    ]
+  }
+}

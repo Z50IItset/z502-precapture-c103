@@ -1,0 +1,38 @@
+{
+ "schema": "z502-c103-package-manifest/1",
+ "generated_by": "tools/zc_sappatch_guard.py",
+ "version": 1,
+ "package": "Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin",
+ "package_sha256": "78c66398f667837dad54d7069bcb88dbefe18c0038fb3634a7fee730ad451520",
+ "installable": true,
+ "dryrun": false,
+ "geometry": {
+  "file": "geometry.device.json",
+  "sha256": "d0fd9d857eb8058e3b057c443f90e70c1441d512df1293788690096456dc35bf",
+  "unit_size": 65536,
+  "unit_size_class": "device-evidence"
+ },
+ "region": {
+  "file": "eg2295_0103d0.bi",
+  "bytes": 80017781,
+  "sha256": "824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8"
+ },
+ "patched": {
+  "file": "candidate.bi",
+  "bytes": 80017781,
+  "sha256": "d92d162b81dbf5b2ac1fd3b39dd60b0ad967334083f72fb8a02d5e98c9329d6f",
+  "changed_bytes": 1612
+ },
+ "records": 143,
+ "literal_bytes": 1612,
+ "file_bytes": 6444,
+ "affected_units": [
+  26,
+  230,
+  231,
+  245,
+  246
+ ],
+ "expected_region_sha256": "d92d162b81dbf5b2ac1fd3b39dd60b0ad967334083f72fb8a02d5e98c9329d6f",
+ "warnings": []
+}

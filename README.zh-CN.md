@@ -1,0 +1,169 @@
+<p align="right"><a href="README.md">English</a> | <b>简体中文</b></p>
+
+# z502-precapture-c103 — Nikon Z50II C15/C30 14-bit RAW 预拍摄与实验性电量百分比插件
+
+适用于 **Nikon Z50II 原厂固件 C1.03**（`eg2295_0103d0.bi`）的持久化 NOR 固件补丁（`.zplugin`，SAPLUGIN v6，通过 `ZFlashKit` / SAPP 刷入与一键恢复）。
+
+封版合体包 `Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin` 将两项功能无冲突合并（同时提供独立单功能包）：
+
+| 模式 / 位置 | Z50II 原厂固件 (C1.03) | 合体补丁 (`V1.1 + v18`) |
+|---|---|---|
+| **C15 / C30**（高速画面捕捉+） | 15 / 30 fps，**仅支持 JPEG**（预拍设置 `d3` `0.3 / 0.5 / 1.0 s`） | **15 / 30 fps 原生 `.NEF`（14-bit TicoRAW HE）**，含完整预览槽（`subIFD0`/`subIFD2`），支持预拍（实测 `AUTO` / `U2` 1 s、C30 1 s），**Adobe Camera Raw 原生直开** |
+| **电量百分比** *(尝鲜 / 实验参考)* | 仅 5 格电池图标 | 拍照 LCD/EVF 与录像 LCD/EVF 原电池位替换为**基于电压推算的平滑 `XX%`**（`0..100%`） |
+
+> [!WARNING]
+> `.zplugin` 会修改非易失性 SPI NOR 闪存（`64 KiB` 扇区）并以 EL1 最高权限运行。
+> 在已有插件 ACTIVE 时叠包刷入、操作失误或固件不匹配都可能导致相机死机或无法开机。
+> **严禁叠包：刷入任何新包前必须先 `revert` 回 `state=empty` 原厂态。** 使用风险由用户自行承担，详见[免责声明](#免责声明)与 [NOTICE.md](NOTICE.md)。
+
+---
+
+## 实机已验证 vs 离线实验边界
+
+- **封版实机验证范围（`releases/v1.1-combo-c15c30-battv18-20261215/`）：**
+  - **预拍摄 `V1.1`**：基于无表 5 钩子 A2 架构解锁 C15（`15 fps`）+ C30（`30 fps`）14-bit RAW 预拍。真机已实测通过 C15（`AUTO` 与 `U2` 模式 `1 s` 预拍）、C30（`1 s` 预拍）、机内回放放大、Adobe Camera Raw 原生直开，以及 14-bit 色阶连续性。
+  - **电量百分比 `v18` *(以尝试/参考为主)***：四模显示已验证全部正常（拍照 LCD / 拍照 EVF / 录像 LCD / 录像 EVF）；**但该功能是通过读取端电压（`F3EC`）查表估算，并无硬件库仑计 SoC 支持，受负载压降、温度与电池老化差异影响，准确度有限，请以尝试与参考为主。如社区有更好的电压/负载补偿或电量读取方案，非常欢迎提交 PR 或建议！**
+  - **合体包（`V1.1 + v18`）**：将 A2 载荷重定位至 `0x401ac000`，与 `0x401a0000` 的 `v18` `0 字节`重叠（共 13 个 NOR 单元）。已完成写后 `13/13` 单元只读回读（`diff = 0`）封版验证。
+- **离线实验扩展（当前 `src/a2/` 中的 `V1.2`）：**
+  - 当前 `src/a2/` 还包含 `a2_pre_count` 扩展（`V1.2`，将 `d3` 的 `Max` 档改为 C15 `3 s` 45 帧 / C30 `2 s` 60 帧 + 菜单文本替换）。`V1.2` 仅在离线 Unicorn 仿真通过 `32/32` 用例，**尚未真机实测**，也**不包含在 `V1.1 + v18` 封版发布包内**。
+
+---
+
+## 功能详情
+
+### 1. C15 / C30 14-bit TicoRAW 预拍摄（`V1.1`，细节见 [docs/a2-precapture.zh-CN.md](docs/a2-precapture.zh-CN.md)）
+
+**无表 5 钩子 A2 架构**直接复用 Z50II C1.03 原厂 HSFC 编码池（`Pool 0x3E`，`0x41019104`）与原厂 DCF/NEF 写卡器：
+
+- **15 fps（`C15`）与 30 fps（`C30`）原生 `.NEF` 输出：** 严格门控 `HSFC_MODE`（`0x0a03ce7a48 == 6` 为 C15，`== 3` 为 C30），其余模式全量原样透传。
+- **零私有 RAM 分配 / 零手动加锁：** `1,752 B` freestanding AArch64 载荷（零 `.data` / `.bss` / `.got`，`-ffixed-x18`）驻留在零洞 `0x401ac000`。
+- **完整预览槽与 Adobe Camera Raw 原生直开：**
+  - 填入 `S+0x100`/`S+0x120`/`S+0x140` 预览描述符（`type == 1`），写出完整 `subIFD0` 与 `subIFD2` 预览图，解决机内无法放大。
+  - 在 `fill` 中设置 `M+0x2a4 = 2` 与 `M+0x278 = 0x0e8815d000080010`，让原厂 `0x406ef9d0`/`0x406ef82c` 自动写出带合法 CRC-16 的 `0xC7D5 tag 0x000d / 0x000b`，使 **Adobe Camera Raw 直接打开 `.NEF`**。
+- **实测 14-bit 有效位深：** `DSC_9179.NEF` 转 DNG 实测原始像素覆盖 `868..16383`（黑电平 `1008`，白电平 `15892`），含 **15,394 个连续灰度级**。
+
+#### 已知限制与使用提示（`V1.1`）
+
+- **RAW 格式固定为 HE（3.0 bpp）：** CBR 字节数 `((30 * w * h) / 80) & ~511`（`5600×3728` SubIFD1 码流约 `7,828,480 B`）。`subIFD3` 保持 `0×0`，不影响回放放大与 ACR。
+- **C30 容量余量提示：** 按默认池 `0x3b5c000` ÷ 单帧上限 `0x782400` 理论约 `7.9` 帧，但实机在 C30 `1 s` 预拍设置下已验证正常拍摄；更大预拍时长需谨慎验证。
+- **`U1 / U2 / U3` 模式注意：** 在自定义模式使用 C15/C30 预拍前，请确认菜单内 **预拍摄释放** 已开启（如 `1 s`）。
+
+### 2. 四模原电池位平滑电量百分比（`v18`，细节见 [docs/battery-pct-hud.zh-CN.md](docs/battery-pct-hud.zh-CN.md)）— *尝试参考为主*
+
+- **原位替换 view `0x15..0x18` 的 `item[2]`：** 改型 `0x1f4a` / `0x1f4d` / `0x1f56` 为文本控件并绑定至空闲槽 `0xC0`，同时在 `0xA02834440 → 0xA02834444` 修复 EVF 挂载，实现拍照/录像双模 LCD+EVF 正常显示且不遮挡 `[ 8.8k ]` 与 `[43m41s]`。
+- **精准度局限说明（为什么以尝试为主）：** 逆向确认原厂 `BatteryCheckService` 通过 `F3EC` 读取电池端电压而非硬件库仑计百分比。受负载瞬间压降（`I × R_int`）、环境温度、电池寿命以及 `EN-EL25`/`EN-EL25a`/副厂电芯放电平台差异影响，加之高电段（`> 7360 mV`）存在外推区间，读数仅适合作为**定性/尝鲜参考**；**若只想要稳定的预拍摄功能，可直接选用独立预拍包 `V1.1`**。若你有负载压降补偿、全段标定曲线或 SubCPU 电池遥测线索，欢迎贡献改进（见 [docs/battery-pct-hud.zh-CN.md](docs/battery-pct-hud.zh-CN.md#准确度局限与改进方向欢迎贡献)）。
+
+---
+
+## 仓库目录与要求
+
+- **机身与固件：** Nikon Z50II 原厂 **C1.03**（`eg2295_0103d0.bi`，SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`）。
+- **安装工具：** **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)**（Windows 11 / macOS 12+ 桌面图形化工具，亦可在 [anyz.cam](https://anyz.cam) 下载）与一张 SD 存储卡，即可直接通过 USB 一键安装或卸载 `.zplugin` 插件。（高级用户也可使用 `ZFlashCore` 提供的 `ZFlashCli` 命令行。）
+- **离线重编译（可选）：** Python 3.10+ + `unicorn`、WSL（Ubuntu）`aarch64-linux-gnu-gcc-14` 及本地自备 `eg2295_0103d0.bi`。
+
+---
+
+## 安装与一键恢复原厂
+
+封版包可从本仓库 GitHub Releases 页面或 [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md) 获取：
+
+- **推荐主力合体包：** `Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`（`23,566 B`，13 单元）
+- **独立预拍包（仅 `V1.1`，如不需要电压百分比推荐此包）：** `standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin`（`6,444 B`，5 单元）
+- **独立电量包（仅 `v18` 尝鲜）：** `standalone/Z50II-C103-Battery-Icon-Pct-AllProfiles-v18.zplugin`（`17,378 B`，9 单元）
+
+### 方式一：使用 ZFlashKit 图形界面直接安装（推荐）
+
+可直接使用 **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** 完成全程安装与卸载：
+
+1. **准备存储卡：** 将相机 SD 卡插入电脑，按 ZFlashKit 提示自动写入引导文件（无需手工配置）。
+2. **进入服务模式：** 将 SD 卡插回相机，关机状态下按住界面提示的组合键（Z50II 为 **Picture Control + AE-L/AF-L + 快门全按 ~2 秒**）开机。
+3. **一键安装插件：** 用 USB 线连接相机，在 ZFlashKit 中选择对应的 `.zplugin` 文件（若机身已有旧插件处于激活态，先点击移除恢复原厂再装新包），点击 **Install** 即可完成刷入。
+4. 断电重启相机后，即可测试 C15/C30 RAW 预拍与电量显示。
+5. **一键恢复原厂：** 随时按同样方法进入模式连接 ZFlashKit，点击移除/恢复即可退回原厂 C1.03。
+
+### 方式二：高级 / 命令行模式（`ZFlashCli`）
+
+<details>
+<summary>展开手动 <code>ZFlashCli.exe</code> 命令行操作</summary>
+
+1. 放入带 `SAPPLED.BIN` 的 SD 卡，按组合键进 SAPP 后连接 USB 做写前门禁检查：
+
+```powershell
+ZFlashCli.exe --tty COM6 hello
+ZFlashCli.exe --tty COM6 history   # 必须确认 state=empty 后再继续
+ZFlashCli.exe --tty COM6 nor-id    # 应为 JEDEC c8:68:1b
+ZFlashCli.exe --tty COM6 nor-stat  # 应为 geometry=00010000 (64 KiB), poisoned=0
+```
+
+2. 刷入 / 一键回退：
+
+```powershell
+# 安装合体包
+ZFlashCli.exe --tty COM6 upload  Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin
+ZFlashCli.exe --tty COM6 check
+ZFlashCli.exe --tty COM6 install
+ZFlashCli.exe --tty COM6 history   # 确认 ACTIVE, units=13, revertable=yes
+
+# 随时一键回退原厂
+ZFlashCli.exe --tty COM6 revert
+ZFlashCli.exe --tty COM6 history   # 确认 state=empty
+```
+
+</details>
+
+---
+
+## 离线校验与构建
+
+本地自备原厂 `eg2295_0103d0.bi`（已被 `.gitignore` 忽略）：
+
+```sh
+# 1. 校验 5 职责 12 钩子地址与守卫指令
+python tools/verify_a2_map.py --eg /path/to/eg2295_0103d0.bi
+
+# 2. 通过 WSL aarch64-linux-gnu-gcc-14 构建载荷与候选镜像
+python tools/build_a2.py --eg /path/to/eg2295_0103d0.bi --out build/a2
+```
+
+---
+
+## 测试与验收状态
+
+| 检查项 | 结果 |
+|---|---|
+| `verify_a2_map.py`（C1.03 固件 SHA-256、7 处 `mark`、2 处 `fill`、`keep`/`re_store`/`release` 守卫、4 项反例、NOR 映射） | **通过** |
+| `test_a2_unicorn_b2.py`（工作区 27 项 Unicorn AArch64 仿真：全透传、C15/C30 全链、真实 `x30` 返回流、`0xC7D5`、预览槽、防重入释放） | **通过 (27/27)** |
+| `test_v12_unicorn.py`（32 项 Unicorn 仿真：覆盖离线 `V1.2` `a2_pre_count` 与菜单替换 — **仅离线仿真**） | **离线通过 (32/32)** |
+| Z50II C1.03 真机 — **C15（`AUTO` / `U2`，1 s 预拍）**：`.NEF` 输出、机内回放放大、**ACR 原生直开**、**14-bit 连续色阶**（15,394 级） | **实机通过** |
+| Z50II C1.03 真机 — **C30（`30 fps`，1 s 预拍）**（`V1.1`） | **实机通过** |
+| Z50II C1.03 真机 — **电量百分比 `v18`**：拍照 LCD/EVF、录像 LCD/EVF 显示正常 *(基于电压估算，精度有限)* | **显示通过** |
+| **合体包 `V1.1 + v18` `.zplugin`** 刷写（13 单元、632 records、3,086 B）→ `13/13` 回读 `diff = 0` & `HISTORY ACTIVE, revertable=yes` | **已封版验证** |
+
+**尚未真机实测：** `V1.2` 扩展预拍时长（`a2_pre_count` 实现的 C15 `3 s` / C30 `2 s`）。
+
+---
+
+## 免责声明
+
+本项目为非官方独立研究项目，**与尼康公司（Nikon Corporation）及 Adobe Inc. 无任何隶属、授权或背书关系**。"Nikon" 和 "Z50II" 为尼康公司商标，"Adobe Camera Raw" 为 Adobe Inc. 商标，上述商标仅用于说明兼容性。
+
+本仓库**不包含**任何尼康固件、解密或修改后的 `.bi` 镜像、NOR 扇区备份、实拍 `.NEF`/`.DNG` 文件，**亦不包含任何加密密钥、漏洞利用或固件解密工具**。发布的 `.zplugin` 仅为 SAPLUGIN v6 差分补丁（只含新增/修改字节、目标偏移与 CRC-32/SHA-256 校验值，不含任何未修改的原厂固件副本）。用户需自备相机与合法持有的原厂固件，并自行确保遵守所在司法辖区的著作权与互操作性相关法律法规。
+
+本软件按**“现状”（AS IS）提供，不附带任何明示或暗示担保**；刷写 NOR 补丁可能导致保修失效，并存在数据丢失、存储卡损坏或机器故障风险，请勿用于无法承担故障风险的设备。
+
+---
+
+## 致谢
+
+本项目得益于以下开源项目与研究者的无私分享与工具支持，在此谨致以诚挚感谢：
+
+- **[RdWing/z63patch](https://github.com/RdWing/z63patch)** — 提供了无表 5 钩子 A2 预拍摄生命周期架构（`mark` / `keep` / `re-store` / `fill` / `release`）的核心思路。
+- **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** — 提供了 TicoRAW CBR 长度估算、Adobe Camera Raw `0xC7D5` 兼容字段（`tag 0x000b` / `0x000d`）、`SubIFD` 预览槽结构与项目文档编写规范参考。
+- **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** — 尼康 Z 系列固件研究与补丁工具链基础设施参考。
+- **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)**（`ZFlashCore`）— 提供了 SAPLUGIN v6 `.zplugin` 差分包格式、SAPP 服务引导与一键图形化安装/恢复工具。
+
+---
+
+## 许可证
+
+采用 **[CC BY-NC-SA 4.0](LICENSE)** 协议并附带 **[商业摄影许可例外（EXCEPTIONS.md）](EXCEPTIONS.md)**：允许摄影师与影视创作者在自用相机上安装、运行及修改本补丁用于商业拍摄或视频制作，但不得出售、商业分发本补丁或提供付费刷机/安装服务。致谢与第三方声明见 [NOTICE.md](NOTICE.md)。

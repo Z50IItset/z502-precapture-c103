@@ -1,0 +1,42 @@
+{
+ "schema": "z502-c103-package-manifest/1",
+ "generated_by": "tools/zc_sappatch_guard.py",
+ "version": 1,
+ "package": "Z50II-C103-Battery-Icon-Pct-AllProfiles-v18.zplugin",
+ "package_sha256": "5845400b38953df3fe0747c478da408b7b1073b8ba521880d6c46c3b6f114419",
+ "installable": true,
+ "dryrun": false,
+ "geometry": {
+  "file": "geometry.device.json",
+  "sha256": "d0fd9d857eb8058e3b057c443f90e70c1441d512df1293788690096456dc35bf",
+  "unit_size": 65536,
+  "unit_size_class": "device-evidence"
+ },
+ "region": {
+  "file": "eg2295_0103d0.bi",
+  "bytes": 80017781,
+  "sha256": "824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8"
+ },
+ "patched": {
+  "file": "eg-batt-icon-v18.bi",
+  "bytes": 80017781,
+  "sha256": "f88d3db8d6d3d3101f4979e09d2df42b8a8af2f9cd8552dc5c48b3af22d44b21",
+  "changed_bytes": 1474
+ },
+ "records": 489,
+ "literal_bytes": 1474,
+ "file_bytes": 17378,
+ "affected_units": [
+  26,
+  65,
+  66,
+  911,
+  913,
+  914,
+  916,
+  917,
+  1182
+ ],
+ "expected_region_sha256": "f88d3db8d6d3d3101f4979e09d2df42b8a8af2f9cd8552dc5c48b3af22d44b21",
+ "warnings": []
+}

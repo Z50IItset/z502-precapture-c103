@@ -1,0 +1,17 @@
+{
+ "schema": "z502-c103-nor-geometry/1",
+ "model": "Z50II",
+ "firmware": "C1.03",
+ "region": "nor-eg",
+ "extent_base": 1441792,
+ "extent_length": 80017781,
+ "unit_size": null,
+ "unit_size_class": "device-evidence",
+ "evidence": {
+  "captured_at": null,
+  "sapp_boot_verified": null,
+  "nor_id_read": null,
+  "transcript_sha256": null,
+  "note": "Stage 1 fill-in template. Every null must be replaced by device evidence; this file is rejected as-is."
+ }
+}

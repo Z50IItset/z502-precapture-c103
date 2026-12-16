@@ -1,0 +1,15 @@
+{
+ "schema": "z502-c103-nor-geometry/1",
+ "model": "Z50II",
+ "firmware": "C1.03",
+ "region": "nor-eg",
+ "extent_base": 1441792,
+ "extent_length": 80017781,
+ "unit_size": 65536,
+ "unit_size_class": "synthetic-dryrun",
+ "evidence": {
+  "synthetic": true,
+  "derived_from": "ZFlashCore-main/payload/patch_regions.c provisional 0x10000 (NOT read from hardware)",
+  "note": "Rehearsal geometry only. Any package built with this record is forced to the .zplugin.dryrun suffix and manifest installable=false."
+ }
+}
