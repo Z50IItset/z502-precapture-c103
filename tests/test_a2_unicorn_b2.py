@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-'''C1.03 A2 Phase B-2 full-chain Unicorn simulation for enable1-rawonly (offline_candidate)
+# Copyright (C) 2026 Z50IItset
+# SPDX-License-Identifier: AGPL-3.0-or-later
+'''C1.03 A2 full-chain Unicorn simulation for enable1-rawonly (V1.1 combo)
 and enable0 pure-passthrough regression.'''
 from __future__ import annotations
 import hashlib, json, mmap, os, struct, sys, unittest
@@ -8,22 +10,33 @@ from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_CODE, UC_HOOK_MEM_WR
 import unicorn.arm64_const as arm64
 
 PROJECT = Path(__file__).resolve().parents[1]
-B2_SESSION = PROJECT / 'sessions/c103-a2-phase-b2-functional-20261215'
-R2_SESSION = PROJECT / 'sessions/c103-a2-phase-c2-revert-and-fix-20261215'
-SESSION = PROJECT / 'sessions/c103-combo-precapture-v11-batt-v18-offline-20261215'
-LOG_DIR = SESSION / 'logs'
-MAP_PATH = PROJECT / 'sessions/c103-a2-phase-a-map-20261215/c103-a2-five-role-map.json'
-FW_PATH = PROJECT.parents[1] / 'firmware/Z50_2_0103/eg2295_0103d0.bi'
+MAP_PATH = PROJECT / 'config/c103-a2-five-role-map.json'
+
+def _resolve_fw() -> Path:
+    env_fw = os.environ.get('Z502_EG_BI')
+    if env_fw and Path(env_fw).is_file():
+        return Path(env_fw).resolve()
+    for p in (
+        PROJECT / 'firmware/eg2295_0103d0.bi',
+        PROJECT / 'eg2295_0103d0.bi',
+        PROJECT.parents[1] / 'firmware/Z50_2_0103/eg2295_0103d0.bi',
+    ):
+        if p.is_file():
+            return p.resolve()
+    raise SystemExit('Stock C1.03 EG firmware not found; set Z502_EG_BI=/path/to/eg2295_0103d0.bi')
+
+FW_PATH = _resolve_fw()
 FW_SHA = '824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8'
 MAP_SHA = 'f99ae6f5374582450463fddae7270832385ff9468b9fa5f4238edd2385d37147'
+ENABLE0_SHA = '5365aee6a907615e737f9710987c866e0ae0b9bb7b474da4ef1cafdcb936e12b'
 BASE_VA = 0x40160000
 CAVE_VA = 0x401AC000
 HSFC_VA = 0x0a03ce7a48
 PAGE = 0x1000
 VARIANTS = ('enable0', 'enable1-rawonly')
-CANDIDATE_DIRS = {
-    'enable0': B2_SESSION / 'build/enable0',
-    'enable1-rawonly': SESSION / 'build/enable1-rawonly-v11-c15c30-combo',
+CANDIDATE_FILES = {
+    'enable0': PROJECT / 'build/a2/build/enable0/candidate.bi',
+    'enable1-rawonly': PROJECT / 'build/combo/candidate-combo.bi',
 }
 COMBO_CANDIDATE_SHA = 'd10fe90b05a7d17707d146b97c0057c3fba7a68309a9beeac0c8c0992bf041d8'
 DATA_BASE = 0x60000000
@@ -157,7 +170,7 @@ class B2UnicornCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.orig = FirmwareImage(FW_PATH)
-        cls.images = {n: FirmwareImage(CANDIDATE_DIRS[n] / 'candidate.bi') for n in VARIANTS}
+        cls.images = {n: FirmwareImage(CANDIDATE_FILES[n]) for n in VARIANTS}
 
     @classmethod
     def tearDownClass(cls):
@@ -186,14 +199,12 @@ class B2UnicornCase(unittest.TestCase):
 
     # ---- integrity ----
     def test_enable0_byte_identical_to_phase_b1(self):
-        b1 = PROJECT / 'sessions/c103-a2-phase-b-build-20261215/build/enable0/candidate.bi'
-        self.assertEqual(hashlib.sha256(b1.read_bytes()).hexdigest(),
-                         hashlib.sha256((CANDIDATE_DIRS['enable0'] / 'candidate.bi').read_bytes()).hexdigest())
+        self.assertEqual(self.images['enable0'].sha256, ENABLE0_SHA)
 
     def test_candidate_hashes_and_third_party_untouched(self):
         for n in VARIANTS:
             im = self.images[n]
-            self.assertEqual(im.sha256, hashlib.sha256((CANDIDATE_DIRS[n] / 'candidate.bi').read_bytes()).hexdigest())
+            self.assertEqual(im.sha256, hashlib.sha256(CANDIDATE_FILES[n].read_bytes()).hexdigest())
         self.assertEqual(self.orig.sha256, FW_SHA)
         self.assertEqual(hashlib.sha256(MAP_BYTES).hexdigest(), MAP_SHA)
         self.assertEqual(self.images['enable1-rawonly'].sha256, COMBO_CANDIDATE_SHA)

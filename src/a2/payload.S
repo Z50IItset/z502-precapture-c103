@@ -1,6 +1,11 @@
-/* C1.03 A2 table-free functional wrappers.
- * A2_ENABLE==0: byte-for-byte passthrough (same as Phase B-1).   *
- * A2_ENABLE==1: 5-role table-free logic for enable1-rawonly (offline_candidate).
+/*
+ * Copyright (C) 2026 Z50IItset
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * C1.03 A2 table-free functional wrappers.
+ * A2_ENABLE==0: byte-for-byte passthrough (same as Phase B-1).
+ * A2_ENABLE==1: 5-role table-free logic.
+ * A2_PRE_COUNT==1: optional experimental V1.2 a2_pre_count wrapper.
  * CALL_THUNK: save x1..x17 + NZCV; -ffixed-x18; ABI x19..x30 by callee.
  */
 #include "a2_generated.inc"
@@ -147,7 +152,7 @@ a2_fill1:
 #endif
 .size a2_fill1,.-a2_fill1
 
-#if A2_ENABLE == 1
+#if A2_ENABLE == 1 && A2_PRE_COUNT == 1
 .global a2_pre_count
 .type a2_pre_count,%function
 a2_pre_count:

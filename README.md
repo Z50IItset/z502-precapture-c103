@@ -71,7 +71,7 @@ Instead of allocating large DRAM ring tables and rewriting DCF queues from scrat
 - **Nikon Z50II** running stock firmware **C1.03** (`eg2295_0103d0.bi`, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`).
 - **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** (Windows 11 / macOS 12+ desktop app — also available at [anyz.cam](https://anyz.cam)) and an SD memory card to install or remove `.zplugin` packages directly over USB. (Advanced users can alternatively use `ZFlashCli` from `ZFlashCore`.)
 - Optional for rebuilding / running offline checks:
-  - Python 3.10+ with `unicorn`
+  - Python 3.10+ with `unicorn` and `keystone-engine`
   - WSL (Ubuntu) with `aarch64-linux-gnu-gcc-14` / `binutils`
   - Your own locally supplied `eg2295_0103d0.bi` (never included in this repo).
 
@@ -129,19 +129,30 @@ ZFlashCli.exe --tty COM6 history   # Confirm state=empty
 
 ## Build & test (offline)
 
-Supply your own `eg2295_0103d0.bi` locally (ignored by `.gitignore`).
+All source code and builders needed to reproduce every `.zplugin` package are included in this repository (`src/a2/`, `tools/build_a2.py`, `tools/build_battery_v18.py`, `tools/build_combo.py`). Supply your own `eg2295_0103d0.bi` locally (ignored by `.gitignore`).
 
 Verify hook guards & mapping against `eg2295_0103d0.bi`:
 ```sh
 python tools/verify_a2_map.py --eg /path/to/eg2295_0103d0.bi
 ```
 
-Build A2 freestanding candidates (`enable0` + `enable1-rawonly`) via WSL `aarch64-linux-gnu-gcc-14`:
+Build the standalone A2 `enable0` / `V1.1` candidates (`tools/build_a2.py`, WSL `aarch64-linux-gnu-gcc-14`):
 ```sh
 python tools/build_a2.py --eg /path/to/eg2295_0103d0.bi --out build/a2
 ```
 
-Verify `.zplugin` / `.zplugin.dryrun` bidirectional apply/revert hashes (`apply-sim == candidate` and `revert-sim == stock`, using `ZFlashCore-main/host`):
+Build the experimental Battery Percentage HUD (`v18`, reproducible SHA-256 `f88d3db8...`) and the sealed `V1.1 + v18` combo image (reproducible SHA-256 `d10fe90b...`):
+```sh
+python tools/build_battery_v18.py --eg /path/to/eg2295_0103d0.bi --out build/v18/eg-batt-icon-v18.bi
+python tools/build_combo.py --eg /path/to/eg2295_0103d0.bi --out build/combo
+```
+
+Run the 27-case A2 Unicorn emulation suite against the freshly built `enable0` and combo images:
+```sh
+python tests/test_a2_unicorn_b2.py
+```
+
+Package or verify `.zplugin` / `.zplugin.dryrun` bidirectional apply/revert hashes using external `ZFlashCore-main/host`:
 ```sh
 python tools/zc_sappatch_guard.py --help
 ```
@@ -153,7 +164,7 @@ python tools/zc_sappatch_guard.py --help
 | Check | Result |
 |---|---|
 | `verify_a2_map.py` (stock C1.03 SHA-256, 7 `mark` callers, 2 `fill` callers, `keep` / `re_store` / `release` guards, 4 negative offset checks, NOR unit mapping) | **passed** |
-| `test_a2_unicorn_b2.py` (27 Unicorn AArch64 tests in parent workspace: `enable0` passthrough, C15 & C30 full 5-role chains, real `x30` return flow, `0xC7D5` setup, `pv_one` preview slots, single-free teardown) | **passed (27/27)** |
+| `tests/test_a2_unicorn_b2.py` (27 Unicorn AArch64 tests: `enable0` passthrough, non-HSFC passthrough, C15 & C30 full 5-role chains, real `x30` return flow, `0xC7D5` setup, `pv_one` preview slots, single-free teardown) | **passed (27/27)** |
 | `test_v12_unicorn.py` (32 Unicorn tests covering offline `V1.2` `a2_pre_count` C15 `3 s` / C30 `2 s` & menu text swaps — **offline emulation only**) | **passed offline (32/32)** |
 | Nikon Z50II C1.03 real camera — **C15 (`AUTO` & `U2`, 1 s pre-capture)** `.NEF` output, playback zoom, native **Adobe Camera Raw** import, **14-bit tonal domain** (`15,394` contiguous levels) | **passed** |
 | Nikon Z50II C1.03 real camera — **C30 (`30 fps`, 1 s pre-capture)** live shooting (`V1.1`) | **passed** |
@@ -187,4 +198,7 @@ This project builds on insights, tooling, and open-source research shared by the
 
 ## License
 
-[CC BY-NC-SA 4.0](LICENSE) with [commercial photography permission](EXCEPTIONS.md): you may install, run, and use the patches for paid photo and video work with your own cameras, but you may not sell them, distribute them commercially, or charge for installing them. See [NOTICE.md](NOTICE.md).
+Licensed under the **GNU Affero General Public License v3.0 or later** ([AGPL-3.0-or-later](LICENSE)), requiring preservation of copyright and attribution notices, source disclosure (including network/service use), and copyleft distribution under the same license.
+
+- External flashing tools (`ZFlashKit` / `ZFlashCore`, `CC BY-NC-SA 4.0`) remain separate external programs and are not bundled or linked into this repository's source code.
+- See [NOTICE.md](NOTICE.md) for upstream credits, license boundaries, and intellectual property notices.

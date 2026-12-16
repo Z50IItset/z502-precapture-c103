@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Z50IItset
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Build map-guarded, non-installable C1.03 A2 candidates."""
 from __future__ import annotations
 import argparse
@@ -59,7 +61,7 @@ def to_wsl(path: Path) -> str:
 def run_wsl(command: str, cwd: Path, distro: str, log_path: Path) -> None:
     shell = 'cd -- ' + shlex.quote(to_wsl(cwd)) + ' && ' + command
     argv = ['wsl.exe', '-d', distro, '--exec', 'bash', '-lc', shell]
-    result = subprocess.run(argv, text=True, encoding='utf-8', errors='replace', capture_output=True)
+    result = subprocess.run(argv, stdin=subprocess.DEVNULL, text=True, encoding='utf-8', errors='replace', capture_output=True)
     log = ['COMMAND: ' + subprocess.list2cmdline(argv), 'EXIT: ' + str(result.returncode), '--- stdout ---', result.stdout, '--- stderr ---', result.stderr]
     log_path.write_text('\n'.join(log) + '\n', encoding='utf-8')
     if result.returncode:

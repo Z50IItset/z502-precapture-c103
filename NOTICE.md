@@ -4,18 +4,18 @@
 
 ## License
 
-Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
-(CC BY-NC-SA 4.0, unmodified text in `LICENSE`), with the additional commercial
-photography permission in `EXCEPTIONS.md`.
+Licensed under the **GNU Affero General Public License v3.0 or later** (`AGPL-3.0-or-later`, unmodified text in `LICENSE`).
 
-## Attribution & Acknowledgements
+Every `.c`, `.S`, `.ld`, and `.py` source file carries its copyright and `SPDX-License-Identifier: AGPL-3.0-or-later` notice, which must be preserved in all redistributions and derivative works along with full source disclosure (`src/a2/`, `tools/`, `config/`, and `tests/`).
 
-Sincere thanks to the open-source authors and projects whose work made this Z50II plugin possible:
+## Attribution, Acknowledgements & Upstream License Boundaries
 
-- **[RdWing/z63patch](https://github.com/RdWing/z63patch):** Table-Free 5-Hook A2 Pre-Capture design (`mark` / `keep` / `re-store` / `fill` / `release` lifecycle).
-- **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture):** TicoRAW CBR formula, Adobe Camera Raw `0xC7D5` metadata compatibility, preview `SubIFD` layout, and documentation structure.
-- **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch):** Foundational Z-series firmware patching ecosystem and tooling research.
-- **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** & `ZFlashCore`: SAPLUGIN v6 `.zplugin` format and user-facing installation/revert tool (`anyz.cam`).
+Sincere thanks to the open-source authors and projects whose research, ideas, and external tools made this Z50II plugin possible. All code in this repository is clean-room original code written for Nikon Z50II C1.03, keeping strict license separation from non-AGPL upstream projects:
+
+- **[RdWing/z63patch](https://github.com/RdWing/z63patch)** (`AGPL-3.0`): Inspired the Table-Free 5-Hook A2 Pre-Capture design (`mark` / `keep` / `re-store` / `fill` / `release` lifecycle).
+- **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** (`CC BY-NC-SA 4.0` + commercial photography exception): Informed TicoRAW CBR length estimation, Adobe Camera Raw `0xC7D5` compatibility fields, preview `SubIFD` layout, and documentation layout. Conceptual/format reference only; zero `CC BY-NC-SA` code is copied into this repository.
+- **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** (`GPL-3.0-only`): Foundational Z-series firmware research and ecosystem context. Reference only; zero `GPL-3.0-only` code is copied into this repository.
+- **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** & `ZFlashCore` (`CC BY-NC-SA 4.0`): External SAPLUGIN v6 format specification and end-user GUI/CLI flashing tool (`anyz.cam`). Invoked strictly externally; no `ZFlashCore` source code is bundled here.
 
 ## Firmware, Anti-Circumvention & Intellectual Property Boundary
 

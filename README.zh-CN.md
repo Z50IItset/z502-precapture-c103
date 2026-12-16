@@ -59,7 +59,7 @@
 
 - **机身与固件：** Nikon Z50II 原厂 **C1.03**（`eg2295_0103d0.bi`，SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`）。
 - **安装工具：** **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)**（Windows 11 / macOS 12+ 桌面图形化工具，亦可在 [anyz.cam](https://anyz.cam) 下载）与一张 SD 存储卡，即可直接通过 USB 一键安装或卸载 `.zplugin` 插件。（高级用户也可使用 `ZFlashCore` 提供的 `ZFlashCli` 命令行。）
-- **离线重编译（可选）：** Python 3.10+ + `unicorn`、WSL（Ubuntu）`aarch64-linux-gnu-gcc-14` 及本地自备 `eg2295_0103d0.bi`。
+- **离线重编译（可选）：** Python 3.10+（`unicorn` + `keystone-engine`）、WSL（Ubuntu）`aarch64-linux-gnu-gcc-14` 及本地自备 `eg2295_0103d0.bi`。
 
 ---
 
@@ -113,16 +113,23 @@ ZFlashCli.exe --tty COM6 history   # 确认 state=empty
 
 ---
 
-## 离线校验与构建
+## 离线校验、源码构建与测试
 
-本地自备原厂 `eg2295_0103d0.bi`（已被 `.gitignore` 忽略）：
+构建各个 `.zplugin` 所需的全部原创源码与打包脚本均已包含在仓库内（`src/a2/`、`tools/build_a2.py`、`tools/build_battery_v18.py`、`tools/build_combo.py`）。需在本地自备原厂 `eg2295_0103d0.bi`（已被 `.gitignore` 忽略）：
 
 ```sh
 # 1. 校验 5 职责 12 钩子地址与守卫指令
 python tools/verify_a2_map.py --eg /path/to/eg2295_0103d0.bi
 
-# 2. 通过 WSL aarch64-linux-gnu-gcc-14 构建载荷与候选镜像
+# 2. 通过 WSL aarch64-linux-gnu-gcc-14 构建独立 A2 载荷（enable0 + V1.1）
 python tools/build_a2.py --eg /path/to/eg2295_0103d0.bi --out build/a2
+
+# 3. 复现构建实验性电量百分比 v18 与 V1.1 + v18 合体镜像（输出 SHA-256 逐字节一致）
+python tools/build_battery_v18.py --eg /path/to/eg2295_0103d0.bi --out build/v18/eg-batt-icon-v18.bi
+python tools/build_combo.py --eg /path/to/eg2295_0103d0.bi --out build/combo
+
+# 4. 运行 27 项 A2 Unicorn 离线全链仿真测试
+python tests/test_a2_unicorn_b2.py
 ```
 
 ---
@@ -132,7 +139,7 @@ python tools/build_a2.py --eg /path/to/eg2295_0103d0.bi --out build/a2
 | 检查项 | 结果 |
 |---|---|
 | `verify_a2_map.py`（C1.03 固件 SHA-256、7 处 `mark`、2 处 `fill`、`keep`/`re_store`/`release` 守卫、4 项反例、NOR 映射） | **通过** |
-| `test_a2_unicorn_b2.py`（工作区 27 项 Unicorn AArch64 仿真：全透传、C15/C30 全链、真实 `x30` 返回流、`0xC7D5`、预览槽、防重入释放） | **通过 (27/27)** |
+| `tests/test_a2_unicorn_b2.py`（27 项 Unicorn AArch64 仿真：全透传、非 HSFC 透传、C15/C30 全链、真实 `x30` 返回流、`0xC7D5`、预览槽、防重入释放） | **通过 (27/27)** |
 | `test_v12_unicorn.py`（32 项 Unicorn 仿真：覆盖离线 `V1.2` `a2_pre_count` 与菜单替换 — **仅离线仿真**） | **离线通过 (32/32)** |
 | Z50II C1.03 真机 — **C15（`AUTO` / `U2`，1 s 预拍）**：`.NEF` 输出、机内回放放大、**ACR 原生直开**、**14-bit 连续色阶**（15,394 级） | **实机通过** |
 | Z50II C1.03 真机 — **C30（`30 fps`，1 s 预拍）**（`V1.1`） | **实机通过** |
@@ -166,4 +173,7 @@ python tools/build_a2.py --eg /path/to/eg2295_0103d0.bi --out build/a2
 
 ## 许可证
 
-采用 **[CC BY-NC-SA 4.0](LICENSE)** 协议并附带 **[商业摄影许可例外（EXCEPTIONS.md）](EXCEPTIONS.md)**：允许摄影师与影视创作者在自用相机上安装、运行及修改本补丁用于商业拍摄或视频制作，但不得出售、商业分发本补丁或提供付费刷机/安装服务。致谢与第三方声明见 [NOTICE.md](NOTICE.md)。
+本项目源代码、构建脚本与补丁包采用 **GNU Affero General Public License v3.0 or later（[AGPL-3.0-or-later](LICENSE)）** 协议，要求保留版权与署名声明、保持同协议开源，并在分发或通过网络服务向用户提供修改版本时公开完整对应源码（Complete Corresponding Source）。
+
+- 外部刷写工具 `ZFlashKit` / `ZFlashCore`（`CC BY-NC-SA 4.0`）仅作为独立外部工具使用，其代码未合入、未静态链接或捆绑于本仓库内。
+- 上游致谢、各参考仓库协议边界与固件版权声明见 [NOTICE.md](NOTICE.md)。

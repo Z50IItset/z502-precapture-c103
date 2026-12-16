@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Z50IItset
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Read-only verifier for the C1.03 A2 static role map."""
 import argparse
 import hashlib

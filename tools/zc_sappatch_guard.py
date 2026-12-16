@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Z50IItset
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Fail-closed wrapper around ZFlashCore's mksappatch for the Z50II C1.03 EG.
 
 Why this exists

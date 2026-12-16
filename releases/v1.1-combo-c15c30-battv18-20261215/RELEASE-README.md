@@ -1,6 +1,7 @@
 # Nikon Z50II C1.03 Sealed Release (`V1.1 + v18`)
 
 - **Release Date:** 2026-12-15
+- **License:** [AGPL-3.0-or-later](../../LICENSE) (full source in `src/a2/` and `tools/build_*.py`)
 - **Target Camera & Firmware:** Nikon Z50II, Stock **C1.03** (`eg2295_0103d0.bi`, `80,017,781 B`, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`, 64 KiB NOR sectors, JEDEC `c8:68:1b`)
 - **Hardware Status:** `V1.1` Pre-Capture verified PASS; `v18` Battery HUD four-profile rendering PASS *(experimental voltage-based estimate; see caveats in `README.md`)*.
 

@@ -1,6 +1,11 @@
-/* C1.03 A2 table-free functional 5-role logic. OFFLINE CANDIDATE ONLY.
+/*
+ * Copyright (C) 2026 Z50IItset
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Compiled with A2_ENABLE==1 only.  A2_ENABLE==0 is the pure passthrough image.
+ * C1.03 A2 table-free functional 5-role logic.
+ *
+ * Compiled with A2_ENABLE==1 only. A2_ENABLE==0 is the pure passthrough image.
+ * A2_PRE_COUNT==1 enables the experimental offline V1.2 d3 pre-count extension.
  * Absolute targets are compile-time constants (no relocations).
  */
 #include <stdint.h>
@@ -14,6 +19,9 @@ typedef uint16_t u16;
 #endif
 #ifndef A2_MODE
 #define A2_MODE 1
+#endif
+#ifndef A2_PRE_COUNT
+#define A2_PRE_COUNT 0
 #endif
 
 #define HSFC_MODE_VA      0x0a03ce7a48ull
@@ -185,8 +193,8 @@ u64 a2_fill_c2(u64 w0ret, u64 r, u64 s, u64 x3, u64 entry) {
 }
 
 /* V1.2: pre-release frame counts (C15: 0.5s/1.0s/3.0s; C30: 0.5s/1.0s/2.0s; C60/C120 stock). */
+#if A2_ENABLE == 1 && A2_PRE_COUNT == 1
 u32 a2_pre_count_c(u32 opt) {
-#if A2_ENABLE == 1
     u32 md = ld32(HSFC_MODE_VA);
     if (opt == 0u || opt > 3u) return 0u;
     if (md == C15_MODE) {
@@ -201,8 +209,6 @@ u32 a2_pre_count_c(u32 opt) {
     if (md == 4u) {
         return opt == 1u ? 36u : (opt == 2u ? 60u : 120u);
     }
-#else
-    (void)opt;
-#endif
     return 0u;
 }
+#endif

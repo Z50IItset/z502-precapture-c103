@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) 2026 Z50IItset
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 #include <stdint.h>
 
 #ifndef A2_ENABLE
