@@ -68,9 +68,9 @@ Instead of blindly replacing all 7 models, the `v2.0` release upgrades only the 
 
 Added in `v3.2` (`src/hotswap/` + `config/c103-hotswap-hooks.json`, `3,968 B` freestanding C + AArch64 payload at `0x401B0000`):
 
-- **3-file SD card root setup** (remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN` from SD root):
-  - `PCNNP744_E75_PREVIEW.BIN` (`E7.5-preview`, `variant 8`, HUD `E5:5`)
-  - `PCNNP744_V2.BIN` (`v2 Sky`, `variant 2`, HUD `V2:2`)
-  - `PCNNP744_V0.BIN` (stock C1.03, `variant 0`, HUD `V0:S`)
+- **3-file SD card root setup** (no weights are redistributed here—obtain from the upstream sources below in `Z8M1` format, and remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN` from SD root):
+  - `PCNNP744_E75_PREVIEW.BIN` (`E7.5-preview`, `variant 8`, HUD `E5:5`) — source: **[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)** (related neural AF research: **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**)
+  - `PCNNP744_V2.BIN` (`v2 Sky`, `variant 2`, HUD `V2:2`) — source: **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** (YCX81 & RdWing)
+  - `PCNNP744_V0.BIN` (stock C1.03, `variant 0`, HUD `V0:S`) — source: extracted locally from your own stock Z50II C1.03 firmware `eg2295_0103d0.bi` (`PCNNP 744`, `0x423400B0`)
 - **Combo gesture (`AE-L/AF-L + ISO`):** while not half-pressing the shutter, holding **`AE-L/AF-L + ISO`** streams the next `Z8M1` `PCNNP744` body from SD root via `FILESRV` RPC (`0x402E2C60` / `0x402E2D60` / `0x402E2CC0`) directly into DRAM `0x0A0124C0B0` (`dc cvac` via `0x40D305FC`), guarded by a lock-free AF submit gate (`0x40C90E40`) and automatic rollback to NOR `0x423400B0` on read/CRC failure.
 - **Cycle order & HUD feedback:** cold-start begins with `active = 2` so the **first press** loads **`E7.5-preview` (`E5:5`)**, cycling **`E5:5 → V2:2 → V0:S → E5:5`**. Releasing the combo automatically restores the `v19` battery `%` readout.

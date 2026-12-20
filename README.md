@@ -60,9 +60,9 @@ This repository provides **4 conflict-free plugins** isolated in non-overlapping
 
 - **Status & Distribution:** **`v2.0` 5-in-1 (`91` NOR units) is live-verified on Z50II C1.03**. Because it incorporates external upstream binaries/weights, it is **not distributed prebuilt** under `AGPL-3.0-or-later`—compile locally via `tools/build_af_combo.py`.
 - **What it does:**
-  - **Single-Point AF Subject Detection + Dual-Box (`0x401E4000`):** Relocated from `South-Bridge/z8-single-point-subject-detection` (`arena_v35.bin`), rendering both the native single-point box and white subject/eye box in `AF-C`.
+  - **Single-Point AF Subject Detection + Dual-Box (`0x401E4000`):** Relocated from **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)** (`arena_v35.bin`), rendering both the native single-point box and white subject/eye box in `AF-C`.
   - **Dynamic-Area AF (S/M/L) Subject Detection (`0x401E5DC0`):** Clean-room `src/af/dynappend.S` + `D1..D6` + `S1` mode-2 allowlist; preserves native dynamic frame & assist points (**`S`/`M`: eye box; `L`: head/body box**).
-  - **Selective EXPEED 7 IPU Upgrades:** Upgrades **Bird `PCNNP744_V4`** (pose-balanced, `11.1×` lower FP than stock; optional `V3`/`V2`), **Animal `PCNNP740`**, and **Airplane `PCNNP754`**, keeping People (`700`), Vehicle (`750`), and Auto NeuPro-S 100% stock.
+  - **Selective EXPEED 7 IPU Upgrades:** Weights from **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** (YCX81 & RdWing), upgrading **Bird `PCNNP744_V4`** (pose-balanced, `11.1×` lower FP than stock; optional `V3`/`V2`), **Animal `PCNNP740`**, and **Airplane `PCNNP754`**, keeping People (`700`), Vehicle (`750`), and Auto NeuPro-S 100% stock.
 - **Technical docs:** [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md)
 
 ---
@@ -73,11 +73,11 @@ This repository provides **4 conflict-free plugins** isolated in non-overlapping
 - **Hot-swap operation & HUD feedback:**
   - While not half-pressing the shutter, hold **`AE-L/AF-L + ISO`** to stream the next `Z8M1` `PCNNP744` body from SD root via `FILESRV` RPC into DRAM `0x0A0124C0B0` with CRC-32 verification, a lock-free AF submit gate, and automatic NOR rollback on error.
   - Cold-start first press loads `E7.5-preview`, cycling **`E5:5 → V2:2 → V0:S → E5:5`** without reboot; releasing restores the `v19` battery `%` readout.
-- **Self-deployment required for SD-card models:**
-  - **No `.BIN` model weights are distributed in this repository or Releases.** Obtain them from their upstream developers and place **only these 3 files in your SD card root** (remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`):
-    - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview` (HUD `E5:5`)
-    - `PCNNP744_V2.BIN` — `v2 Sky` high-recall (HUD `V2:2`)
-    - `PCNNP744_V0.BIN` — stock C1.03 baseline (HUD `V0:S`)
+- **Self-deployment & model sources (required):**
+  - **No `.BIN` model weights are distributed in this repository or Releases.** Obtain the weights from their respective upstream sources below (wrapped in `Z8M1` format) and place **only these 3 files in your SD card root** (remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`):
+    - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview` (HUD `E5:5`), source: **[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)** (related neural AF research: **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**)
+    - `PCNNP744_V2.BIN` — `v2 Sky` high-recall (HUD `V2:2`), source: **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** (YCX81 & RdWing)
+    - `PCNNP744_V0.BIN` — stock C1.03 baseline (HUD `V0:S`), source: extracted locally from your own stock Z50II C1.03 firmware `eg2295_0103d0.bi` (`PCNNP 744`, `0x423400B0`)
 - **Technical docs:** [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md#5-in-camera-rebootless-tri-profile-bird-hot-swap-v32-0x401b0000)
 
 ---

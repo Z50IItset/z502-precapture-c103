@@ -60,9 +60,9 @@
 
 - **状态与获取：** **`v2.0` 5 合 1（91 NOR 单元）已真机实测通过**。因依赖外部上游二进制与权重，为严守 `AGPL-3.0-or-later` 与版权边界，**不提供预编译包**，请通过 `tools/build_af_combo.py` 在本地构建。
 - **核心能力：**
-  - **单点 AF 主体侦测 + 双框共存（`0x401E4000`）：** 重定位移植自 `South-Bridge/z8-single-point-subject-detection`（`arena_v35.bin`），`AF-C + 单点 AF` 下同时显示原生单点框与主体/眼部白框。
+  - **单点 AF 主体侦测 + 双框共存（`0x401E4000`）：** 重定位移植自 **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)**（`arena_v35.bin`），`AF-C + 单点 AF` 下同时显示原生单点框与主体/眼部白框。
   - **动态区域 AF (S/M/L) 主体侦测（`0x401E5DC0`）：** 洁净室原创汇编 `src/af/dynappend.S` + `D1..D6` + `S1` mode-2 放行；实机保留原生动态框与周围辅助点，**`S`/`M` 锁眼部小框，`L` 显示头/身大框**。
-  - **EXPEED 7 IPU 模型升级：** 精选替换 **鸟类 `PCNNP744_V4`**（姿态均衡，误报较原厂降 `11.1×`，可选 `V3`/`V2`）、**动物 `PCNNP740`**、**飞机 `PCNNP754`**；人物（`700`）、车辆（`750`）与自动模式 NeuPro-S 保持 100% 原厂不变。
+  - **EXPEED 7 IPU 模型升级：** 权重来自 **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)**（YCX81 & RdWing），精选替换 **鸟类 `PCNNP744_V4`**（姿态均衡，误报较原厂降 `11.1×`，可选 `V3`/`V2`）、**动物 `PCNNP740`**、**飞机 `PCNNP754`**；人物（`700`）、车辆（`750`）与自动模式 NeuPro-S 保持 100% 原厂不变。
 - **技术文档：** [docs/af-singlepoint-dyn-models.zh-CN.md](docs/af-singlepoint-dyn-models.zh-CN.md)
 
 ---
@@ -73,11 +73,11 @@
 - **热切操作与 HUD 反馈：**
   - 非半按快门时按住 **`AE-L/AF-L + ISO`**，载荷通过 `FILESRV` RPC 流式校验 `Z8M1` 头与 CRC-32 并直接覆写 DRAM `0x0A0124C0B0`（带无锁提交门与异常自动回退 NOR 机制）。
   - 冷启动第一下直接切入 `E7.5-preview`，按 **`E5:5 → V2:2 → V0:S → E5:5`** 免重启循环，松手自动还原为 `v19` 电量 `%` 显示。
-- **SD 卡新模型自行部署（必填）：**
-  - 本仓库及 Releases **不分发**任何 `.BIN` 模型权重。使用热切前请自行从对应上游获取权重，并在 **SD 卡根目录仅保留以下 3 个文件**（删除旧 `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`）：
-    - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview`（HUD 显示 `E5:5`）
-    - `PCNNP744_V2.BIN` — `v2 天空` 高召回（HUD 显示 `V2:2`）
-    - `PCNNP744_V0.BIN` — 原厂 C1.03 基准（HUD 显示 `V0:S`）
+- **SD 卡新模型自行部署与权重来源（必填）：**
+  - 本仓库及 Releases **不分发**任何 `.BIN` 模型权重。请从下方对应上游仓库自行获取模型（并按 `Z8M1` 格式封装），在 **SD 卡根目录仅保留以下 3 个文件**（删除旧 `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`）：
+    - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview`（HUD 显示 `E5:5`），来源：**[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)**（相关神经对焦研究见 **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**）
+    - `PCNNP744_V2.BIN` — `v2 天空` 高召回（HUD 显示 `V2:2`），来源：**[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)**（YCX81 & RdWing）
+    - `PCNNP744_V0.BIN` — 原厂 C1.03 基准（HUD 显示 `V0:S`），来源：从用户自备的原厂 Z50II C1.03 固件 `eg2295_0103d0.bi`（`PCNNP 744`，`0x423400B0`）中本地提取
 - **技术文档：** [docs/af-singlepoint-dyn-models.zh-CN.md](docs/af-singlepoint-dyn-models.zh-CN.md#5-机内免重启三档鸟类热切v320x401b0000)
 
 ---

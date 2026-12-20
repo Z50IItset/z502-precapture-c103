@@ -68,9 +68,9 @@
 
 `v3.2` 新增机内免重启热切载荷（`src/hotswap/` + `config/c103-hotswap-hooks.json`，`3,968 B` 纯净 C + AArch64 汇编，驻留 `0x401B0000`）：
 
-- **SD 卡根目录仅保留 3 个模型文件**（删除旧 `PCNNP744_V4.BIN` 与 `PCNNP744_V3.BIN`）：
-  - `PCNNP744_E75_PREVIEW.BIN`（`E7.5-preview`，`variant 8`，HUD 显示 `E5:5`）
-  - `PCNNP744_V2.BIN`（`v2 天空`，`variant 2`，HUD 显示 `V2:2`）
-  - `PCNNP744_V0.BIN`（原厂 C1.03，`variant 0`，HUD 显示 `V0:S`）
+- **SD 卡根目录仅保留 3 个模型文件**（本仓库不分发权重，请从对应上游获取并按 `Z8M1` 格式封装；删除旧 `PCNNP744_V4.BIN` 与 `PCNNP744_V3.BIN`）：
+  - `PCNNP744_E75_PREVIEW.BIN`（`E7.5-preview`，`variant 8`，HUD 显示 `E5:5`）— 来源：**[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)**（相关神经对焦研究见 **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**）
+  - `PCNNP744_V2.BIN`（`v2 天空`，`variant 2`，HUD 显示 `V2:2`）— 来源：**[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)**（YCX81 & RdWing）
+  - `PCNNP744_V0.BIN`（原厂 C1.03，`variant 0`，HUD 显示 `V0:S`）— 来源：从用户自备的原厂 Z50II C1.03 固件 `eg2295_0103d0.bi`（`PCNNP 744`，`0x423400B0`）中本地提取
 - **热切手势（`AE-L/AF-L + ISO`）：** 非半按快门状态下按住 **`AE-L/AF-L + ISO`**，载荷通过 `FILESRV` RPC（`0x402E2C60` / `0x402E2D60` / `0x402E2CC0`）流式校验 `Z8M1` 头与 CRC-32 并直接覆写 DRAM `0x0A0124C0B0`（`0x40D305FC` `dc cvac`），配合无锁提交门（`0x40C90E40`）与异常自动回退 NOR `0x423400B0`。
 - **循环顺序与 HUD 提示：** 冷启动默认 `active = 2`，**第一下直接切入 `E7.5-preview`（`E5:5`）**，按 **`E5:5 → V2:2 → V0:S → E5:5`** 循环；松手自动还原为 `v19` 电量 `%` 显示。
