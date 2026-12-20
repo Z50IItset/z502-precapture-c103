@@ -1,19 +1,21 @@
 <p align="right"><b>English</b> | <a href="README.zh-CN.md">简体中文</a></p>
 
-# z502-precapture-c103 — C15 / C30 14-bit RAW Pre-Capture, Battery % HUD & Reproducible AF Upgrade Builder on Nikon Z50II
+# z502-precapture-c103 — C15 / C30 14-bit RAW Pre-Capture, Battery % HUD (`v19`), Single-Point / Dynamic AF & Rebootless Bird Hot-Swap (`v3.2`) on Nikon Z50II
 
 Persistent NOR patches (`.zplugin`, SAPLUGIN v6 via `ZFlashKit` / SAPP) and reproducible clean-room builders for the **Nikon Z50II, firmware C1.03** (`eg2295_0103d0.bi`).
 
-- **Prebuilt Clean-Room Release (`v1.1`, [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)):** Sealed conflict-free package merging **C15/C30 14-bit RAW Pre-Capture (`V1.1`)** + **Battery `%` HUD (`v18`)** (`0` unmodified stock firmware bytes).
-- **Source-Only 6-in-1 AF + Hot-Swap Builder (`v3.2`, `tools/build_af_combo.py` + `src/af/` + `src/hotswap/`):** Reproducible local builder combining `V1.1` + **`Battery v19`** (anti-burst-sag + `6500 mV` floor) + **Single-Point AF Subject Detection** + **Dynamic-Area AF (S/M/L) Subject Detection** + **EXPEED 7 IPU Model Upgrades (`Bird 744 V4`, `Animal 740`, `Airplane 754`)** + **In-Camera Rebootless Tri-Profile Bird Hot-Swap (`E5:5 → V2:2 → V0:S → E5:5`)** compiled locally from your own stock firmware + upstream clones *(no third-party binaries or model weights are hosted in this repository; see [NOTICE.md](NOTICE.md))*.
+- **Clean-Room Prebuilt GitHub Releases:**
+  - **Standalone Battery `%` HUD (`v19`):** Raises the `0%` floor to `6500 mV` with anti-burst-sag filtering and smooth `+1%` recovery—available directly in [GitHub Releases](../../releases) (`0` unmodified stock firmware bytes, `0` third-party weights, reproducible from `AGPL-3.0-or-later` source).
+  - **Sealed `v1.1` Release ([`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)):** Conflict-free **Pre-Capture `V1.1` + Battery `v18`** combo and standalone `.zplugin` packages.
+- **Source-Only 6-in-1 AF + Rebootless Hot-Swap Builder (`v3.2`, `tools/build_af_combo.py` + `src/af/` + `src/hotswap/`):** Local builder combining `V1.1` + **`Battery v19`** + **Single-Point AF Subject Detection** + **Dynamic-Area AF (S/M/L) Subject Detection** + **EXPEED 7 IPU Model Upgrades (`Bird 744 V4`, `Animal 740`, `Airplane 754`)** + **In-Camera Rebootless Tri-Profile Bird Hot-Swap (`E5:5 → V2:2 → V0:S → E5:5`)**, compiled locally from your own stock firmware + upstream clones with **new SD-card hot-swap models deployed by the user** *(no stock firmware, third-party binaries, or neural-network weights are hosted in this repository or Releases; see [NOTICE.md](NOTICE.md))*.
 
-| Feature | Stock Nikon Z50II (C1.03) | With `V1.1 + v18` *(Prebuilt)* / `v3.2` *(Local Build)* |
+| Feature | Stock Nikon Z50II (C1.03) | `v1.1` / `v19` *(Prebuilt Release)* · `v3.2` *(Local Build + Self-Deployed Models)* |
 |---|---|---|
 | **C15 / C30** (*High-Speed Frame Capture +*) | 15 / 30 fps, **JPEG only** (pre-capture `d3` `0.3 / 0.5 / 1.0 s`) | **15 / 30 fps native `.NEF` (14-bit TicoRAW HE)** with full previews (`subIFD0`/`subIFD2`), pre-capture working (`1 s` verified in `AUTO` / `U2`), **opens directly in Adobe Camera Raw** *(in `v1.1` & `v3.2`)* |
-| **Battery Indicator** *(experimental / try-out)* | 5-bar battery icon only | **Voltage-estimated smoothed `XX%` percentage** (`0..100%`) across Photo LCD/EVF and Video LCD/EVF (`v18` in `v1.1`; **`v19`** anti-sag + `6500 mV` floor in `v3.2`) |
-| **Single-Point AF** | No subject detection | **Single-Point AF Subject Detection + Dual-Box Coexistence** *(via `tools/build_af_combo.py`)* |
-| **Dynamic-Area AF (S / M / L)** | No subject detection | **Dynamic-Area AF (S / M / L) Subject Detection** keeping native frame & assist points (`S`/`M`: eye box, `L`: head/body box) *(via `tools/build_af_combo.py`)* |
-| **EXPEED 7 Subject Models + Hot-Swap** | Stock C1.03 weights | Upgraded **Bird (`744 V4`)**, **Animal (`740`)**, **Airplane (`754`)** IPU weights + **hold `AE-L/AF-L + ISO`** to hot-swap **`E5:5 → V2:2 → V0:S → E5:5`** without reboot *(via `tools/build_af_combo.py --batt v19 --hotswap`)* |
+| **Battery Indicator** *(experimental / try-out)* | 5-bar battery icon only | **Voltage-estimated smoothed `XX%` percentage** (`0..100%`) across Photo LCD/EVF and Video LCD/EVF (`v18` in `v1.1`; **standalone `v19` anti-sag `.zplugin` in Releases** & integrated in `v3.2`) |
+| **Single-Point AF** | No subject detection | **Single-Point AF Subject Detection + Dual-Box Coexistence** *(built locally via `tools/build_af_combo.py`)* |
+| **Dynamic-Area AF (S / M / L)** | No subject detection | **Dynamic-Area AF (S / M / L) Subject Detection** keeping native frame & assist points (`S`/`M`: eye box, `L`: head/body box) *(built locally via `tools/build_af_combo.py`)* |
+| **EXPEED 7 Subject Models + Hot-Swap** | Stock C1.03 weights | Upgraded **Bird (`744 V4`)**, **Animal (`740`)**, **Airplane (`754`)** IPU weights + **hold `AE-L/AF-L + ISO`** to hot-swap **`E5:5 → V2:2 → V0:S → E5:5`** without reboot *(local build; SD-card models self-deployed)* |
 
 > [!WARNING]
 > `.zplugin` patches modify non-volatile SPI NOR flash (`64 KiB` sectors) and execute with full EL1
@@ -228,14 +230,18 @@ The software is provided **as is, without warranty of any kind**. Modifying came
 
 ## Acknowledgements
 
-This project builds on insights, tooling, and open-source research shared by the Nikon camera modding community—sincere thanks to the authors of these projects:
+This project builds on insights, tooling, and open-source research shared by the Nikon camera modding community—sincere thanks to all authors and maintainers:
 
 - **[RdWing/z63patch](https://github.com/RdWing/z63patch)** — inspired the Table-Free 5-Hook A2 pre-capture architecture (`mark` / `keep` / `re-store` / `fill` / `release`).
 - **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)** — provided the Single-Point AF subject detection arena, dual-box coexistence stub, and `06-dynamic-area.md` Dynamic-Area AF research ported to Z50II C1.03.
-- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) & EXPEED 7 New Model Developers (including `E7.5-preview`)** — heartfelt thanks to the new model developers and contributors for training and sharing next-generation EXPEED 7 subject-detection weights (`PCNNP744_E75_PREVIEW.BIN`, `PCNNP744_V4/V3/V2.BIN`, `PCNNP740.BIN`, `PCNNP754.BIN`) and benchmarks, enabling local builds and SD-card hot-swapping on the Z50II.
-- **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** — informed TicoRAW CBR length estimation, Adobe Camera Raw `0xC7D5` metadata compatibility (`tag 0x000b` / `0x000d`), preview `SubIFD` population, and repository documentation layout.
+- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) (YCX81 & RdWing)** — provided the retrained EXPEED 7 subject-detection IPU weights (`PCNNP744_V4/V3/V2.BIN`, `PCNNP740.BIN`, `PCNNP754.BIN`) and benchmark methodology.
+- **[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)** & **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)** — heartfelt thanks to **NNIIYYYX** and **KFusen** for training and sharing next-generation EXPEED 7 bird detection preview weights (`PCNNP744_E75_PREVIEW.BIN`) and neural AF research, enabling rebootless SD-card hot-swapping on the Z50II.
+- **[Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization](https://github.com/Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization)** — empirical EXPEED 7 continuous bird AF micro-drift study and read-only AF telemetry reference.
+- **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** & **`QHXWL/zf-battery`** — informed TicoRAW CBR length estimation, Adobe Camera Raw `0xC7D5` metadata compatibility, preview `SubIFD` population, and native HUD battery percentage layout/anti-flicker design.
+- **[GoldJohnKing/z8-modfusion](https://github.com/GoldJohnKing/z8-modfusion)** — multi-module conflict-free integration, model verification, and license-compliant distribution reference.
+- **[WonderLantern/Fenestra](https://github.com/WonderLantern/Fenestra)** — non-invasive Nikon Z-series extension framework and foundational community research.
 - **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** — foundational Nikon Z-series firmware patching research, tooling, and ecosystem references.
-- **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** (`ZFlashCore`) — the SAPLUGIN v6 `.zplugin` format, service-boot loader, and cross-platform GUI/CLI tool enabling one-click flashing and stock recovery.
+- **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** (`ZFlashCore`) & **[AnyZcam/zplugin-examples](https://github.com/AnyZcam/zplugin-examples)** — SAPLUGIN v6 `.zplugin` format, service-boot loader, and cross-platform GUI/CLI tool enabling one-click flashing and stock recovery.
 
 ---
 

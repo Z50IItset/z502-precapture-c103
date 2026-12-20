@@ -1,19 +1,21 @@
 <p align="right"><a href="README.md">English</a> | <b>简体中文</b></p>
 
-# z502-precapture-c103 — Nikon Z50II C15/C30 14-bit RAW 预拍摄、电量百分比及单点/动态 AF 与模型升级构建器
+# z502-precapture-c103 — Nikon Z50II C15/C30 14-bit RAW 预拍摄、电量百分比 (`v19`)、单点/动态 AF 与机内鸟类模型热切 (`v3.2`)
 
-适用于 **Nikon Z50II 原厂固件 C1.03**（`eg2295_0103d0.bi`）的持久化 NOR 固件补丁（`.zplugin`，SAPLUGIN v6，通过 `ZFlashKit` / SAPP 刷入与一键恢复）与洁净室源码构建套件。
+适用于 **Nikon Z50II 原厂固件 C1.03**（`eg2295_0103d0.bi`）的持久化 NOR 固件补丁（`.zplugin`，SAPLUGIN v6，通过 `ZFlashKit` / SAPP 一键刷入与恢复）与洁净室源码构建套件。
 
-- **封版预编译发布包（`v1.1`，[`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)）：** **预拍摄 `V1.1` + 电量 `v18`** 零冲突合体包（严格 0 字节原厂固件副本，纯源码可复现）。
-- **纯源码 6 合 1 AF + 机内热切构建器（`v3.2`，`tools/build_af_combo.py` + `src/af/` + `src/hotswap/`）：** 在 `V1.1` + **`电量 v19`**（抗连拍跌压 + `6500 mV` 0% 基准）基础上叠加 **单点 AF 主体侦测**、**动态区域 AF (S/M/L) 主体侦测**、**EXPEED 7 IPU 模型（鸟类 `744 V4`、动物 `740`、飞机 `754`）** 与 **机内免重启三档鸟类热切（`E5:5 → V2:2 → V0:S → E5:5`）**，供用户本地结合自备原厂固件与上游开源仓库合成个人 `.zplugin` *（为严守开源协议与版权边界，本仓库不托管任何第三方二进制或神经网络权重，见 [NOTICE.md](NOTICE.md)）*。
+- **GitHub Releases 洁净室预编译包：**
+  - **最新独立电量百分比插件（`v19`）：** 将 `0%` 截止电压抬升至 `6500 mV`、强化连拍/录像抗跌压与平滑回弹，可直接在 [GitHub Releases](../../releases) 下载（`0` 字节原厂固件与第三方权重，`AGPL-3.0-or-later` 纯源码可复现）。
+  - **封版 `v1.1` 发布包（[`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)）：** **预拍摄 `V1.1` + 电量 `v18`** 零冲突合体包及各自独立包。
+- **纯源码 6 合 1 AF + 机内免重启热切构建器（`v3.2`，`tools/build_af_combo.py` + `src/af/` + `src/hotswap/`）：** 在 `V1.1` + **`电量 v19`** 基础上叠加 **单点 AF 主体侦测**、**动态区域 AF (S/M/L) 主体侦测**、**EXPEED 7 IPU 模型（鸟类 `744 V4`、动物 `740`、飞机 `754`）** 与 **机内免重启三档鸟类热切（`E5:5 → V2:2 → V0:S → E5:5`）**，由用户本地结合自备原厂固件与上游开源仓库合成个人 `.zplugin`，并**自行将新模型部署到 SD 卡根目录** *（本仓库与 Releases 均不托管任何原厂固件、第三方二进制或神经网络权重，见 [NOTICE.md](NOTICE.md)）*。
 
-| 模式 / 功能 | Z50II 原厂固件 (C1.03) | `V1.1 + v18` *(预编译)* / `v3.2` *(本地构建)* |
+| 模式 / 功能 | Z50II 原厂固件 (C1.03) | `v1.1` / `v19` *(预编译 Release)* · `v3.2` *(本地构建 + 自部署模型)* |
 |---|---|---|
 | **C15 / C30**（高速画面捕捉+） | 15 / 30 fps，**仅支持 JPEG**（预拍设置 `d3` `0.3 / 0.5 / 1.0 s`） | **15 / 30 fps 原生 `.NEF`（14-bit TicoRAW HE）**，含完整预览槽（`subIFD0`/`subIFD2`），支持预拍（实测 `AUTO` / `U2` 1 s、C30 1 s），**Adobe Camera Raw 原生直开** |
-| **电量百分比** *(尝鲜 / 实验参考)* | 仅 5 格电池图标 | 拍照 LCD/EVF 与录像 LCD/EVF 原电池位替换为**基于电压推算的平滑 `XX%`**（`0..100%`；`v1.1` 含 `v18`，`v3.2` 升级 **`v19`** 抗跌压） |
-| **单点 AF 主体侦测** | 不支持主体侦测 | **单点 AF 主体侦测 + 双框共存** *(经 `tools/build_af_combo.py` 构建)* |
-| **动态区域 AF (S / M / L)** | 不支持主体侦测 | **动态区域 AF (S / M / L) 主体侦测**且保留原生动态框与辅助点（`S`/`M` 锁眼部小框，`L` 显示头/身大框） *(经 `tools/build_af_combo.py` 构建)* |
-| **EXPEED 7 对焦模型与热切** | 原厂 C1.03 权重 | 升级 **鸟类（`744 V4`）、动物（`740`）、飞机（`754`）** IPU 模型 + **按住 `AE-L/AF-L + ISO` 免重启热切 `E5:5 → V2:2 → V0:S → E5:5`** *(经 `tools/build_af_combo.py --batt v19 --hotswap` 构建)* |
+| **电量百分比** *(尝鲜 / 实验参考)* | 仅 5 格电池图标 | 拍照 LCD/EVF 与录像 LCD/EVF 原电池位替换为**基于电压推算的平滑 `XX%`**（`0..100%`；`v1.1` 含 `v18`，**`v19` 抗跌压独立包可从 Release 获取**并已集成至 `v3.2`） |
+| **单点 AF 主体侦测** | 不支持主体侦测 | **单点 AF 主体侦测 + 双框共存** *(经 `tools/build_af_combo.py` 本地构建)* |
+| **动态区域 AF (S / M / L)** | 不支持主体侦测 | **动态区域 AF (S / M / L) 主体侦测**且保留原生动态框与辅助点（`S`/`M` 锁眼部小框，`L` 显示头/身大框） *(经 `tools/build_af_combo.py` 本地构建)* |
+| **EXPEED 7 对焦模型与热切** | 原厂 C1.03 权重 | 升级 **鸟类（`744 V4`）、动物（`740`）、飞机（`754`）** IPU 模型 + **按住 `AE-L/AF-L + ISO` 免重启热切 `E5:5 → V2:2 → V0:S → E5:5`** *(本地构建，SD 卡模型由用户自行部署)* |
 
 > [!WARNING]
 > `.zplugin` 会修改非易失性 SPI NOR 闪存（`64 KiB` 扇区）并以 EL1 最高权限运行。
@@ -194,14 +196,18 @@ python tests/test_af_combo_verify.py
 
 ## 致谢
 
-本项目得益于以下开源项目与研究者的无私分享与工具支持，在此谨致以诚挚感谢：
+本项目得益于尼康开源社区众多研究者与项目维护者的无私分享与工具支持，在此谨致以诚挚感谢：
 
 - **[RdWing/z63patch](https://github.com/RdWing/z63patch)** — 提供了无表 5 钩子 A2 预拍摄生命周期架构（`mark` / `keep` / `re-store` / `fill` / `release`）的核心思路。
 - **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)** — 提供了单点 AF 主体侦测竞技场、双框共存桩及 `06-dynamic-area.md` 动态区域 AF 研究成果（已重定位并适配至 Z50II C1.03）。
-- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) 及 EXPEED 7 新模型开发者（含 `E7.5-preview`）** — 衷心感谢新模型开发者与贡献者持续研发并分享重新训练的 EXPEED 7 主体侦测 IPU 权重（`PCNNP744_E75_PREVIEW.BIN`、`PCNNP744_V4/V3/V2.BIN`、`PCNNP740.BIN`、`PCNNP754.BIN`）与评测基准方法，让 Z50II 也能通过本地构建与 SD 卡热切体验新一代鸟类及主体识别能力。
-- **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** — 提供了 TicoRAW CBR 长度估算、Adobe Camera Raw `0xC7D5` 兼容字段（`tag 0x000b` / `0x000d`）、`SubIFD` 预览槽结构与项目文档编写规范参考。
+- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)（YCX81 & RdWing）** — 感谢提供重新训练的 EXPEED 7 主体侦测 IPU 权重（`PCNNP744_V4/V3/V2.BIN`、`PCNNP740.BIN`、`PCNNP754.BIN`）与评测基准方法。
+- **[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)** 与 **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)** — 衷心感谢新模型开发者 **NNIIYYYX** 与 **KFusen** 持续训练与分享新一代 EXPEED 7 鸟类识别预览模型（`PCNNP744_E75_PREVIEW.BIN`）及神经对焦研究成果，让 Z50II 也能通过 SD 卡免重启热切体验前沿识别能力。
+- **[Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization](https://github.com/Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization)** — 提供了尼康 EXPEED 7 拍鸟连拍微脱焦实测与对焦遥测机理分析参考。
+- **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** 与 **`QHXWL/zf-battery`** — 分别提供了 TicoRAW CBR 长度估算、Adobe Camera Raw `0xC7D5` 兼容字段、`SubIFD` 预览槽结构，以及原生 HUD 电量百分比显示与多输出布局设计的宝贵参考。
+- **[GoldJohnKing/z8-modfusion](https://github.com/GoldJohnKing/z8-modfusion)** — 提供了多模块无冲突整合、模型组合验证与开源许可合规分发实践参考。
+- **[WonderLantern/Fenestra](https://github.com/WonderLantern/Fenestra)** — 提供了尼康 Z 系列无侵入扩展框架与社区底层研究基础。
 - **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** — 尼康 Z 系列固件研究与补丁工具链基础设施参考。
-- **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)**（`ZFlashCore`）— 提供了 SAPLUGIN v6 `.zplugin` 差分包格式、SAPP 服务引导与一键图形化安装/恢复工具。
+- **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)**（`ZFlashCore`）与 **[AnyZcam/zplugin-examples](https://github.com/AnyZcam/zplugin-examples)** — 提供了 SAPLUGIN v6 `.zplugin` 差分包规范、SAPP 服务引导与一键图形化安装/恢复工具。
 
 ---
 
