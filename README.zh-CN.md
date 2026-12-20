@@ -22,13 +22,28 @@
 
 ---
 
+## `v3.2` 与 `电量 v19` 更新内容
+
+- **电量百分比 HUD 升级至 `v19`（`tools/build_battery_v19.py`）：**
+  - 将 `0%` 截止电压抬升至 `6500 mV`（11 点 LUT：`[6500, 6860, 7080, 7170, 7250, 7330, 7420, 7550, 7720, 7910, 8150]` mV），更贴合 EN-EL25a 实拍报警阈值。
+  - 优化连拍/录像抗跌压滤波（慢速 EMA `asr #8` + 16 帧降格滞回），并在负载回稳（`filt_pct - disp_pct >= 3`）时支持每 20 帧 `+1%` 平滑回弹。
+  - **独立 `v19` 电量显示插件可直接在 GitHub Releases 下载**（100% 洁净室 `AGPL-3.0-or-later` 源码构建，`0` 字节原厂固件与第三方权重，亦可通过 `tools/build_battery_v19.py` 本地复现）。
+- **新增机内免重启三档鸟类热切（`v3.2`，`src/hotswap/` + `config/c103-hotswap-hooks.json`，`0x401B0000`，`3,968 B`）：**
+  - 非半按快门时按住 **`AE-L/AF-L + ISO`** 即可按 **`E5:5 → V2:2 → V0:S → E5:5`** 免重启循环热切鸟类识别模型（冷启动第一下直接进入 `E7.5-preview`），松手自动还原为 `v19` 电量 `%` 显示。
+  - **新模型需由用户自行获取并部署到 SD 卡根目录：** 为严守 `AGPL-3.0-or-later` 与版权边界，本仓库及 GitHub Releases **不分发**任何模型权重 `.BIN`。使用热切功能前，请自行从上游获取并在 SD 卡根目录仅保留以下 3 个文件（删除旧 `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`）：
+    - `PCNNP744_E75_PREVIEW.BIN`（`E7.5-preview`，HUD 显示 `E5:5`）
+    - `PCNNP744_V2.BIN`（`v2 天空` 高召回，HUD 显示 `V2:2`）
+    - `PCNNP744_V0.BIN`（原厂 C1.03 基准，HUD 显示 `V0:S`）
+
+---
+
 ## 实机已验证 vs 纯源码构建边界
 
-- **封版实机验证 `v1.1` 发布包（`releases/v1.1-combo-c15c30-battv18-20261215/`）：**
-  - **预拍摄 `V1.1`**、**电量百分比 `v18` *(尝鲜参考)*** 与 **`V1.1 + v18` 合体包**（13 单元、632 records、0 字节未修改原厂固件、`13/13` 回读 `diff = 0`）。
-- **实机验证的纯源码 AF 与 `v3.2` 热切构建器（`tools/build_af_combo.py`、`src/af/`、`src/hotswap/`、`tools/build_battery_v19.py`）：**
+- **封版实机验证 `v1.1` 发布包（`releases/v1.1-combo-c15c30-battv18-20261215/`）与 GitHub Releases 洁净室独立包：**
+  - **预拍摄 `V1.1`**、**电量百分比 `v18` / `v19` *(尝鲜参考)*** 与 **`V1.1 + v18` 合体包**（`v1.1` 为 13 单元、632 records、0 字节未修改原厂固件、`13/13` 回读 `diff = 0`；独立 `v19` 电量插件同样为纯洁净室差分包，可随 Release 发布）。
+- **纯源码 6 合 1 AF 与 `v3.2` 热切构建器（`tools/build_af_combo.py`、`src/af/`、`src/hotswap/`、`tools/build_battery_v19.py`）：**
   - 在 `V1.1 + v18/v19` 基础上合入 **单点 AF 主体侦测**（`0x401E4000`）、**动态区域 AF (S/M/L)**（`0x401E5DC0`，原创 `src/af/dynappend.S` + `D1..D6` + `S1` mode-2 放行）、**EXPEED 7 专用模型（鸟类 `744 V4` / 动物 `740` / 飞机 `754`）** 与 **`v3.2` 机内免重启三档鸟类热切（`0x401B0000`，`3,968 B`）**。
-  - `v2.0`（91 单元 5 合 1）已真机实测通过。**`v3.2`**（`4,228,191 B`、`363` records、`94` NOR 单元、`SHA-256: 57a91496...`、`apply_sim: PASS`）已合入 `Batt v19` 与三档鸟类热切：**SD 卡根目录仅保留 `PCNNP744_E75_PREVIEW.BIN`、`PCNNP744_V2.BIN`、`PCNNP744_V0.BIN`**（删掉 `PCNNP744_V4.BIN` 和旧 `PCNNP744_V3.BIN`）；刷机前先 `revert` 到 `state=empty`；开机后按住 **`AE-L/AF-L + ISO`** 按 **`E5:5 → V2:2 → V0:S → E5:5`** 循环，松手自动还原（第一下直接进入 `E7.5-preview`）。详见 [docs/af-singlepoint-dyn-models.zh-CN.md](docs/af-singlepoint-dyn-models.zh-CN.md)。
+  - `v2.0`（91 单元 5 合 1）已真机实测通过。**`v3.2`**（`4,228,191 B`、`363` records、`94` NOR 单元、`SHA-256: 57a91496...`、`apply_sim: PASS`）已完成离线逐字节复现与校验，待进一步真机实拍反馈；因包含外部 `arena_v35.bin` 与模型权重，**不作为预编译 Release 分发**，请按下方步骤在本地自行构建，并自行部署 SD 卡根目录热切模型。详见 [docs/af-singlepoint-dyn-models.zh-CN.md](docs/af-singlepoint-dyn-models.zh-CN.md)。
 - **离线实验扩展（当前 `src/a2/` 中的 `V1.2`）：**
   - 当前 `src/a2/` 还包含 `a2_pre_count` 扩展（`V1.2`，将 `d3` 的 `Max` 档改为 C15 `3 s` 45 帧 / C30 `2 s` 60 帧 + 菜单文本替换）。`V1.2` 仅在离线 Unicorn 仿真通过 `32/32` 用例，**尚未真机实测**，也**不包含在 `V1.1 + v18` 封版发布包内**。
 
@@ -183,7 +198,7 @@ python tests/test_af_combo_verify.py
 
 - **[RdWing/z63patch](https://github.com/RdWing/z63patch)** — 提供了无表 5 钩子 A2 预拍摄生命周期架构（`mark` / `keep` / `re-store` / `fill` / `release`）的核心思路。
 - **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)** — 提供了单点 AF 主体侦测竞技场、双框共存桩及 `06-dynamic-area.md` 动态区域 AF 研究成果（已重定位并适配至 Z50II C1.03）。
-- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** — 提供了重新训练的 EXPEED 7 主体侦测 IPU 权重（`PCNNP744_V4/V3/V2.BIN`、`PCNNP740.BIN`、`PCNNP754.BIN`）与评测基准方法。
+- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) 及 EXPEED 7 新模型开发者（含 `E7.5-preview`）** — 衷心感谢新模型开发者与贡献者持续研发并分享重新训练的 EXPEED 7 主体侦测 IPU 权重（`PCNNP744_E75_PREVIEW.BIN`、`PCNNP744_V4/V3/V2.BIN`、`PCNNP740.BIN`、`PCNNP754.BIN`）与评测基准方法，让 Z50II 也能通过本地构建与 SD 卡热切体验新一代鸟类及主体识别能力。
 - **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** — 提供了 TicoRAW CBR 长度估算、Adobe Camera Raw `0xC7D5` 兼容字段（`tag 0x000b` / `0x000d`）、`SubIFD` 预览槽结构与项目文档编写规范参考。
 - **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** — 尼康 Z 系列固件研究与补丁工具链基础设施参考。
 - **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)**（`ZFlashCore`）— 提供了 SAPLUGIN v6 `.zplugin` 差分包格式、SAPP 服务引导与一键图形化安装/恢复工具。

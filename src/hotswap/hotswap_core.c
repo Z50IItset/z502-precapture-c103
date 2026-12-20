@@ -1,4 +1,8 @@
-/* hotswap_core.c — Z50II C1.03 phase 13 in-camera no-reboot tri-profile hot-swap payload.
+/*
+ * Copyright (C) 2026 Z50IItset
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * hotswap_core.c — Z50II C1.03 phase 13 in-camera no-reboot tri-profile hot-swap payload.
  *
  * Pure freestanding C (no libc; .data/.bss/.got must be 0; built at 0x401B0000).
  * Entry points used by hotswap_hooks.S:

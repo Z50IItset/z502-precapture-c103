@@ -1,4 +1,8 @@
-/* hotswap_api.h — Z50II C1.03 phase 13 hot-swap payload interface.
+/*
+ * Copyright (C) 2026 Z50IItset
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * hotswap_api.h — Z50II C1.03 phase 13 hot-swap payload interface.
  * All addresses are the frozen C1.03 eg2295_0103d0.bi absolute VAs.
  */
 #ifndef HOTSWAP_API_H

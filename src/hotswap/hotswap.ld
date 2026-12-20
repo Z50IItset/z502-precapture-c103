@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) 2026 Z50IItset
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 OUTPUT_ARCH(aarch64)
 ENTRY(hs_key_hook)
 SECTIONS

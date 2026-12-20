@@ -1,4 +1,8 @@
-/* hotswap_hooks.S — Z50II C1.03 phase 13 hook-entry stubs (0x401B0000 cave).
+/*
+ * Copyright (C) 2026 Z50IItset
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * hotswap_hooks.S — Z50II C1.03 phase 13 hook-entry stubs (0x401B0000 cave).
  *
  *  hs_key_hook   : replaces 0x40d29c2c (mov w8,#1) at the tail of 0x40d29800 bit0 branch
  *                  after snapshot + diff were updated. Calls hs_tick(); then replays

@@ -24,13 +24,28 @@ Persistent NOR patches (`.zplugin`, SAPLUGIN v6 via `ZFlashKit` / SAPP) and repr
 
 ---
 
+## What's New (`v3.2` & `Battery v19`)
+
+- **Battery Percentage HUD upgraded to `v19` (`tools/build_battery_v19.py`):**
+  - Raises the `0%` cutoff floor to `6500 mV` (11-point LUT: `[6500, 6860, 7080, 7170, 7250, 7330, 7420, 7550, 7720, 7910, 8150]` mV) to match real EN-EL25a low-battery warnings.
+  - Improves anti-burst/recording sag filtering (slower EMA `asr #8` + 16-frame step-down hysteresis) and adds smooth `+1%` rebound every 20 frames once voltage recovers (`filt_pct - disp_pct >= 3`).
+  - **The standalone `v19` Battery HUD `.zplugin` is eligible for direct download from GitHub Releases** (100% clean-room `AGPL-3.0-or-later` source build, `0` unmodified stock firmware bytes and `0` third-party weights; also reproducible locally via `tools/build_battery_v19.py`).
+- **In-Camera Rebootless Tri-Profile Bird Hot-Swap (`v3.2`, `src/hotswap/` + `config/c103-hotswap-hooks.json`, `0x401B0000`, `3,968 B`):**
+  - While not half-pressing the shutter, hold **`AE-L/AF-L + ISO`** to cycle **`E5:5 → V2:2 → V0:S → E5:5`** without rebooting (cold-start first press loads `E7.5-preview`), and release to restore the `v19` battery `%` readout.
+  - **Self-deployment required for new models on SD card:** To strictly comply with `AGPL-3.0-or-later` and copyright boundaries, **no model weights (`.BIN`) are bundled in this repository or GitHub Releases**. Obtain them from their upstream developers and place only these 3 files in your SD card root (remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`):
+    - `PCNNP744_E75_PREVIEW.BIN` (`E7.5-preview`, HUD `E5:5`)
+    - `PCNNP744_V2.BIN` (`v2 Sky` high-recall, HUD `V2:2`)
+    - `PCNNP744_V0.BIN` (stock C1.03 baseline, HUD `V0:S`)
+
+---
+
 ## Live-Verified vs Source-Only / Experimental Scope
 
-- **Live-Verified Clean-Room Prebuilt Release (`releases/v1.1-combo-c15c30-battv18-20261215/`):**
-  - **Pre-Capture `V1.1`**, **Battery HUD `v18` *(experimental try-out)***, and the combined **`V1.1 + v18`** package (`13` NOR units, `632` records, `0` unmodified stock bytes, `13/13` unit readback `diff = 0`).
-- **Live-Verified Source-Only AF & `v3.2` Hot-Swap Builder (`tools/build_af_combo.py`, `src/af/`, `src/hotswap/`, `tools/build_battery_v19.py`):**
+- **Live-Verified Clean-Room Prebuilt Release (`releases/v1.1-combo-c15c30-battv18-20261215/`) & Clean-Room GitHub Releases:**
+  - **Pre-Capture `V1.1`**, **Battery HUD `v18` / `v19` *(experimental try-out)***, and the combined **`V1.1 + v18`** package (`v1.1` uses `13` NOR units, `632` records, `0` unmodified stock bytes, `13/13` unit readback `diff = 0`; standalone `v19` Battery HUD is likewise a clean-room differential `.zplugin`).
+- **Source-Only 6-in-1 AF & `v3.2` Hot-Swap Builder (`tools/build_af_combo.py`, `src/af/`, `src/hotswap/`, `tools/build_battery_v19.py`):**
   - Extends `V1.1 + v18/v19` with **Single-Point AF Subject Detection** (`0x401E4000`), **Dynamic-Area AF (S/M/L)** (`0x401E5DC0`, clean-room `src/af/dynappend.S` + `D1..D6` + `S1` mode-2 allowlist), **EXPEED 7 IPU Models (`Bird 744 V4`, `Animal 740`, `Airplane 754`)**, and **`v3.2` Tri-Profile Bird Hot-Swap (`0x401B0000`, `3,968 B`)**.
-  - `v2.0` (`91` NOR units) was live-verified on Z50II C1.03 hardware. **`v3.2`** (`4,228,191 B`, `363` records, `94` NOR units, `SHA-256: 57a91496...`, `apply_sim: PASS`) adds `Battery v19` and **rebootless 3-profile Bird hot-swap** (`AE-L/AF-L + ISO` cycles **`E5:5 → V2:2 → V0:S → E5:5`**, first press enters `E7.5-preview`, release restores battery `%`; keep only `PCNNP744_E75_PREVIEW.BIN`, `PCNNP744_V2.BIN`, and `PCNNP744_V0.BIN` in SD root). Always `revert` to `state=empty` before flashing `v3.2`. See [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md).
+  - `v2.0` (`91` NOR units) was live-verified on Z50II C1.03 hardware. **`v3.2`** (`4,228,191 B`, `363` records, `94` NOR units, `SHA-256: 57a91496...`, `apply_sim: PASS`) has passed offline byte-exact rebuild and replay verification (pending field shooting feedback). Because it incorporates external `arena_v35.bin` and model weights, it is **not distributed as a prebuilt GitHub Release**—build it locally and deploy the SD card hot-swap models yourself. Always `revert` to `state=empty` before flashing. See [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md).
 - **Experimental / Offline-Only (`V1.2` currently in `src/a2/`):**
   - `src/a2/` currently contains an experimental `a2_pre_count` extension (`V1.2`, extending the `Max` `d3` preset to `3 s` in C15 and `2 s` in C30). `V1.2` passes `32/32` Unicorn emulation checks offline, but has **not** been tested on a real camera and is **not** part of the sealed `V1.1 + v18` release.
 
@@ -217,7 +232,7 @@ This project builds on insights, tooling, and open-source research shared by the
 
 - **[RdWing/z63patch](https://github.com/RdWing/z63patch)** — inspired the Table-Free 5-Hook A2 pre-capture architecture (`mark` / `keep` / `re-store` / `fill` / `release`).
 - **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)** — provided the Single-Point AF subject detection arena, dual-box coexistence stub, and `06-dynamic-area.md` Dynamic-Area AF research ported to Z50II C1.03.
-- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** — provided the retrained EXPEED 7 subject-detection IPU weights (`PCNNP744_V4/V3/V2.BIN`, `PCNNP740.BIN`, `PCNNP754.BIN`) and benchmark methodology.
+- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) & EXPEED 7 New Model Developers (including `E7.5-preview`)** — heartfelt thanks to the new model developers and contributors for training and sharing next-generation EXPEED 7 subject-detection weights (`PCNNP744_E75_PREVIEW.BIN`, `PCNNP744_V4/V3/V2.BIN`, `PCNNP740.BIN`, `PCNNP754.BIN`) and benchmarks, enabling local builds and SD-card hot-swapping on the Z50II.
 - **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** — informed TicoRAW CBR length estimation, Adobe Camera Raw `0xC7D5` metadata compatibility (`tag 0x000b` / `0x000d`), preview `SubIFD` population, and repository documentation layout.
 - **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** — foundational Nikon Z-series firmware patching research, tooling, and ecosystem references.
 - **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** (`ZFlashCore`) — the SAPLUGIN v6 `.zplugin` format, service-boot loader, and cross-platform GUI/CLI tool enabling one-click flashing and stock recovery.

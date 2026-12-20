@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Z50IItset
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Build Z50II C1.03 All-Profile Smooth Battery Percentage HUD (v18).
+"""Build Z50II C1.03 All-Profile Smooth Battery Percentage HUD (v19).
 
-Reproduces candidate image `eg-batt-icon-v18.bi` byte-for-byte from a user-supplied
-stock C1.03 EG image (`eg2295_0103d0.bi`).
+Upgrades v18 with a 6500 mV 0% floor, slower anti-burst-sag EMA (`asr #8` +
+16-frame drop hysteresis), and smooth `+1%` recovery every 20 frames. Reproduces
+candidate image `eg-batt-icon-v19.bi` byte-for-byte from a user-supplied stock
+C1.03 EG image (`eg2295_0103d0.bi`).
 """
 from __future__ import annotations
 
@@ -463,7 +465,7 @@ def build_v18_bytes(stock_eg: bytes) -> tuple[bytes, dict]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--eg", type=Path, default=None, help="Path to stock eg2295_0103d0.bi")
-    ap.add_argument("--out", type=Path, default=PROJECT / "build/v18/eg-batt-icon-v18.bi")
+    ap.add_argument("--out", type=Path, default=PROJECT / "build/v19/eg-batt-icon-v19.bi")
     args = ap.parse_args()
 
     stock_eg = resolve_eg(args.eg).read_bytes()
