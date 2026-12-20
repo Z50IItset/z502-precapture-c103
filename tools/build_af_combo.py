@@ -27,9 +27,11 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "tools"))
 import build_a2 as base
 import build_battery_v18 as v18
+import build_battery_v19 as v19
 import build_combo as combo_v11
 
 DEFAULT_AF_MAP = PROJECT / "config/c103-af-singlepoint-dyn-map.json"
+DEFAULT_HOTSWAP_MAP = PROJECT / "config/c103-hotswap-hooks.json"
 DEFAULT_DYN_BASE = 0x401E5DC0
 DEFAULT_ARENA_VA = 0x401E4000
 NOR_UNIT_SIZE = 0x10000
@@ -300,11 +302,42 @@ def apply_neupro_models(eg: bytearray, stock_eg: bytes, af_map: dict, e7_dir: Pa
     return results
 
 
-def build_v11_v18_base(stock_eg: bytes, base_dir: Path, wsl_distro: str) -> bytearray:
-    """Reproduce V1.1 Pre-Capture + v18 Battery HUD clean-room inside base_dir."""
+def compile_hotswap(outdir: Path, hs_cfg: dict, wsl_distro: str) -> bytes:
+    """Compile src/hotswap/{hotswap_core.c,hotswap_hooks.S} via WSL aarch64-linux-gnu-gcc-14."""
+    p_va = int(hs_cfg["payload"]["va"], 16)
+    wdir = base.to_wsl(outdir)
+    src = base.to_wsl(PROJECT / "src/hotswap")
+    flags = "-ffixed-x18 -fno-pic -fno-pie -fno-stack-protector -ffreestanding -fno-builtin -O2"
+    commands = [
+        f"aarch64-linux-gnu-gcc-14 {flags} -c {shlex.quote(src + '/hotswap_core.c')} -o {shlex.quote(wdir + '/hotswap_core.o')}",
+        f"aarch64-linux-gnu-gcc-14 {flags} -c {shlex.quote(src + '/hotswap_hooks.S')} -o {shlex.quote(wdir + '/hotswap_hooks.o')}",
+        f"aarch64-linux-gnu-gcc-14 -nostdlib -no-pie -Wl,-T,{shlex.quote(src + '/hotswap.ld')} -Wl,--defsym,HOTSWAP_BASE={p_va:#x} -Wl,--build-id=none {shlex.quote(wdir + '/hotswap_core.o')} {shlex.quote(wdir + '/hotswap_hooks.o')} -o {shlex.quote(wdir + '/bird744_hotswap.elf')}",
+        f"aarch64-linux-gnu-objcopy -O binary {shlex.quote(wdir + '/bird744_hotswap.elf')} {shlex.quote(wdir + '/bird744_hotswap.bin')}",
+        f"aarch64-linux-gnu-readelf -W -S -r {shlex.quote(wdir + '/bird744_hotswap.elf')} > {shlex.quote(wdir + '/hotswap-sections.txt')}",
+        f"aarch64-linux-gnu-objdump -d {shlex.quote(wdir + '/bird744_hotswap.elf')} > {shlex.quote(wdir + '/bird744_hotswap.disasm')}",
+    ]
+    base.run_wsl(" && ".join(commands), PROJECT, wsl_distro, outdir / "hotswap-build.log")
+
+    elf = (outdir / "hotswap-sections.txt").read_text(encoding="utf-8")
+    sections = base.parse_sections(elf)
+    for sec in (".data", ".bss", ".got"):
+        assert sections.get(sec, 0) == 0, f"nonzero {sec} in bird744_hotswap.elf"
+    assert "There are no relocations in this file" in elf
+
+    payload = (outdir / "bird744_hotswap.bin").read_bytes()
+    exp_len = hs_cfg["payload"]["size"]
+    exp_sha = hs_cfg["payload"]["sha256"]
+    assert len(payload) == exp_len, f"hotswap size {len(payload)} != {exp_len}"
+    assert hashlib.sha256(payload).hexdigest() == exp_sha, "hotswap sha256 mismatch"
+    return payload
+
+
+def build_v11_v18_base(stock_eg: bytes, base_dir: Path, wsl_distro: str, batt_version: str = "v18") -> bytearray:
+    """Reproduce V1.1 Pre-Capture + v18/v19 Battery HUD clean-room inside base_dir."""
     a2_map_path = PROJECT / "config/c103-a2-five-role-map.json"
     a2_map = json.loads(a2_map_path.read_text(encoding="utf-8"))
-    v18_img, _ = v18.build_v18_bytes(stock_eg)
+    batt_mod = v19 if batt_version == "v19" else v18
+    v18_img, _ = batt_mod.build_v18_bytes(stock_eg)
 
     base_dir.mkdir(parents=True, exist_ok=True)
     inc = base_dir / "a2_generated.inc"
@@ -461,7 +494,9 @@ def main() -> int:
     ap.add_argument("--wsl-distro", default="Ubuntu")
     ap.add_argument("--z8-arena", type=Path, default=None, help="Override path to Z8 arena_v35.bin")
     ap.add_argument("--e7-models", type=Path, default=None, help="Path to cloned YCX81/expeed7-models repo")
-    ap.add_argument("--skip-combo", action="store_true", help="Omit V1.1 Pre-Capture + v18 Battery HUD")
+    ap.add_argument("--skip-combo", action="store_true", help="Omit V1.1 Pre-Capture + Battery HUD")
+    ap.add_argument("--batt", choices=["v18", "v19"], default="v18", help="Battery HUD version (default: v18; v19 adds anti-burst-sag + 6500 mV floor)")
+    ap.add_argument("--hotswap", action="store_true", help="Include in-camera rebootless tri-profile bird hot-swap (0x401B0000)")
     ap.add_argument("--no-dynamic-af", action="store_true", help="Omit Dynamic-Area AF (S/M/L)")
     ap.add_argument("--ipu-keys", type=str, default=None, help="Comma-separated IPU keys (e.g. 740,744,754)")
     ap.add_argument("--models", action="store_true", help="Include all 5 IPU + 2 NeuPro-S upgraded models")
@@ -488,7 +523,7 @@ def main() -> int:
     if args.skip_combo:
         eg = bytearray(stock_eg)
     else:
-        eg = build_v11_v18_base(stock_eg, outdir / "v11_v18_base", args.wsl_distro)
+        eg = build_v11_v18_base(stock_eg, outdir / "v11_v18_base", args.wsl_distro, batt_version=args.batt)
 
     # 1. Single-Point AF Subject Detection
     arena_bytes, arena_info = build_relocated_arena(af_map, args.z8_arena)
@@ -503,7 +538,8 @@ def main() -> int:
 
     report: dict = {
         "firmware_sha256": af_map["firmware"]["sha256"],
-        "includes_precap_v11_batt_v18": not args.skip_combo,
+        "includes_precap_v11_batt_hud": not args.skip_combo,
+        "battery_hud_version": None if args.skip_combo else args.batt,
         "single_point_af": arena_info,
     }
 
@@ -537,6 +573,32 @@ def main() -> int:
             report["ipu_models"] = apply_ipu_models(eg, stock_eg, af_map, e7_dir, args.bird, args.vehicle, keys)
         if args.models or args.neupro:
             report["neupro_models"] = apply_neupro_models(eg, stock_eg, af_map, e7_dir)
+
+    # 4. Optional In-Camera Rebootless Tri-Profile Bird Hot-Swap (0x401B0000)
+    if args.hotswap:
+        assert not args.skip_combo, "--hotswap requires Battery HUD (cannot be combined with --skip-combo)"
+        hs_cfg = json.loads(DEFAULT_HOTSWAP_MAP.read_text(encoding="utf-8"))
+        hs_dir = outdir / "hotswap"
+        hs_dir.mkdir(parents=True, exist_ok=True)
+        hs_bytes = compile_hotswap(hs_dir, hs_cfg, args.wsl_distro)
+        hs_va = int(hs_cfg["payload"]["va"], 16)
+        hs_off = hs_va - base_va
+        assert eg[hs_off : hs_off + len(hs_bytes)] == b"\x00" * len(hs_bytes), "HotSwap cave overlap!"
+        eg[hs_off : hs_off + len(hs_bytes)] = hs_bytes
+        for p in hs_cfg["patches"]:
+            va = int(p["va"], 16)
+            exp_pre = int(p.get("v18_stage_old_word", p["old_word"]), 16)
+            new_w = int(p["new_word"], 16)
+            cur = struct.unpack_from("<I", eg, va - base_va)[0]
+            assert cur == exp_pre, f"HotSwap preimage mismatch at {hex(va)} ({p['name']}): got {hex(cur)} != {hex(exp_pre)}"
+            struct.pack_into("<I", eg, va - base_va, new_w)
+        report["hotswap"] = {
+            "enabled": True,
+            "payload_va": hex(hs_va),
+            "payload_bytes": len(hs_bytes),
+            "payload_sha256": hashlib.sha256(hs_bytes).hexdigest(),
+            "patches": len(hs_cfg["patches"]),
+        }
 
     assert eg[:0x40000] == stock_eg[:0x40000], "Boot prefix modified!"
 

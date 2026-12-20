@@ -61,3 +61,16 @@ Instead of blindly replacing all 7 models, the `v2.0` release upgrades only the 
   - Need maximum dense-foliage false-positive rejection (`PCNNP744_V3.BIN`) or maximum open-sky distant recall (`PCNNP744_V2.BIN`)? Rebuild with `tools/build_af_combo.py --bird v3` or `--bird v2` using a local clone of `YCX81/expeed7-models`.
 - **Animal `PCNNP 740` (`0x42220000`, body `1,165,636 B`):** upgraded with `PCNNP740.BIN` (`+8.4 pp` clean mAP, `+15.5 pp` low-light, `9.2x` `<64px` small target recall).
 - **Airplane `PCNNP 754` (`0x425E0000`, body `1,540,550 B`):** upgraded with `PCNNP754.BIN` (`+21.8 pp` low-light mAP, cockpit AP `0.513 -> 0.649`).
+
+---
+
+## 5. In-Camera Rebootless Tri-Profile Bird Hot-Swap (`v3.2`, `0x401B0000`)
+
+Added in `v3.2` (`src/hotswap/` + `config/c103-hotswap-hooks.json`, `3,968 B` freestanding C + AArch64 payload at `0x401B0000`):
+
+- **3-file SD card root setup** (remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN` from SD root):
+  - `PCNNP744_E75_PREVIEW.BIN` (`E7.5-preview`, `variant 8`, HUD `E5:5`)
+  - `PCNNP744_V2.BIN` (`v2 Sky`, `variant 2`, HUD `V2:2`)
+  - `PCNNP744_V0.BIN` (stock C1.03, `variant 0`, HUD `V0:S`)
+- **Combo gesture (`AE-L/AF-L + ISO`):** while not half-pressing the shutter, holding **`AE-L/AF-L + ISO`** streams the next `Z8M1` `PCNNP744` body from SD root via `FILESRV` RPC (`0x402E2C60` / `0x402E2D60` / `0x402E2CC0`) directly into DRAM `0x0A0124C0B0` (`dc cvac` via `0x40D305FC`), guarded by a lock-free AF submit gate (`0x40C90E40`) and automatic rollback to NOR `0x423400B0` on read/CRC failure.
+- **Cycle order & HUD feedback:** cold-start begins with `active = 2` so the **first press** loads **`E7.5-preview` (`E5:5`)**, cycling **`E5:5 → V2:2 → V0:S → E5:5`**. Releasing the combo automatically restores the `v19` battery `%` readout.

@@ -5,15 +5,15 @@
 Persistent NOR patches (`.zplugin`, SAPLUGIN v6 via `ZFlashKit` / SAPP) and reproducible clean-room builders for the **Nikon Z50II, firmware C1.03** (`eg2295_0103d0.bi`).
 
 - **Prebuilt Clean-Room Release (`v1.1`, [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)):** Sealed conflict-free package merging **C15/C30 14-bit RAW Pre-Capture (`V1.1`)** + **Battery `%` HUD (`v18`)** (`0` unmodified stock firmware bytes).
-- **Source-Only AF Upgrade Builder (`v2.0`, `tools/build_af_combo.py` + `src/af/` + `config/c103-af-singlepoint-dyn-map.json`):** Reproducible local builder combining `V1.1` + `v18` with **Single-Point AF Subject Detection**, **Dynamic-Area AF (S/M/L) Subject Detection**, and optional **EXPEED 7 IPU Model Upgrades (`Bird 744 V4/V3/V2`, `Animal 740`, `Airplane 754`)** compiled locally from your own stock firmware + upstream clones *(no third-party binaries or model weights are hosted in this repository; see [NOTICE.md](NOTICE.md))*.
+- **Source-Only 6-in-1 AF + Hot-Swap Builder (`v3.2`, `tools/build_af_combo.py` + `src/af/` + `src/hotswap/`):** Reproducible local builder combining `V1.1` + **`Battery v19`** (anti-burst-sag + `6500 mV` floor) + **Single-Point AF Subject Detection** + **Dynamic-Area AF (S/M/L) Subject Detection** + **EXPEED 7 IPU Model Upgrades (`Bird 744 V4`, `Animal 740`, `Airplane 754`)** + **In-Camera Rebootless Tri-Profile Bird Hot-Swap (`E5:5 → V2:2 → V0:S → E5:5`)** compiled locally from your own stock firmware + upstream clones *(no third-party binaries or model weights are hosted in this repository; see [NOTICE.md](NOTICE.md))*.
 
-| Feature | Stock Nikon Z50II (C1.03) | With `V1.1 + v18` *(Prebuilt)* / `v2.0` *(Local Build)* |
+| Feature | Stock Nikon Z50II (C1.03) | With `V1.1 + v18` *(Prebuilt)* / `v3.2` *(Local Build)* |
 |---|---|---|
-| **C15 / C30** (*High-Speed Frame Capture +*) | 15 / 30 fps, **JPEG only** (pre-capture `d3` `0.3 / 0.5 / 1.0 s`) | **15 / 30 fps native `.NEF` (14-bit TicoRAW HE)** with full previews (`subIFD0`/`subIFD2`), pre-capture working (`1 s` verified in `AUTO` / `U2`), **opens directly in Adobe Camera Raw** *(in `v1.1` & `v2.0`)* |
-| **Battery Indicator** *(experimental / try-out)* | 5-bar battery icon only | **Voltage-estimated smoothed `XX%` percentage** (`0..100%`) across Photo LCD/EVF and Video LCD/EVF *(in `v1.1` & `v2.0`)* |
+| **C15 / C30** (*High-Speed Frame Capture +*) | 15 / 30 fps, **JPEG only** (pre-capture `d3` `0.3 / 0.5 / 1.0 s`) | **15 / 30 fps native `.NEF` (14-bit TicoRAW HE)** with full previews (`subIFD0`/`subIFD2`), pre-capture working (`1 s` verified in `AUTO` / `U2`), **opens directly in Adobe Camera Raw** *(in `v1.1` & `v3.2`)* |
+| **Battery Indicator** *(experimental / try-out)* | 5-bar battery icon only | **Voltage-estimated smoothed `XX%` percentage** (`0..100%`) across Photo LCD/EVF and Video LCD/EVF (`v18` in `v1.1`; **`v19`** anti-sag + `6500 mV` floor in `v3.2`) |
 | **Single-Point AF** | No subject detection | **Single-Point AF Subject Detection + Dual-Box Coexistence** *(via `tools/build_af_combo.py`)* |
 | **Dynamic-Area AF (S / M / L)** | No subject detection | **Dynamic-Area AF (S / M / L) Subject Detection** keeping native frame & assist points (`S`/`M`: eye box, `L`: head/body box) *(via `tools/build_af_combo.py`)* |
-| **EXPEED 7 Subject Models** | Stock C1.03 weights | Upgraded **Bird (`744 V4/V3/V2`)**, **Animal (`740`)**, and **Airplane (`754`)** IPU weights (`0.0 ms` added latency; Auto `QDATA` untouched) *(via `tools/build_af_combo.py`)* |
+| **EXPEED 7 Subject Models + Hot-Swap** | Stock C1.03 weights | Upgraded **Bird (`744 V4`)**, **Animal (`740`)**, **Airplane (`754`)** IPU weights + **hold `AE-L/AF-L + ISO`** to hot-swap **`E5:5 → V2:2 → V0:S → E5:5`** without reboot *(via `tools/build_af_combo.py --batt v19 --hotswap`)* |
 
 > [!WARNING]
 > `.zplugin` patches modify non-volatile SPI NOR flash (`64 KiB` sectors) and execute with full EL1
@@ -28,9 +28,9 @@ Persistent NOR patches (`.zplugin`, SAPLUGIN v6 via `ZFlashKit` / SAPP) and repr
 
 - **Live-Verified Clean-Room Prebuilt Release (`releases/v1.1-combo-c15c30-battv18-20261215/`):**
   - **Pre-Capture `V1.1`**, **Battery HUD `v18` *(experimental try-out)***, and the combined **`V1.1 + v18`** package (`13` NOR units, `632` records, `0` unmodified stock bytes, `13/13` unit readback `diff = 0`).
-- **Live-Verified Source-Only AF Builder (`tools/build_af_combo.py`, `src/af/`, `config/c103-af-singlepoint-dyn-map.json`):**
-  - Extends `V1.1 + v18` with **Single-Point AF Subject Detection** (`0x401E4000`), **Dynamic-Area AF (S/M/L)** (`0x401E5DC0`, clean-room `src/af/dynappend.S` + `D1..D6` + `S1` mode-2 allowlist), and optional **EXPEED 7 IPU Models (`Bird 744 V4`, `Animal 740`, `Airplane 754`)**.
-  - A locally built `91`-unit 5-in-1 `.zplugin` (`Bird V4`) was flashed and live-verified on Z50II C1.03 hardware (Single-Point AF dual-box, Dynamic-Area `S/M` eye box + `L` coarse head/body box with assist points preserved, upgraded models, Pre-Capture `V1.1`, and Battery `v18`). Because this repo strictly follows clean-room `AGPL-3.0-or-later` source compliance and hosts zero upstream binaries/weights, `v2.0` packages are built locally with `tools/build_af_combo.py`. See [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md).
+- **Live-Verified Source-Only AF & `v3.2` Hot-Swap Builder (`tools/build_af_combo.py`, `src/af/`, `src/hotswap/`, `tools/build_battery_v19.py`):**
+  - Extends `V1.1 + v18/v19` with **Single-Point AF Subject Detection** (`0x401E4000`), **Dynamic-Area AF (S/M/L)** (`0x401E5DC0`, clean-room `src/af/dynappend.S` + `D1..D6` + `S1` mode-2 allowlist), **EXPEED 7 IPU Models (`Bird 744 V4`, `Animal 740`, `Airplane 754`)**, and **`v3.2` Tri-Profile Bird Hot-Swap (`0x401B0000`, `3,968 B`)**.
+  - `v2.0` (`91` NOR units) was live-verified on Z50II C1.03 hardware. **`v3.2`** (`4,228,191 B`, `363` records, `94` NOR units, `SHA-256: 57a91496...`, `apply_sim: PASS`) adds `Battery v19` and **rebootless 3-profile Bird hot-swap** (`AE-L/AF-L + ISO` cycles **`E5:5 → V2:2 → V0:S → E5:5`**, first press enters `E7.5-preview`, release restores battery `%`; keep only `PCNNP744_E75_PREVIEW.BIN`, `PCNNP744_V2.BIN`, and `PCNNP744_V0.BIN` in SD root). Always `revert` to `state=empty` before flashing `v3.2`. See [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md).
 - **Experimental / Offline-Only (`V1.2` currently in `src/a2/`):**
   - `src/a2/` currently contains an experimental `a2_pre_count` extension (`V1.2`, extending the `Max` `d3` preset to `3 s` in C15 and `2 s` in C30). `V1.2` passes `32/32` Unicorn emulation checks offline, but has **not** been tested on a real camera and is **not** part of the sealed `V1.1 + v18` release.
 
@@ -158,10 +158,13 @@ Build & test the `v2.0` AF combo locally (`V1.1 + v18 + Single-Point AF + Dynami
 # 1. Code-only AF combo (requires local South-Bridge/z8-single-point-subject-detection arena_v35.bin)
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --out build/af_code --emit-zplugin Z50II-C103-COMBO-PreCapV11-BattV18-SinglePointAF-DynAF.zplugin
 
-# 2. Full 5-in-1 with Bird V4 (or --bird v3 / v2) + Animal 740 + Airplane 754 (requires local YCX81/expeed7-models clone)
+# 2. Full 5-in-1 (`v2.0`: Bird V4 + Animal 740 + Airplane 754, requires local YCX81/expeed7-models clone)
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --ipu-keys 740,744,754 --bird v4 --out build/af_v4 --emit-zplugin Z50II-C103-COMBO-PreCapV11-BattV18-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754.zplugin
 
-# 3. Run Dynamic-Area AF Unicorn tests & local AF combo builder verification
+# 3. Full 6-in-1 (`v3.2`: Batt v19 + HotSwap3P E75/V2/V0 + Bird V4 + Animal 740 + Airplane 754)
+python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --batt v19 --hotswap --ipu-keys 740,744,754 --bird v4 --out build/v32 --emit-zplugin Z50II-C103-COMBO-v3.2-PreCapV11-BattV19-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754-HotSwap3P-E75.zplugin
+
+# 4. Run Dynamic-Area AF Unicorn tests & local AF combo / v3.2 builder verification
 python tests/test_dynappend_unicorn.py
 python tests/test_af_combo_verify.py
 ```
@@ -190,7 +193,8 @@ python tools/zc_sappatch_guard.py --help
 | Nikon Z50II C1.03 real camera — **Battery Percentage HUD (`v18`)** rendering across Photo LCD, Photo EVF, Video LCD, Video EVF *(voltage-based accuracy limited)* | **passed (rendering)** |
 | Combined **`V1.1 + v18` `.zplugin`** flash (`13` NOR units, `632` records, `3,086` B) -> `13/13` readback `diff = 0` & `HISTORY ACTIVE, revertable=yes` | **passed** |
 | `tests/test_dynappend_unicorn.py` (Dynamic-Area AF stub Unicorn AArch64 checks: S/M/L active append, count=0 passthrough, boundary states) | **passed (3/3 suites)** |
-| `tests/test_af_combo_verify.py` (local source-rebuild & SAPLUGIN replay verification for `v2.0` code-only & 5-in-1 `Bird V4` builds) | **passed** |
+| `tests/test_af_combo_verify.py` (local source-rebuild & SAPLUGIN replay verification for `v2.0` code-only, `Bird V4`, & `v3.2` `Batt v19 + HotSwap3P-E75` builds) | **passed** |
+| Z50II C1.03 `v3.2` (`4,228,191 B`, `94` NOR units, `SHA-256: 57a91496...`, `3,968 B` hotswap payload, `Batt v19`) — `apply_sim` & byte-exact source rebuild | **passed (`apply_sim: PASS`)** |
 | Nikon Z50II C1.03 real camera — **Locally built `v2.0` 5-in-1 Combo (`Bird V4`, `91` NOR units)**: Single-Point AF dual-box (`AF-C`), Dynamic-Area `S/M` eye box + `L` head/body box (assist points preserved), Animal `740` / Airplane `754` / Bird `744 V4`, Pre-Capture `V1.1`, Battery `v18` | **passed** |
 
 **Not yet tested on a real camera:** `V1.2` extended pre-capture durations (`3 s` in C15 / `2 s` in C30 via `a2_pre_count`).

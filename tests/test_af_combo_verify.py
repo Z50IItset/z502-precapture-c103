@@ -146,6 +146,51 @@ class TestAfComboBuilder(unittest.TestCase):
             off = int(spec["offset"], 16)
             self.assertEqual(patched[off : off + spec["total"]], self.stock_eg[off : off + spec["total"]], k)
 
+    def test_v32_6in1_hotswap_build_if_models_present(self):
+        try:
+            arena_path = bac.resolve_z8_arena(None, self.af_map)
+            e7_dir = bac.resolve_e7_models(None)
+        except SystemExit:
+            self.skipTest("External arena_v35.bin or expeed7-models not present locally")
+        outdir = PROJECT / "build/test_verify_v32"
+        outdir.mkdir(parents=True, exist_ok=True)
+        eg = bac.build_v11_v18_base(self.stock_eg, outdir / "v11_v19_base", "Ubuntu", batt_version="v19")
+        base_va = BASE_VA
+        arena_bytes, _ = bac.build_relocated_arena(self.af_map, arena_path)
+        arena_off = int(self.af_map["memory_layout"]["single_point_arena"]["start"], 16) - base_va
+        eg[arena_off : arena_off + len(arena_bytes)] = arena_bytes
+        for p in self.af_map["single_point_patches"]:
+            struct.pack_into("<I", eg, int(p["va"], 16) - base_va, int(p["new"], 16))
+        dyn_dir = outdir / "dynappend"
+        dyn_dir.mkdir(parents=True, exist_ok=True)
+        dyn_bytes = bac.compile_dynappend(dyn_dir, self.af_map, "Ubuntu")
+        dyn_off = int(self.af_map["dynamic_af"]["stub_va"], 16) - base_va
+        eg[dyn_off : dyn_off + len(dyn_bytes)] = dyn_bytes
+        for p in self.af_map["dynamic_af"]["patches"]:
+            struct.pack_into("<I", eg, int(p["va"], 16) - base_va, int(p["new"], 16))
+        bac.apply_ipu_models(eg, self.stock_eg, self.af_map, e7_dir, "v4", "cal", {"740", "744", "754"})
+
+        hs_cfg = json.loads((PROJECT / "config/c103-hotswap-hooks.json").read_text(encoding="utf-8"))
+        hs_dir = outdir / "hotswap"
+        hs_dir.mkdir(parents=True, exist_ok=True)
+        hs_bytes = bac.compile_hotswap(hs_dir, hs_cfg, "Ubuntu")
+        hs_off = int(hs_cfg["payload"]["va"], 16) - base_va
+        self.assertEqual(eg[hs_off : hs_off + len(hs_bytes)], b"\x00" * len(hs_bytes))
+        eg[hs_off : hs_off + len(hs_bytes)] = hs_bytes
+        for p in hs_cfg["patches"]:
+            va = int(p["va"], 16)
+            exp_pre = int(p.get("v18_stage_old_word", p["old_word"]), 16)
+            self.assertEqual(struct.unpack_from("<I", eg, va - base_va)[0], exp_pre, p["name"])
+            struct.pack_into("<I", eg, va - base_va, int(p["new_word"], 16))
+
+        zp_bytes, _ = bac.build_zplugin_v6(self.stock_eg, bytes(eg), coalesce_gap=64)
+        zp_path = outdir / "v32_6in1.zplugin"
+        zp_path.write_bytes(zp_bytes)
+        patched, info = replay_zplugin(self.stock_eg, zp_path)
+        self._assert_af_invariants(patched)
+        self.assertEqual(info["expected_sha256"], "a1070df9e7db6118b8b46bf8f5f1295095f6719ae347fc11fec99659a69bbb73")
+        self.assertEqual(hashlib.sha256(zp_bytes).hexdigest(), "57a914962306b772ecd75cbf032d1abdb93a8be8e0906b03d39e54019d9aea28")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

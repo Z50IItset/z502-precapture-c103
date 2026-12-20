@@ -1,0 +1,187 @@
+{
+ "schema": "c103-hotswap-hooks/1",
+ "session": "c103-af-phase13-hotswap-payload-20261217",
+ "date": "2026-12-17",
+ "firmware": {
+  "path": "eg2295_0103d0.bi",
+  "base": "0x40160000",
+  "size": 80017781,
+  "sha256": "824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8"
+ },
+ "payload": {
+  "va": "0x401b0000",
+  "size": 3968,
+  "sha256": "d005815e0bee415e9704cb73f5e89630bc69c5c7d080538b729cacd4f2cdcc16",
+  "path": "build/bird744_hotswap.bin",
+  "bin_file": "build/bird744_hotswap.bin",
+  "elf_file": "build/bird744_hotswap.elf",
+  "elf_sha256": "94987897f3141afd48141b44179486fd4a6a70099f61ceb2bf933bd50a4d5ae0",
+  "cave": [
+   "0x401b0000",
+   "0x401c0000"
+  ]
+ },
+ "entry_points": {
+  "hs_key_hook": "0x401b0940",
+  "hs_gate_hook": "0x401b09b0",
+  "hs_hud_wrap": "0x401b0a08",
+  "hs_tick": "0x401b0120",
+  "hs_ensure": "0x401b00c0",
+  "hs_hud_try": "0x401b0668"
+ },
+ "patches": [
+  {
+   "name": "P1_KEY_TAIL_TICK",
+   "va": "0x40d29c2c",
+   "old_word": "0x320003e8",
+   "new_word": "0x17d21b45",
+   "old_match": true,
+   "kind": "b",
+   "target": "hs_key_hook",
+   "note": "0x40d29800 bit0 branch tail after snapshot+diff update (0x40d29c28 memcpy); orig mov w8,#1 replayed by stub; returns to 0x40d29c30"
+  },
+  {
+   "name": "P2_SUBMIT_GATE",
+   "va": "0x40c90e40",
+   "old_word": "0xa9bf7bf3",
+   "new_word": "0x17d47edc",
+   "old_match": true,
+   "kind": "b",
+   "target": "hs_gate_hook",
+   "note": "0x40c90e40 submit gate head; orig stp x19,x30,[sp,#-0x10]! replayed by stub; idle resumes 0x40c90e44, busy runs original failure path"
+  },
+  {
+   "name": "P3_HUD_WRAP_0",
+   "va": "0x404241b0",
+   "old_word": "0x97ffed45",
+   "new_word": "0x97f63216",
+   "old_match": true,
+   "kind": "bl",
+   "target": "hs_hud_wrap",
+   "v18_stage_old_word": "0x97f5ef94",
+   "note": "stock old = bl 0x4041f6c4. After v18 install the site word = v18_stage_old_word (bl 0x401A0000); phase13 new_word = bl hs_hud_wrap (same target). hs_hud_wrap delegates by tail b 0x401A0000 when hud_timer==0."
+  },
+  {
+   "name": "P4_HUD_WRAP_1",
+   "va": "0x404243a8",
+   "old_word": "0x97ffecc7",
+   "new_word": "0x97f63198",
+   "old_match": true,
+   "kind": "bl",
+   "target": "hs_hud_wrap",
+   "v18_stage_old_word": "0x97f5ef16",
+   "note": "stock old = bl 0x4041f6c4. After v18 install the site word = v18_stage_old_word (bl 0x401A0000); phase13 new_word = bl hs_hud_wrap (same target). hs_hud_wrap delegates by tail b 0x401A0000 when hud_timer==0."
+  },
+  {
+   "name": "P5_HUD_WRAP_2",
+   "va": "0x40424594",
+   "old_word": "0x97ffec4c",
+   "new_word": "0x97f6311d",
+   "old_match": true,
+   "kind": "bl",
+   "target": "hs_hud_wrap",
+   "v18_stage_old_word": "0x97f5ee9b",
+   "note": "stock old = bl 0x4041f6c4. After v18 install the site word = v18_stage_old_word (bl 0x401A0000); phase13 new_word = bl hs_hud_wrap (same target). hs_hud_wrap delegates by tail b 0x401A0000 when hud_timer==0."
+  },
+  {
+   "name": "P6_HUD_WRAP_3",
+   "va": "0x40424740",
+   "old_word": "0x97ffebe1",
+   "new_word": "0x97f630b2",
+   "old_match": true,
+   "kind": "bl",
+   "target": "hs_hud_wrap",
+   "v18_stage_old_word": "0x97f5ee30",
+   "note": "stock old = bl 0x4041f6c4. After v18 install the site word = v18_stage_old_word (bl 0x401A0000); phase13 new_word = bl hs_hud_wrap (same target). hs_hud_wrap delegates by tail b 0x401A0000 when hud_timer==0."
+  },
+  {
+   "name": "P7_DRAW_TEXT_POST",
+   "va": "0x4042b620",
+   "old_word": "0xf81b0ffa",
+   "new_word": "0x17f61526",
+   "old_match": true,
+   "kind": "b",
+   "target": "hs_draw_text_hook",
+   "note": "0x4042B620 Live View draw_text head; replays str x26,[sp,#-0x50]! then runs hs_draw_post on UI thread"
+  }
+ ],
+ "entry_symbols": {
+  "HOTSWAP_BASE": "0x401b0000",
+  "hs_dram_fp_char": "0x401b0000",
+  "hs_ensure": "0x401b00c0",
+  "hs_tick": "0x401b0120",
+  "hs_hud_try": "0x401b0668",
+  "hs_draw_pre": "0x401b0884",
+  "hs_key_hook": "0x401b0940",
+  "hs_gate_hook": "0x401b09b0",
+  "hs_hud_wrap": "0x401b0a08",
+  "hs_draw_text_orig": "0x401b0aac",
+  "hs_draw_text_hook": "0x401b0ab8",
+  "hs_path_e75": "0x401b0b00",
+  "hs_path_v2": "0x401b0b20",
+  "hs_path_v0": "0x401b0b40",
+  "crc32_tab": "0x401b0b60"
+ },
+ "runtime_slots": [],
+ "logical_hooks": [],
+ "state": {
+  "va": "0x0A0340BF90",
+  "size": 51,
+  "magic": "0x34375348",
+  "magic_ascii": "HS74",
+  "layout": {
+   "0x00": "u32 magic HS74",
+   "0x04": "u8 active_profile (0=v4 日常,1=v3 密林,2=v2 天空)",
+   "0x05": "u8 pending_profile",
+   "0x06": "u8 swap_status (0 idle,1 pending,4 reading)",
+   "0x07": "u8 hud_code (0=B:V4,1=B:V3,2=B:V2,3=B:ER)",
+   "0x08": "u32 hud_timer (60 frames)",
+   "0x0C": "u32 last_combo",
+   "0x10": "u32 swap_count",
+   "0x14": "u32 err_code",
+   "0x18": "u32 err_stage",
+   "0x1C": "u32 pad0 (0)"
+  }
+ },
+ "zero_overlap": {
+  "payload_range": [
+   "0x401b0000",
+   "0x401b0f80"
+  ],
+  "overlaps": {
+   "v18_batt_hud": false,
+   "v11_precapture": false,
+   "singlepoint_af_arena": false,
+   "dynaf_stub": false
+  },
+  "regions": {
+   "v18_batt_hud": [
+    "0x401a0000",
+    "0x401a0e16"
+   ],
+   "v11_precapture": [
+    "0x401ac000",
+    "0x401ae000"
+   ],
+   "singlepoint_af_arena": [
+    "0x401e4000",
+    "0x401e5db0"
+   ],
+   "dynaf_stub": [
+    "0x401e5dc0",
+    "0x401e5e50"
+   ]
+  },
+  "cave_is_all_zero_in_stock": true,
+  "overlaps_any": false
+ },
+ "build_gates": {
+  "data_bss_got_zero": true,
+  "sections": {
+   ".text": 2804,
+   ".rodata": 1152
+  },
+  "relocations": 0,
+  "payload_fits_64k": true
+ }
+}

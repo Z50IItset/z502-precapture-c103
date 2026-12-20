@@ -13,8 +13,11 @@ Technical notes behind the `v18` battery percentage HUD patch (included in both 
 
 Instead of adding an extra overlay element that risks colliding with remaining-shots (`[ 8.8k ]`) or video remaining-time (`[43m41s]`) fields, `v18` converts the stock battery icon (`item[2]`) in-place into a text control across the four active display view handlers (`0x15..0x18`), leaving all other HUD widgets untouched (`1,474 B` total modified across `9` NOR units: `[26, 65, 66, 911, 913, 914, 916, 917, 1182]`).
 
-- **Cave location:** `0x401a0000..0x401a0e15` (`v15` core `0x401a0000..0x401a0347` + 22-byte LUT at `0x401a0e00`, built reproducibly by `tools/build_battery_v18.py`).
-- **Combo compatibility:** zero bytes shared with `V1.1` (`0x401ac000..0x401ae000`).
+- **Cave location:** `0x401a0000..0x401a0e15` (`v15` core `0x401a0000..0x401a0347` + 22-byte LUT at `0x401a0e00`, built reproducibly by `tools/build_battery_v18.py`; `v19` refinement in `tools/build_battery_v19.py`).
+- **Combo compatibility:** zero bytes shared with `V1.1` (`0x401ac000..0x401ae000`) or `v3.2` Hot-Swap (`0x401b0000..0x401b0f80`).
+
+> [!TIP]
+> **`v19` Refinement (`tools/build_battery_v19.py`, used in `v3.2`):** raises the `0%` floor to `6500 mV` (`[6500, 6860, 7080, 7170, 7250, 7330, 7420, 7550, 7720, 7910, 8150]` mV), slows EMA tracking (`asr #8` + 16-frame drop hysteresis) during recording/burst voltage sag, and allows smooth `+1%` rebound every 20 frames when `filt_pct - disp_pct >= 3`.
 
 ---
 
