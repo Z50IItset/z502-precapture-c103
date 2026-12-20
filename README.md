@@ -1,147 +1,126 @@
 <p align="right"><b>English</b> | <a href="README.zh-CN.md">简体中文</a></p>
 
-# z502-precapture-c103 — C15 / C30 14-bit RAW Pre-Capture, Battery % HUD (`v19`), Single-Point / Dynamic AF & Rebootless Bird Hot-Swap (`v3.2`) on Nikon Z50II
+# z502-precapture-c103 — Open-Source Firmware Plugin Suite for Nikon Z50II (C1.03)
 
-Persistent NOR patches (`.zplugin`, SAPLUGIN v6 via `ZFlashKit` / SAPP) and reproducible clean-room builders for the **Nikon Z50II, firmware C1.03** (`eg2295_0103d0.bi`).
+Persistent NOR firmware patches (`.zplugin`, SAPLUGIN v6 via **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** / SAPP for one-click install & stock revert) and reproducible clean-room builders for the **Nikon Z50II, stock firmware C1.03** (`eg2295_0103d0.bi`).
 
-- **Clean-Room Prebuilt GitHub Releases:**
-  - **Standalone Battery `%` HUD (`v19`):** Raises the `0%` floor to `6500 mV` with anti-burst-sag filtering and smooth `+1%` recovery—available directly in [GitHub Releases](../../releases) (`0` unmodified stock firmware bytes, `0` third-party weights, reproducible from `AGPL-3.0-or-later` source).
-  - **Sealed `v1.1` Release ([`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)):** Conflict-free **Pre-Capture `V1.1` + Battery `v18`** combo and standalone `.zplugin` packages.
-- **Source-Only 6-in-1 AF + Rebootless Hot-Swap Builder (`v3.2`, `tools/build_af_combo.py` + `src/af/` + `src/hotswap/`):** Local builder combining `V1.1` + **`Battery v19`** + **Single-Point AF Subject Detection** + **Dynamic-Area AF (S/M/L) Subject Detection** + **EXPEED 7 IPU Model Upgrades (`Bird 744 V4`, `Animal 740`, `Airplane 754`)** + **In-Camera Rebootless Tri-Profile Bird Hot-Swap (`E5:5 → V2:2 → V0:S → E5:5`)**, compiled locally from your own stock firmware + upstream clones with **new SD-card hot-swap models deployed by the user** *(no stock firmware, third-party binaries, or neural-network weights are hosted in this repository or Releases; see [NOTICE.md](NOTICE.md))*.
+This repository provides **4 conflict-free plugins** isolated in non-overlapping NOR code caves (installable standalone or combined locally):
 
-| Feature | Stock Nikon Z50II (C1.03) | `v1.1` / `v19` *(Prebuilt Release)* · `v3.2` *(Local Build + Self-Deployed Models)* |
-|---|---|---|
-| **C15 / C30** (*High-Speed Frame Capture +*) | 15 / 30 fps, **JPEG only** (pre-capture `d3` `0.3 / 0.5 / 1.0 s`) | **15 / 30 fps native `.NEF` (14-bit TicoRAW HE)** with full previews (`subIFD0`/`subIFD2`), pre-capture working (`1 s` verified in `AUTO` / `U2`), **opens directly in Adobe Camera Raw** *(in `v1.1` & `v3.2`)* |
-| **Battery Indicator** *(experimental / try-out)* | 5-bar battery icon only | **Voltage-estimated smoothed `XX%` percentage** (`0..100%`) across Photo LCD/EVF and Video LCD/EVF (`v18` in `v1.1`; **standalone `v19` anti-sag `.zplugin` in Releases** & integrated in `v3.2`) |
-| **Single-Point AF** | No subject detection | **Single-Point AF Subject Detection + Dual-Box Coexistence** *(built locally via `tools/build_af_combo.py`)* |
-| **Dynamic-Area AF (S / M / L)** | No subject detection | **Dynamic-Area AF (S / M / L) Subject Detection** keeping native frame & assist points (`S`/`M`: eye box, `L`: head/body box) *(built locally via `tools/build_af_combo.py`)* |
-| **EXPEED 7 Subject Models + Hot-Swap** | Stock C1.03 weights | Upgraded **Bird (`744 V4`)**, **Animal (`740`)**, **Airplane (`754`)** IPU weights + **hold `AE-L/AF-L + ISO`** to hot-swap **`E5:5 → V2:2 → V0:S → E5:5`** without reboot *(local build; SD-card models self-deployed)* |
+| Plugin | Module Version | Distribution | Hardware Status | Summary |
+|---|---|---|---|---|
+| **1. C15 / C30 14-bit RAW Pre-Capture** | **`V1.1`** *(exp. `V1.2`)* | **Prebuilt download** (`releases/`) | **Live-verified** | Native 14-bit `.NEF` in C15/C30 + direct ACR support |
+| **2. All-Profile Battery `%` HUD** | **`v19`** *(legacy `v18`)* | **Prebuilt download** (`v19` in [Releases](../../releases)) | `v18` verified / `v19` awaiting field feedback | Smoothed `XX%` on Photo/Video LCD & EVF; `v19` adds anti-sag |
+| **3. Single-Point + Dynamic AF & EXPEED 7 Models** | Bundled in **`v2.0`** | **Local source build** (`tools/build_af_combo.py`) | **Live-verified** | Single-Point dual-box + Dynamic S/M/L + `744 V4 / 740 / 754` |
+| **4. Rebootless 3-Profile Bird Hot-Swap** | Bundled in **`v3.2`** | **Local source build** + **SD self-deploy** | `apply_sim: PASS` (pending field feedback) | Hold `AE-L/AF-L + ISO` to cycle `E5:5 → V2:2 → V0:S` |
+
+> [!NOTE]
+> **Versioning at a glance (module versions vs. combined build versions):**
+> - **Per-module versions:** Pre-Capture is `V1.1` (offline experimental `V1.2`); Battery HUD is `v18` → **`v19`**.
+> - **Combined build versions:** **`v1.1`** (Pre-Capture `V1.1` + Battery `v18`, sealed prebuilt) → **`v2.0`** (5-in-1: adds Single-Point/Dynamic AF + IPU models, local build) → **`v3.2`** (6-in-1: upgrades Battery to `v19` + adds 3-profile Bird Hot-Swap, local build).
 
 > [!WARNING]
-> `.zplugin` patches modify non-volatile SPI NOR flash (`64 KiB` sectors) and execute with full EL1
-> privileges inside the camera firmware. Flashing over an already-active plugin, hardware faults, or
-> mismatched firmware can freeze the camera or fail to boot. **Never stack two `.zplugin` packages—always
-> `revert` to `state=empty` before installing anything else.** You use this at your own risk; see
-> [Disclaimer](#disclaimer) and [NOTICE.md](NOTICE.md).
+> `.zplugin` patches modify non-volatile SPI NOR flash (`64 KiB` sectors) and execute with EL1 privileges.
+> **Never stack two `.zplugin` packages—always `revert` to stock `state=empty` before installing anything else.** Use at your own risk; see [Disclaimer](#disclaimer) and [NOTICE.md](NOTICE.md).
 
 ---
 
-## What's New (`v3.2` & `Battery v19`)
+## Plugins (Detailed Breakdown)
 
-- **Battery Percentage HUD upgraded to `v19` (`tools/build_battery_v19.py`):**
-  - Raises the `0%` cutoff floor to `6500 mV` (11-point LUT: `[6500, 6860, 7080, 7170, 7250, 7330, 7420, 7550, 7720, 7910, 8150]` mV) to match real EN-EL25a low-battery warnings.
-  - Improves anti-burst/recording sag filtering (slower EMA `asr #8` + 16-frame step-down hysteresis) and adds smooth `+1%` rebound every 20 frames once voltage recovers (`filt_pct - disp_pct >= 3`).
-  - **The standalone `v19` Battery HUD `.zplugin` is eligible for direct download from GitHub Releases** (100% clean-room `AGPL-3.0-or-later` source build, `0` unmodified stock firmware bytes and `0` third-party weights; also reproducible locally via `tools/build_battery_v19.py`).
-- **In-Camera Rebootless Tri-Profile Bird Hot-Swap (`v3.2`, `src/hotswap/` + `config/c103-hotswap-hooks.json`, `0x401B0000`, `3,968 B`):**
-  - While not half-pressing the shutter, hold **`AE-L/AF-L + ISO`** to cycle **`E5:5 → V2:2 → V0:S → E5:5`** without rebooting (cold-start first press loads `E7.5-preview`), and release to restore the `v19` battery `%` readout.
-  - **Self-deployment required for new models on SD card:** To strictly comply with `AGPL-3.0-or-later` and copyright boundaries, **no model weights (`.BIN`) are bundled in this repository or GitHub Releases**. Obtain them from their upstream developers and place only these 3 files in your SD card root (remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`):
-    - `PCNNP744_E75_PREVIEW.BIN` (`E7.5-preview`, HUD `E5:5`)
-    - `PCNNP744_V2.BIN` (`v2 Sky` high-recall, HUD `V2:2`)
-    - `PCNNP744_V0.BIN` (stock C1.03 baseline, HUD `V0:S`)
+### Plugin 1: C15 / C30 14-bit RAW Pre-Capture (`V1.1`)
 
----
-
-## Live-Verified vs Source-Only / Experimental Scope
-
-- **Live-Verified Clean-Room Prebuilt Release (`releases/v1.1-combo-c15c30-battv18-20261215/`) & Clean-Room GitHub Releases:**
-  - **Pre-Capture `V1.1`**, **Battery HUD `v18` / `v19` *(experimental try-out)***, and the combined **`V1.1 + v18`** package (`v1.1` uses `13` NOR units, `632` records, `0` unmodified stock bytes, `13/13` unit readback `diff = 0`; standalone `v19` Battery HUD is likewise a clean-room differential `.zplugin`).
-- **Source-Only 6-in-1 AF & `v3.2` Hot-Swap Builder (`tools/build_af_combo.py`, `src/af/`, `src/hotswap/`, `tools/build_battery_v19.py`):**
-  - Extends `V1.1 + v18/v19` with **Single-Point AF Subject Detection** (`0x401E4000`), **Dynamic-Area AF (S/M/L)** (`0x401E5DC0`, clean-room `src/af/dynappend.S` + `D1..D6` + `S1` mode-2 allowlist), **EXPEED 7 IPU Models (`Bird 744 V4`, `Animal 740`, `Airplane 754`)**, and **`v3.2` Tri-Profile Bird Hot-Swap (`0x401B0000`, `3,968 B`)**.
-  - `v2.0` (`91` NOR units) was live-verified on Z50II C1.03 hardware. **`v3.2`** (`4,228,191 B`, `363` records, `94` NOR units, `SHA-256: 57a91496...`, `apply_sim: PASS`) has passed offline byte-exact rebuild and replay verification (pending field shooting feedback). Because it incorporates external `arena_v35.bin` and model weights, it is **not distributed as a prebuilt GitHub Release**—build it locally and deploy the SD card hot-swap models yourself. Always `revert` to `state=empty` before flashing. See [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md).
-- **Experimental / Offline-Only (`V1.2` currently in `src/a2/`):**
-  - `src/a2/` currently contains an experimental `a2_pre_count` extension (`V1.2`, extending the `Max` `d3` preset to `3 s` in C15 and `2 s` in C30). `V1.2` passes `32/32` Unicorn emulation checks offline, but has **not** been tested on a real camera and is **not** part of the sealed `V1.1 + v18` release.
+- **Status & Distribution:** **Live-verified on Nikon Z50II C1.03**; standalone and `V1.1 + v18` prebuilt packages live in [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md) (source: `src/a2/`, `tools/build_a2.py`).
+- **What it does:**
+  - Stock C1.03 restricts C15 / C30 to JPEG only; `V1.1` enables native **14-bit TicoRAW HE `.NEF`** output at **15 fps (`C15`)** and **30 fps (`C30`)** with pre-capture (`d3` `0.3 / 0.5 / 1.0 s`), passing all other modes through untouched.
+  - Populates full `subIFD0` / `subIFD2` previews for on-camera zoom and valid CRC-16 `0xC7D5` MakerNote tags so **Adobe Camera Raw opens `.NEF` files directly**.
+  - **Table-Free 5-Hook A2 Architecture:** `1,752 B` freestanding payload at `0x401AC000` (`.data/.bss/.got = 0`), reusing stock `Pool 0x3E` and DCF writer; verified 15,394 contiguous 14-bit levels on `DSC_9179.NEF`.
+- **Notes & offline extension:**
+  - Fixed to TicoRAW HE (`3.0 bpp`, ~7.8 MB/frame); ensure Pre-Release Capture is enabled (`1 s`) in `U1 / U2 / U3` before shooting.
+  - `src/a2/` also contains an offline experimental `V1.2` (`a2_pre_count` for C15 `3 s` / C30 `2 s`) that passes `32/32` Unicorn tests but has **not** been tested on a real camera and is not in prebuilt releases.
+- **Technical docs:** [docs/a2-precapture.md](docs/a2-precapture.md)
 
 ---
 
-## Features
+### Plugin 2: All-Profile Smooth Battery Percentage HUD (`v19` / legacy `v18`) — *Experimental*
 
-### 1. C15 / C30 14-bit TicoRAW Pre-Capture (`V1.1`, [docs/a2-precapture.md](docs/a2-precapture.md))
-
-Instead of allocating large DRAM ring tables and rewriting DCF queues from scratch, the **Table-Free 5-Hook A2 Architecture** leverages the Z50II's own C1.03 HSFC RAW encoding and DCF NEF assembly path:
-
-- **Native `.NEF` output at 15 fps (`C15`) and 30 fps (`C30`):** gates strictly on `HSFC_MODE` (`0x0a03ce7a48 == 6` for C15 or `== 3` for C30). All other modes (`C60`, `C120`, `CL`, `CH`, `S`, video) pass through unmodified to stock behavior.
-- **Zero private RAM allocation / zero manual DCF locks:** uses a `1,752 B` freestanding AArch64 payload (`.data = 0`, `.bss = 0`, `.got = 0`, `-ffixed-x18`) stored in a zeroed NOR code cave (`0x401ac000` in the combo build). Reuses the camera's own `Pool 0x3E` (`0x41019104`) and stock DCF writer (`DB_ADD` / `DB_CANCEL` / ring teardown).
-- **Full preview slots (`subIFD0` + `subIFD2`) & native Adobe Camera Raw support:**
-  - Validates and copies preview stream descriptors (`S+0x100`, `S+0x120`, `S+0x140`, stream `type == 1`), producing full FHD (`subIFD0`) and medium (`subIFD2`) JPEG previews inside the `.NEF` so on-camera playback and zoom work properly.
-  - Populates `M+0x2a4 = 2` and `M+0x278 = 0x0e8815d000080010` during `fill`, causing stock MakerNote writers (`0x406ef9d0` / `0x406ef82c`) to write valid `0xC7D5` `tag 0x000d = 13` (HE) and `tag 0x000b = (16, 8, 5568, 3712)` with valid CRC-16 checksums so **Adobe Camera Raw opens `.NEF` files directly**.
-- **Verified 14-bit tonal domain:** `DSC_9179.NEF` (converted to DNG and inspected) spans raw sensor values `868..16383` (black level `1008`, white level `15892`), with **15,394 contiguous levels** and midtone step size `1`.
-
-#### Limits & trade-offs (`V1.1`)
-
-- **RAW format:** fixed to High Efficiency **TicoRAW HE (`3.0 bpp`, ~7.8 MB RAW payload)** computed as `((30 * w * h) / 80) & ~511` (`0x764400` for `5568×3712`; `5600×3728` active sensor frame). Companion `subIFD3` (`384×256` tiny thumbnail) stays empty (`0×0`), which does not affect camera playback or ACR.
-- **Pool `0x3E` theoretical margin in C30:** static numbers give `0x3b5c000 / 0x782400 ≈ 7.9` frames vs `~30` frames at `30 fps × 1 s`; however, live camera verification passed C30 with `1 s` pre-capture cleanly without errors. Longer windows (`V1.2` `2 s / 3 s`) remain unverified on hardware.
-- **Usage note for `U1 / U2 / U3` modes:** C15/C30 in custom modes requires **Pre-Release Capture** to be set non-zero (e.g., `1 s`) in camera settings; otherwise C15 captures normal non-pre-capture bursts.
-
-### 2. All-Profile Smooth Battery Percentage HUD (`v18`, [docs/battery-pct-hud.md](docs/battery-pct-hud.md)) — *Experimental / Try-Out*
-
-- **In-place replacement across views `0x15..0x18`:** converts `item[2]` pack records (`0x1f4a`, `0x1f4d`, `0x1f56`) from icon (`kind = 4`) to text (`kind = 2`) bound to unused stock `TEXT_INIT` slot `0xC0`, displaying `XX%` cleanly in Photo LCD, Photo EVF, Video LCD, and Video EVF without touching `[ 8.8k ]` or `[43m41s]`.
-- **Voltage LUT + monotonic anti-bounce filter:** reads terminal millivolts (`F3EC`) against an 11-point LUT (`6020..8150 mV`), applies `EMA >> 5` + 6-frame step-down hysteresis (and 32-frame `≥ +8%` unlock for charging) in unused slot `0xC1`.
-- **Important accuracy note (why it is experimental):** Stock C1.03 `BatteryCheckService` exposes raw terminal voltage (`F3EC`), not a hardware Coulomb-counter State-of-Charge (`SoC`). Voltage varies under load (`I × R_int`), temperature, battery aging, and between `EN-EL25` / `EN-EL25a` / third-party packs; additionally, empirical 4K60 logging only covered `7359 → 6018 mV`, while `> 7360 mV` points were extrapolated. **Treat the readout as a rough experimental reference; if you want strict stock reliability, use the standalone `V1.1` Pre-Capture-only `.zplugin`. Contributions for load/temperature-compensated OCV or SubCPU telemetry are welcome!** (See [docs/battery-pct-hud.md](docs/battery-pct-hud.md#accuracy-limitations--improvement-ideas-contributions-welcome).)
+- **Status & Distribution:**
+  - **`v19` (recommended latest):** Clean-room standalone `.zplugin` available directly in **[GitHub Releases](../../releases)** (`0` unmodified stock firmware bytes, `0` third-party weights; source: `tools/build_battery_v19.py`), and integrated into `v3.2`.
+  - **`v18` (legacy baseline):** Live-verified across all 4 display profiles; sealed standalone package in [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md) (source: `tools/build_battery_v18.py`).
+- **What it does:**
+  - Resides at `0x401A0000` and converts the stock 5-bar battery icon (`item[2]` across views `0x15..0x18`) in-place into a smoothed **`XX%`** readout on **Photo LCD, Photo EVF, Video LCD, and Video EVF** without touching `[ 8.8k ]` or `[43m41s]`.
+  - **What's new in `v19` vs. `v18`:**
+    1. Raises the `0%` floor to **`6500 mV`** (11-point LUT: `[6500, 6860, 7080, 7170, 7250, 7330, 7420, 7550, 7720, 7910, 8150]` mV) to match real EN-EL25a low-battery warnings;
+    2. Stronger anti-burst/recording sag filtering (slower EMA `asr #8` + 16-frame step-down hysteresis);
+    3. Smooth **`+1%` recovery** every 20 frames once voltage stabilizes (`filt_pct - disp_pct >= 3`).
+- **Accuracy caveat:** Stock `BatteryCheckService` reads raw terminal voltage (`F3EC`) rather than a hardware Coulomb counter; treat the readout as an experimental reference. For stock battery reliability, use the standalone `V1.1` Pre-Capture package.
+- **Technical docs:** [docs/battery-pct-hud.md](docs/battery-pct-hud.md)
 
 ---
 
-## How it works
+### Plugin 3: Single-Point AF + Dynamic-Area AF (S/M/L) + EXPEED 7 Models (`v2.0`, Local Build)
 
-1. **Pre-Capture `V1.1` (`0x401ac000..0x401ae000`):** hooks 12 firmware instruction words across 5 roles (`mark` ×7, `keep` ×1, `re_store` ×1, `fill` ×2 post-call branches, `release` ×1). Before any binary patch is emitted, `tools/build_a2.py` checks every hooked address against the stock C1.03 instruction words in [`config/c103-a2-five-role-map.json`](config/c103-a2-five-role-map.json).
-2. **Battery HUD `v18` (`0x401a0000..0x401a0e15`):** patches the 4 `item[2]` draw calls (`0x4041f6c4`) in views `0x15..0x18`, updates 3 pack records + 4 `RWData` slots (`0xC0`), and shifts the 4 EVF container-list references (`0xA02834440 -> 0xA02834444`).
-3. **Conflict-free merge:** `V1.1` changes `[26, 230, 231, 245, 246]` (`1,612 B` in combo) and `v18` changes `[26, 65, 66, 911, 913, 914, 916, 917, 1182]` (`1,474 B`), with **`0 B` intersection** (`3,086 B` total across `13` NOR sectors).
-
----
-
-## Requirements
-
-- **Nikon Z50II** running stock firmware **C1.03** (`eg2295_0103d0.bi`, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`).
-- **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** (Windows 11 / macOS 12+ desktop app — also available at [anyz.cam](https://anyz.cam)) and an SD memory card to install or remove `.zplugin` packages directly over USB. (Advanced users can alternatively use `ZFlashCli` from `ZFlashCore`.)
-- Optional for rebuilding / running offline checks:
-  - Python 3.10+ with `unicorn` and `keystone-engine`
-  - WSL (Ubuntu) with `aarch64-linux-gnu-gcc-14` / `binutils`
-  - Your own locally supplied `eg2295_0103d0.bi` (never included in this repo).
+- **Status & Distribution:** **`v2.0` 5-in-1 (`91` NOR units) is live-verified on Z50II C1.03**. Because it incorporates external upstream binaries/weights, it is **not distributed prebuilt** under `AGPL-3.0-or-later`—compile locally via `tools/build_af_combo.py`.
+- **What it does:**
+  - **Single-Point AF Subject Detection + Dual-Box (`0x401E4000`):** Relocated from `South-Bridge/z8-single-point-subject-detection` (`arena_v35.bin`), rendering both the native single-point box and white subject/eye box in `AF-C`.
+  - **Dynamic-Area AF (S/M/L) Subject Detection (`0x401E5DC0`):** Clean-room `src/af/dynappend.S` + `D1..D6` + `S1` mode-2 allowlist; preserves native dynamic frame & assist points (**`S`/`M`: eye box; `L`: head/body box**).
+  - **Selective EXPEED 7 IPU Upgrades:** Upgrades **Bird `PCNNP744_V4`** (pose-balanced, `11.1×` lower FP than stock; optional `V3`/`V2`), **Animal `PCNNP740`**, and **Airplane `PCNNP754`**, keeping People (`700`), Vehicle (`750`), and Auto NeuPro-S 100% stock.
+- **Technical docs:** [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md)
 
 ---
 
-## Install & Revert (`.zplugin`)
+### Plugin 4: In-Camera Rebootless 3-Profile Bird Hot-Swap (`v3.2` 6-in-1, Local Build)
 
-Prebuilt clean-room `.zplugin` packages are included in [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md):
+- **Status & Distribution:** `v3.2` (`4,228,191 B`, `363` records, `94` NOR units, `SHA-256: 57a91496...`) passed **`apply_sim: PASS`** and byte-exact source rebuild verification (pending field shooting feedback). Builds on `v2.0` by upgrading Battery HUD to **`v19`** and adding the hot-swap payload (`src/hotswap/`, `config/c103-hotswap-hooks.json`, `0x401B0000`, `3,968 B`). Build locally via `tools/build_af_combo.py --batt v19 --hotswap`.
+- **Hot-swap operation & HUD feedback:**
+  - While not half-pressing the shutter, hold **`AE-L/AF-L + ISO`** to stream the next `Z8M1` `PCNNP744` body from SD root via `FILESRV` RPC into DRAM `0x0A0124C0B0` with CRC-32 verification, a lock-free AF submit gate, and automatic NOR rollback on error.
+  - Cold-start first press loads `E7.5-preview`, cycling **`E5:5 → V2:2 → V0:S → E5:5`** without reboot; releasing restores the `v19` battery `%` readout.
+- **Self-deployment required for SD-card models:**
+  - **No `.BIN` model weights are distributed in this repository or Releases.** Obtain them from their upstream developers and place **only these 3 files in your SD card root** (remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`):
+    - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview` (HUD `E5:5`)
+    - `PCNNP744_V2.BIN` — `v2 Sky` high-recall (HUD `V2:2`)
+    - `PCNNP744_V0.BIN` — stock C1.03 baseline (HUD `V0:S`)
+- **Technical docs:** [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md#5-in-camera-rebootless-tri-profile-bird-hot-swap-v32-0x401b0000)
 
-- **Main Combo (`V1.1 + v18`):** `Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin` (`23,566 B`, `13` NOR units)
-- **Standalone Pre-Capture (`V1.1` only — stock battery icon):** `standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin` (`6,444 B`, `5` NOR units)
-- **Standalone Battery HUD (`v18` only — experimental):** `standalone/Z50II-C103-Battery-Icon-Pct-AllProfiles-v18.zplugin` (`17,378 B`, `9` NOR units)
-- **Full AF Upgrade (`Single-Point AF + Dynamic-Area AF S/M/L + EXPEED 7 Models + V1.1 + v18`):** build locally via `tools/build_af_combo.py` (see [Build & Test](#build--test-offline) and [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md)).
+---
 
-### Method A: One-Click Install / Remove with ZFlashKit (Recommended)
+## Requirements, Install & Stock Revert
 
-Use **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** on Windows 11 or macOS:
+### Requirements
+- **Camera & firmware:** Nikon Z50II running stock **C1.03** (`eg2295_0103d0.bi`, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`).
+- **Flashing tool:** **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** (Windows 11 / macOS 12+, [anyz.cam](https://anyz.cam)) + SD card (or `ZFlashCli` for CLI users).
+- **Local rebuilding (only for `v2.0` / `v3.2`):** Python 3.10+ (`unicorn`, `keystone-engine`, `capstone`), WSL (Ubuntu) `aarch64-linux-gnu-gcc-14`, and your own local `eg2295_0103d0.bi`.
 
-1. **Prepare the SD card:** Insert your camera's SD card into your computer and let **ZFlashKit** prepare the service boot files automatically.
-2. **Boot the camera into SAPP service mode:** Put the card back into the Z50II and power it on while holding the button combination shown in ZFlashKit (**Picture Control + AE-L/AF-L + Full Shutter Press** for ~2 seconds).
-3. **Install the `.zplugin`:** Connect the camera via USB, select your `.zplugin` file inside ZFlashKit (confirm no older plugin is active first — revert first if one is installed), and click **Install**.
-4. Power-cycle the camera cleanly, then test C15/C30 RAW pre-capture and the HUD.
-5. **To remove / restore stock C1.03:** Re-enter SAPP mode with ZFlashKit and click **Revert / Remove**.
+### Prebuilt Clean-Room `.zplugin` Downloads
+All packages below contain **`0` unmodified stock firmware bytes** and **`0` third-party weights**:
+- **Standalone Battery HUD `v19` (latest anti-sag):** `Z50II-C103-Battery-Icon-Pct-AllProfiles-v19.zplugin` (**[GitHub Releases](../../releases)**, `9` NOR units)
+- **Sealed `v1.1` Combo (`V1.1` Pre-Capture + `v18` Battery):** [`releases/v1.1-combo-c15c30-battv18-20261215/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md) (`23,566 B`, `13` NOR units)
+- **Sealed Standalone Pre-Capture (`V1.1` only — stock battery icon):** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin` (`6,444 B`, `5` NOR units)
+- **Sealed Standalone Battery HUD (legacy `v18`):** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-Battery-Icon-Pct-AllProfiles-v18.zplugin` (`17,378 B`, `9` NOR units)
+
+### Method A: One-Click Install / Revert with ZFlashKit (Recommended)
+1. **Prepare the SD card:** Insert your camera's SD card and let ZFlashKit write the service boot files automatically.
+2. **Boot into SAPP service mode:** Insert the card into the Z50II and power on while holding **Picture Control + AE-L/AF-L + Full Shutter Press** for ~2 seconds.
+3. **Install:** Connect via USB, choose your `.zplugin` (**if an older plugin is active, click Revert first**), and click **Install**.
+4. Power-cycle cleanly to use; re-enter SAPP and click **Revert / Remove** anytime to restore stock C1.03.
 
 ### Method B: Advanced / CLI (`ZFlashCli`)
 
 <details>
 <summary>Show manual <code>ZFlashCli.exe</code> commands</summary>
 
-Confirm stock state (`history` must report `state=empty` — back up sectors via `nor-pull` if desired):
-
 ```powershell
+# Pre-flight check (MUST report state=empty before installing)
 ZFlashCli.exe --tty COM6 hello
-ZFlashCli.exe --tty COM6 history   # MUST report state=empty before installing
+ZFlashCli.exe --tty COM6 history
 ZFlashCli.exe --tty COM6 nor-id    # Expect JEDEC c8:68:1b
 ZFlashCli.exe --tty COM6 nor-stat  # Expect geometry=00010000 (64 KiB), poisoned=0
-```
 
-Flash or revert:
-
-```powershell
-# Flash
-ZFlashCli.exe --tty COM6 upload  Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin
+# Flash .zplugin
+ZFlashCli.exe --tty COM6 upload  <your-plugin.zplugin>
 ZFlashCli.exe --tty COM6 check
 ZFlashCli.exe --tty COM6 install
-ZFlashCli.exe --tty COM6 history   # Confirm ACTIVE, units=13, revertable=yes
+ZFlashCli.exe --tty COM6 history   # Confirm ACTIVE, revertable=yes
 
-# Revert back to stock C1.03 at any time
+# Revert to stock C1.03 anytime
 ZFlashCli.exe --tty COM6 revert
 ZFlashCli.exe --tty COM6 history   # Confirm state=empty
 ```
@@ -150,71 +129,42 @@ ZFlashCli.exe --tty COM6 history   # Confirm state=empty
 
 ---
 
-## Build & test (offline)
+## Build & Test (Offline)
 
-All source code and builders needed to reproduce every `.zplugin` package are included in this repository (`src/a2/`, `tools/build_a2.py`, `tools/build_battery_v18.py`, `tools/build_combo.py`). Supply your own `eg2295_0103d0.bi` locally (ignored by `.gitignore`).
+Supply your own local `eg2295_0103d0.bi` (ignored by `.gitignore`):
 
-Verify hook guards & mapping against `eg2295_0103d0.bi`:
 ```sh
+# 1. Clean-room base modules (Pre-Capture V1.1 / Battery v18 & v19 / V1.1+v18 combo)
 python tools/verify_a2_map.py --eg /path/to/eg2295_0103d0.bi
-```
-
-Build the standalone A2 `enable0` / `V1.1` candidates (`tools/build_a2.py`, WSL `aarch64-linux-gnu-gcc-14`):
-```sh
 python tools/build_a2.py --eg /path/to/eg2295_0103d0.bi --out build/a2
-```
-
-Build the experimental Battery Percentage HUD (`v18`, reproducible SHA-256 `f88d3db8...`) and the sealed `V1.1 + v18` combo image (reproducible SHA-256 `d10fe90b...`):
-```sh
 python tools/build_battery_v18.py --eg /path/to/eg2295_0103d0.bi --out build/v18/eg-batt-icon-v18.bi
+python tools/build_battery_v19.py --eg /path/to/eg2295_0103d0.bi --out build/v19/eg-batt-icon-v19.bi
 python tools/build_combo.py --eg /path/to/eg2295_0103d0.bi --out build/combo
-```
 
-Build & test the `v2.0` AF combo locally (`V1.1 + v18 + Single-Point AF + Dynamic-Area AF + optional EXPEED 7 models`; clone external upstreams locally first):
-```sh
-# 1. Code-only AF combo (requires local South-Bridge/z8-single-point-subject-detection arena_v35.bin)
-python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --out build/af_code --emit-zplugin Z50II-C103-COMBO-PreCapV11-BattV18-SinglePointAF-DynAF.zplugin
-
-# 2. Full 5-in-1 (`v2.0`: Bird V4 + Animal 740 + Airplane 754, requires local YCX81/expeed7-models clone)
+# 2. v2.0 5-in-1 (requires local South-Bridge/z8-single-point-subject-detection & YCX81/expeed7-models)
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --ipu-keys 740,744,754 --bird v4 --out build/af_v4 --emit-zplugin Z50II-C103-COMBO-PreCapV11-BattV18-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754.zplugin
 
-# 3. Full 6-in-1 (`v3.2`: Batt v19 + HotSwap3P E75/V2/V0 + Bird V4 + Animal 740 + Airplane 754)
+# 3. v3.2 6-in-1 (Batt v19 + 3-profile Bird Hot-Swap E5:5/V2:2/V0:S + Single-Point/Dynamic AF + Models)
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --batt v19 --hotswap --ipu-keys 740,744,754 --bird v4 --out build/v32 --emit-zplugin Z50II-C103-COMBO-v3.2-PreCapV11-BattV19-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754-HotSwap3P-E75.zplugin
 
-# 4. Run Dynamic-Area AF Unicorn tests & local AF combo / v3.2 builder verification
+# 4. Offline regression suites (run after every code change)
+python tests/test_a2_unicorn_b2.py
 python tests/test_dynappend_unicorn.py
 python tests/test_af_combo_verify.py
 ```
 
-Run the 27-case A2 Unicorn emulation suite against the freshly built `enable0` and combo images:
-```sh
-python tests/test_a2_unicorn_b2.py
-```
-
-Package or verify `.zplugin` / `.zplugin.dryrun` bidirectional apply/revert hashes using external `ZFlashCore-main/host`:
-```sh
-python tools/zc_sappatch_guard.py --help
-```
-
 ---
 
-## Test status
+## Test Status
 
-| Check | Result |
-|---|---|
-| `verify_a2_map.py` (stock C1.03 SHA-256, 7 `mark` callers, 2 `fill` callers, `keep` / `re_store` / `release` guards, 4 negative offset checks, NOR unit mapping) | **passed** |
-| `tests/test_a2_unicorn_b2.py` (27 Unicorn AArch64 tests: `enable0` passthrough, non-HSFC passthrough, C15 & C30 full 5-role chains, real `x30` return flow, `0xC7D5` setup, `pv_one` preview slots, single-free teardown) | **passed (27/27)** |
-| `test_v12_unicorn.py` (32 Unicorn tests covering offline `V1.2` `a2_pre_count` C15 `3 s` / C30 `2 s` & menu text swaps — **offline emulation only**) | **passed offline (32/32)** |
-| Nikon Z50II C1.03 real camera — **C15 (`AUTO` & `U2`, 1 s pre-capture)** `.NEF` output, playback zoom, native **Adobe Camera Raw** import, **14-bit tonal domain** (`15,394` contiguous levels) | **passed** |
-| Nikon Z50II C1.03 real camera — **C30 (`30 fps`, 1 s pre-capture)** live shooting (`V1.1`) | **passed** |
-| Nikon Z50II C1.03 real camera — **Battery Percentage HUD (`v18`)** rendering across Photo LCD, Photo EVF, Video LCD, Video EVF *(voltage-based accuracy limited)* | **passed (rendering)** |
-| Combined **`V1.1 + v18` `.zplugin`** flash (`13` NOR units, `632` records, `3,086` B) -> `13/13` readback `diff = 0` & `HISTORY ACTIVE, revertable=yes` | **passed** |
-| `tests/test_dynappend_unicorn.py` (Dynamic-Area AF stub Unicorn AArch64 checks: S/M/L active append, count=0 passthrough, boundary states) | **passed (3/3 suites)** |
-| `tests/test_af_combo_verify.py` (local source-rebuild & SAPLUGIN replay verification for `v2.0` code-only, `Bird V4`, & `v3.2` `Batt v19 + HotSwap3P-E75` builds) | **passed** |
-| Z50II C1.03 `v3.2` (`4,228,191 B`, `94` NOR units, `SHA-256: 57a91496...`, `3,968 B` hotswap payload, `Batt v19`) — `apply_sim` & byte-exact source rebuild | **passed (`apply_sim: PASS`)** |
-| Nikon Z50II C1.03 real camera — **Locally built `v2.0` 5-in-1 Combo (`Bird V4`, `91` NOR units)**: Single-Point AF dual-box (`AF-C`), Dynamic-Area `S/M` eye box + `L` head/body box (assist points preserved), Animal `740` / Airplane `754` / Bird `744 V4`, Pre-Capture `V1.1`, Battery `v18` | **passed** |
-
-**Not yet tested on a real camera:** `V1.2` extended pre-capture durations (`3 s` in C15 / `2 s` in C30 via `a2_pre_count`).
+| Plugin / Suite | Check | Result |
+|---|---|---|
+| **Pre-Capture `V1.1`** | `verify_a2_map.py` + `tests/test_a2_unicorn_b2.py` (27 Unicorn tests) | **passed (27/27)** |
+| **Pre-Capture `V1.1`** | Z50II hardware C15 (`AUTO`/`U2` 1 s) & C30 (1 s) `.NEF`, playback zoom, ACR, 14-bit (`15,394` levels) | **passed** |
+| **Pre-Capture `V1.2`** | `test_v12_unicorn.py` (`a2_pre_count` C15 3 s / C30 2 s — experimental) | **passed offline (32/32)** |
+| **Battery `v18` / `v1.1`** | Z50II 4-profile rendering + `V1.1 + v18` flash (`13` units, `13/13` readback `diff = 0`) | **passed (sealed)** |
+| **AF & Models (`v2.0`)** | `tests/test_dynappend_unicorn.py` (3/3) + Z50II hardware 5-in-1 (`91` units: Single-Point dual-box, Dynamic S/M/L, `744 V4`/`740`/`754`) | **passed** |
+| **Hot-Swap + `v19` (`v3.2`)** | `tests/test_af_combo_verify.py` + `apply_sim` & byte-exact source rebuild (`4,228,191 B`, `94` units, `SHA-256: 57a91496...`) | **passed offline (`apply_sim: PASS`)** |
 
 ---
 
@@ -222,7 +172,7 @@ python tools/zc_sappatch_guard.py --help
 
 This is an unofficial, independent project. It is **not affiliated with, authorized, or endorsed by Nikon Corporation** or Adobe Inc. "Nikon" and "Z50II" are trademarks of Nikon Corporation, and "Adobe Camera Raw" is a trademark of Adobe Inc.; trademarks are used solely to describe compatibility.
 
-This repository contains **no Nikon firmware**, no decrypted or modified `.bi` images, no NOR flash dumps, no `.NEF`/`.DNG` captures, **no cryptographic keys**, **no exploits**, and **no firmware decryption tools**. Released `.zplugin` files contain only differential SAPLUGIN v6 patch records (newly authored/modified bytes, target offsets, and CRC-32/SHA-256 verification digests) plus minimal pre-patch guard words to prevent flashing mismatched firmware. Users supply their own camera and stock firmware and are responsible for complying with applicable laws in their jurisdiction.
+This repository and its GitHub Releases contain **no Nikon firmware**, no decrypted or modified `.bi` images, no NOR flash dumps, no `.NEF`/`.DNG` captures, no third-party `.BIN` model weights, **no cryptographic keys**, **no exploits**, and **no firmware decryption tools**. Released clean-room `.zplugin` files contain only differential SAPLUGIN v6 patch records (`0` unmodified stock firmware bytes). Users supply their own camera and stock firmware and are responsible for complying with applicable laws in their jurisdiction.
 
 The software is provided **as is, without warranty of any kind**. Modifying camera NOR firmware can void your warranty and carries risk of data loss, card corruption, or hardware failure. **Do not install it on a camera you cannot afford to recover or service.**
 
