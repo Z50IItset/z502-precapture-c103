@@ -8,14 +8,17 @@ This repository provides **4 conflict-free plugins** isolated in non-overlapping
 
 | Plugin | Module Version | Distribution | Hardware Status | Summary |
 |---|---|---|---|---|
-| **1. C15 / C30 14-bit RAW Pre-Capture** | **`V1.1`** *(exp. `V1.2`)* | **Prebuilt download** (`releases/`) | **Live-verified** | Native 14-bit `.NEF` in C15/C30 + direct ACR support |
-| **2. All-Profile Battery `%` HUD** | **`v19`** *(legacy `v18`)* | **Prebuilt download** (`v19` in [Releases](../../releases)) | `v18` verified / `v19` awaiting field feedback | Smoothed `XX%` on Photo/Video LCD & EVF; `v19` adds anti-sag |
-| **3. Single-Point + Dynamic AF & EXPEED 7 Models** | Bundled in **`v2.0`** | **Local source build** (`tools/build_af_combo.py`) | **Live-verified** | Single-Point dual-box + Dynamic S/M/L + `744 V4 / 740 / 754` |
-| **4. Rebootless 3-Profile Bird Hot-Swap** | Bundled in **`v3.2`** | **Local source build** + **SD self-deploy** | `apply_sim: PASS` (pending field feedback) | Hold `AE-L/AF-L + ISO` to cycle `E5:5 → V2:2 → V0:S` |
+| **1. C15 / C30 14-bit RAW Pre-Capture** | **`V1.1`** *(exp. `V1.2`)* | **Prebuilt download** (`releases/`, no `.bi` needed) | **Live-verified** | Native 14-bit `.NEF` in C15/C30 + direct ACR support |
+| **2. All-Profile Battery `%` HUD** | **`v19`** *(legacy `v18`)* | **Prebuilt download** (`v19` in [Releases](../../releases), no `.bi` needed) | `v18` verified / `v19` awaiting field feedback | Smoothed `XX%` on Photo/Video LCD & EVF; `v19` adds anti-sag |
+| **3. Single-Point + Dynamic AF & EXPEED 7 Models** | Bundled in **`v2.0`** | **Local source build** (requires local `.bi`) | **Live-verified** | Single-Point dual-box + Dynamic S/M/L + `744 V4 / 740 / 754` |
+| **4. Rebootless 3-Profile Bird Hot-Swap** | Clean-room pkg / **`v3.2`** | **Clean-room pkg in [Releases](../../releases)** (no `.bi` needed) or local `v3.2` + **SD self-deploy** | `apply_sim: PASS` (pending field feedback) | Hold `AE-L/AF-L + ISO` to cycle `E5:5 → V2:2 → V0:S` |
 
 > [!NOTE]
+> **Which plugins work WITHOUT a local `eg2295_0103d0.bi` file?**
+> As long as your Z50II is already running official **C1.03**, you do **not** need `eg2295_0103d0.bi` on your computer to flash any prebuilt clean-room `.zplugin`: **Plugin 1 (`V1.1` Pre-Capture)**, **Plugin 2 (`v19`/`v18` Battery HUD)**, and **Plugin 4's Clean-Room Hot-Swap packages** (`BattV19 + Hot-Swap` or `PreCapV11 + BattV19 + Hot-Swap` 3-in-1; SD-card `.BIN` models are still self-deployed). Only **Plugin 3 (Single-Point/Dynamic AF + embedded models)** and **local `v2.0`/`v3.2` source rebuilds** require a local `eg2295_0103d0.bi`.
+>
 > **Versioning at a glance (module versions vs. combined build versions):**
-> - **Per-module versions:** Pre-Capture is `V1.1` (offline experimental `V1.2`); Battery HUD is `v18` → **`v19`**.
+> - **Per-module versions:** Pre-Capture is `V1.1` (offline experimental `V1.2`); Battery HUD is `v18` → **`v19`**; clean-room Hot-Swap packages are built via `tools/build_hotswap_cleanroom.py`.
 > - **Combined build versions:** **`v1.1`** (Pre-Capture `V1.1` + Battery `v18`, sealed prebuilt) → **`v2.0`** (5-in-1: adds Single-Point/Dynamic AF + IPU models, local build) → **`v3.2`** (6-in-1: upgrades Battery to `v19` + adds 3-profile Bird Hot-Swap, local build).
 
 > [!WARNING]
@@ -67,9 +70,11 @@ This repository provides **4 conflict-free plugins** isolated in non-overlapping
 
 ---
 
-### Plugin 4: In-Camera Rebootless 3-Profile Bird Hot-Swap (`v3.2` 6-in-1, Local Build)
+### Plugin 4: In-Camera Rebootless 3-Profile Bird Hot-Swap (Clean-Room Pkg / `v3.2` 6-in-1)
 
-- **Status & Distribution:** `v3.2` (`4,228,191 B`, `363` records, `94` NOR units, `SHA-256: 57a91496...`) passed **`apply_sim: PASS`** and byte-exact source rebuild verification (pending field shooting feedback). Builds on `v2.0` by upgrading Battery HUD to **`v19`** and adding the hot-swap payload (`src/hotswap/`, `config/c103-hotswap-hooks.json`, `0x401B0000`, `3,968 B`). Build locally via `tools/build_af_combo.py --batt v19 --hotswap`.
+- **Two ways to install:**
+  - **Option A — Clean-Room Hot-Swap packages (no `.bi` needed, **[GitHub Releases](../../releases)**):** Built by `tools/build_hotswap_cleanroom.py` with **`0` `arena_v35.bin` bytes, `0` embedded weights, and `0` unmodified stock bytes**. Because `hs_hud_wrap` delegates idle battery display to `0x401A0000`, two clean-room packages are offered: `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin` (`V1.1` Pre-Capture + `v19` Battery + Hot-Swap 3-in-1) and `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin` (`v19` Battery + Hot-Swap only).
+  - **Option B — Full `v3.2` 6-in-1 (local build):** Builds on `v2.0` (Single-Point/Dynamic AF + embedded models) with `v19` Battery HUD and `src/hotswap/` (`0x401B0000`, `3,968 B`); passed **`apply_sim: PASS`** and byte-exact rebuild (`4,228,191 B`, `363` records, `94` NOR units, `SHA-256: 57a91496...`). Build locally via `tools/build_af_combo.py --batt v19 --hotswap`.
 - **Hot-swap operation & HUD feedback:**
   - While not half-pressing the shutter, hold **`AE-L/AF-L + ISO`** to stream the next `Z8M1` `PCNNP744` body from SD root via `FILESRV` RPC into DRAM `0x0A0124C0B0` with CRC-32 verification, a lock-free AF submit gate, and automatic NOR rollback on error.
   - Cold-start first press loads `E7.5-preview`, cycling **`E5:5 → V2:2 → V0:S → E5:5`** without reboot; releasing restores the `v19` battery `%` readout.
@@ -77,7 +82,7 @@ This repository provides **4 conflict-free plugins** isolated in non-overlapping
   - **No `.BIN` model weights are distributed in this repository or Releases.** Obtain the weights from their respective upstream sources below (wrapped in `Z8M1` format) and place **only these 3 files in your SD card root** (remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`):
     - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview` (HUD `E5:5`), source: **[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)** (related neural AF research: **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**)
     - `PCNNP744_V2.BIN` — `v2 Sky` high-recall (HUD `V2:2`), source: **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** (YCX81 & RdWing)
-    - `PCNNP744_V0.BIN` — stock C1.03 baseline (HUD `V0:S`), source: extracted locally from your own stock Z50II C1.03 firmware `eg2295_0103d0.bi` (`PCNNP 744`, `0x423400B0`)
+    - `PCNNP744_V0.BIN` — stock C1.03 baseline (HUD `V0:S`), source: extracted locally from your own stock Z50II C1.03 firmware `eg2295_0103d0.bi` (`PCNNP 744`, `0x423400B0`; if you do not have `.bi`, you can deploy just the first two models and power-cycle anytime to restore the stock NOR bird model)
 - **Technical docs:** [docs/af-singlepoint-dyn-models.md](docs/af-singlepoint-dyn-models.md#5-in-camera-rebootless-tri-profile-bird-hot-swap-v32-0x401b0000)
 
 ---
@@ -85,12 +90,14 @@ This repository provides **4 conflict-free plugins** isolated in non-overlapping
 ## Requirements, Install & Stock Revert
 
 ### Requirements
-- **Camera & firmware:** Nikon Z50II running stock **C1.03** (`eg2295_0103d0.bi`, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`).
+- **Camera & firmware:** Nikon Z50II running stock **C1.03** (**no local `eg2295_0103d0.bi` is required** if you only flash prebuilt clean-room `.zplugin` packages; local rebuilds require stock `eg2295_0103d0.bi`, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`).
 - **Flashing tool:** **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** (Windows 11 / macOS 12+, [anyz.cam](https://anyz.cam)) + SD card (or `ZFlashCli` for CLI users).
-- **Local rebuilding (only for `v2.0` / `v3.2`):** Python 3.10+ (`unicorn`, `keystone-engine`, `capstone`), WSL (Ubuntu) `aarch64-linux-gnu-gcc-14`, and your own local `eg2295_0103d0.bi`.
+- **Local rebuilding (only for `v2.0` / `v3.2` or rebuilding clean-room packages):** Python 3.10+ (`unicorn`, `keystone-engine`, `capstone`), WSL (Ubuntu) `aarch64-linux-gnu-gcc-14`, and your own local `eg2295_0103d0.bi`.
 
-### Prebuilt Clean-Room `.zplugin` Downloads
-All packages below contain **`0` unmodified stock firmware bytes** and **`0` third-party weights**:
+### Prebuilt Clean-Room `.zplugin` Downloads (No `eg2295_0103d0.bi` Needed)
+All packages below contain **`0` unmodified stock firmware bytes**, **`0` `arena_v35.bin` bytes**, and **`0` third-party weights**:
+- **Clean-Room 3-in-1 (`V1.1` Pre-Capture + `v19` Battery + Hot-Swap Engine, recommended):** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin` (**[GitHub Releases](../../releases)**; self-deploy SD models)
+- **Clean-Room Minimal Hot-Swap (`v19` Battery + Hot-Swap Engine):** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin` (**[GitHub Releases](../../releases)**; self-deploy SD models)
 - **Standalone Battery HUD `v19` (latest anti-sag):** `Z50II-C103-Battery-Icon-Pct-AllProfiles-v19.zplugin` (**[GitHub Releases](../../releases)**, `9` NOR units)
 - **Sealed `v1.1` Combo (`V1.1` Pre-Capture + `v18` Battery):** [`releases/v1.1-combo-c15c30-battv18-20261215/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md) (`23,566 B`, `13` NOR units)
 - **Sealed Standalone Pre-Capture (`V1.1` only — stock battery icon):** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin` (`6,444 B`, `5` NOR units)
@@ -134,12 +141,14 @@ ZFlashCli.exe --tty COM6 history   # Confirm state=empty
 Supply your own local `eg2295_0103d0.bi` (ignored by `.gitignore`):
 
 ```sh
-# 1. Clean-room base modules (Pre-Capture V1.1 / Battery v18 & v19 / V1.1+v18 combo)
+# 1. Clean-room base modules & hot-swap packages (0 stock bytes, 0 arena_v35.bin, 0 embedded weights)
 python tools/verify_a2_map.py --eg /path/to/eg2295_0103d0.bi
 python tools/build_a2.py --eg /path/to/eg2295_0103d0.bi --out build/a2
 python tools/build_battery_v18.py --eg /path/to/eg2295_0103d0.bi --out build/v18/eg-batt-icon-v18.bi
 python tools/build_battery_v19.py --eg /path/to/eg2295_0103d0.bi --out build/v19/eg-batt-icon-v19.bi
 python tools/build_combo.py --eg /path/to/eg2295_0103d0.bi --out build/combo
+python tools/build_hotswap_cleanroom.py --eg /path/to/eg2295_0103d0.bi --mode batt-hotswap --out build/hotswap_cleanroom_batt
+python tools/build_hotswap_cleanroom.py --eg /path/to/eg2295_0103d0.bi --mode cleanroom-3in1 --out build/hotswap_cleanroom_3in1
 
 # 2. v2.0 5-in-1 (requires local South-Bridge/z8-single-point-subject-detection & YCX81/expeed7-models)
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --ipu-keys 740,744,754 --bird v4 --out build/af_v4 --emit-zplugin Z50II-C103-COMBO-PreCapV11-BattV18-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754.zplugin

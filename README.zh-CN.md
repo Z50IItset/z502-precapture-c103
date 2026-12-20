@@ -8,14 +8,17 @@
 
 | 插件 | 模块版本 | 获取方式 | 实机状态 | 一句话说明 |
 |---|---|---|---|---|
-| **1. C15 / C30 14-bit RAW 预拍摄** | **`V1.1`** *(实验 `V1.2`)* | **直接下载预编译包**（`releases/`） | **实机通过** | C15/C30 输出原生 14-bit `.NEF` + ACR 直开 |
-| **2. 四模电量百分比 HUD** | **`v19`** *(旧版 `v18`)* | **直接下载预编译包**（`v19` 在 [Releases](../../releases)） | `v18` 显示通过 / `v19` 待更多实拍反馈 | 拍照/录像 LCD+EVF 原电池位显示 `XX%`，`v19` 抗跌压 |
-| **3. 单点 + 动态 AF & EXPEED 7 模型** | 集成于 **`v2.0`** | **本地源码构建**（`tools/build_af_combo.py`） | **实机通过** | 单点双框 + 动态 S/M/L 主体侦测 + 升级 `744 V4 / 740 / 754` |
-| **4. 机内免重启三档鸟类热切** | 集成于 **`v3.2`** | **本地源码构建** + **SD 卡自部署模型** | `apply_sim: PASS`（待实拍反馈） | 按住 `AE-L/AF-L + ISO` 免重启切换 `E5:5 → V2:2 → V0:S` |
+| **1. C15 / C30 14-bit RAW 预拍摄** | **`V1.1`** *(实验 `V1.2`)* | **直接下载预编译包**（`releases/`，无需 `.bi`） | **实机通过** | C15/C30 输出原生 14-bit `.NEF` + ACR 直开 |
+| **2. 四模电量百分比 HUD** | **`v19`** *(旧版 `v18`)* | **直接下载预编译包**（`v19` 在 [Releases](../../releases)，无需 `.bi`） | `v18` 显示通过 / `v19` 待更多实拍反馈 | 拍照/录像 LCD+EVF 原电池位显示 `XX%`，`v19` 抗跌压 |
+| **3. 单点 + 动态 AF & EXPEED 7 模型** | 集成于 **`v2.0`** | **本地源码构建**（需自备 `.bi`） | **实机通过** | 单点双框 + 动态 S/M/L 主体侦测 + 升级 `744 V4 / 740 / 754` |
+| **4. 机内免重启三档鸟类热切** | 纯洁净室包 / **`v3.2`** | **纯洁净室热切包在 [Releases](../../releases)**（无需 `.bi`）或本地构建 `v3.2` + **SD 卡自部署模型** | `apply_sim: PASS`（待实拍反馈） | 按住 `AE-L/AF-L + ISO` 免重启切换 `E5:5 → V2:2 → V0:S` |
 
 > [!NOTE]
+> **没有原厂 `eg2295_0103d0.bi` 能用哪些插件？**
+> 只要相机本身已升级到官方 **C1.03**，电脑端**完全不需要** `eg2295_0103d0.bi` 即可直接下载刷入所有纯洁净室 `.zplugin`：**插件 1（`V1.1` 预拍）**、**插件 2（`v19`/`v18` 电量 HUD）** 以及 **插件 4 的纯洁净室热切包**（`BattV19 + 热切` 或 `V1.1 预拍 + BattV19 + 热切` 3 合 1；热切用的 `.BIN` 模型仍需自行放进 SD 卡根目录）。仅 **插件 3（单点/动态 AF + 内嵌升级模型）** 与 **完整 `v2.0`/`v3.2` 本地重编译**需要自备 `eg2295_0103d0.bi`。
+>
 > **版本编号速览（模块版本 vs 合体包版本）：**
-> - **单模块版本**：预拍摄为 `V1.1`（离线实验 `V1.2`）；电量 HUD 为 `v18` → **`v19`**。
+> - **单模块版本**：预拍摄为 `V1.1`（离线实验 `V1.2`）；电量 HUD 为 `v18` → **`v19`**；纯洁净室热切包由 `tools/build_hotswap_cleanroom.py` 生成。
 > - **合体包版本**：**`v1.1`**（预拍 `V1.1` + 电量 `v18`，已封版预编译）→ **`v2.0`**（5 合 1：叠加单点/动态 AF + IPU 模型，本地构建）→ **`v3.2`**（6 合 1：电量升 `v19` + 叠加三档鸟类热切，本地构建）。
 
 > [!WARNING]
@@ -67,9 +70,11 @@
 
 ---
 
-### 插件 4：机内免重启三档鸟类热切（`v3.2` 6 合 1 完整版，本地构建）
+### 插件 4：机内免重启三档鸟类热切（纯洁净室热切包 / `v3.2` 6 合 1）
 
-- **状态与获取：** `v3.2`（`4,228,191 B`、`363` records、`94` NOR 单元、`SHA-256: 57a91496...`）已通过 **`apply_sim: PASS`** 与纯源码逐字节复现验证，待进一步真机实拍反馈。在 `v2.0` 基础上将电量升级为 **`v19`** 并新增机内热切载荷（`src/hotswap/`、`config/c103-hotswap-hooks.json`，驻留 `0x401B0000`，`3,968 B`），同样需通过 `tools/build_af_combo.py --batt v19 --hotswap` 本地构建。
+- **两种获取方式：**
+  - **方式 A — 纯洁净室热切包（推荐给无 `.bi` 用户，[GitHub Releases](../../releases) 直接下载）：** 由 `tools/build_hotswap_cleanroom.py` 生成，**不含 `arena_v35.bin` 与任何内嵌模型权重**（`0` 字节未修改原厂固件）。因热切 HUD 在空闲时尾跳至 `0x401A0000` 电量模块，提供两个组合：`Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin`（`V1.1` 预拍 + `v19` 电量 + 热切引擎，3 合 1）与 `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin`（仅 `v19` 电量 + 热切引擎）。
+  - **方式 B — `v3.2` 6 合 1 完整版（本地构建）：** 在 `v2.0`（单点/动态 AF + 内嵌升级模型）基础上升级 `v19` 电量并叠加 `src/hotswap/` 载荷（`0x401B0000`，`3,968 B`），已通过 **`apply_sim: PASS`** 与源码逐字节复现验证（`4,228,191 B`、`363` records、`94` 单元、`SHA-256: 57a91496...`），需通过 `tools/build_af_combo.py --batt v19 --hotswap` 本地构建。
 - **热切操作与 HUD 反馈：**
   - 非半按快门时按住 **`AE-L/AF-L + ISO`**，载荷通过 `FILESRV` RPC 流式校验 `Z8M1` 头与 CRC-32 并直接覆写 DRAM `0x0A0124C0B0`（带无锁提交门与异常自动回退 NOR 机制）。
   - 冷启动第一下直接切入 `E7.5-preview`，按 **`E5:5 → V2:2 → V0:S → E5:5`** 免重启循环，松手自动还原为 `v19` 电量 `%` 显示。
@@ -77,7 +82,7 @@
   - 本仓库及 Releases **不分发**任何 `.BIN` 模型权重。请从下方对应上游仓库自行获取模型（并按 `Z8M1` 格式封装），在 **SD 卡根目录仅保留以下 3 个文件**（删除旧 `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN`）：
     - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview`（HUD 显示 `E5:5`），来源：**[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)**（相关神经对焦研究见 **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**）
     - `PCNNP744_V2.BIN` — `v2 天空` 高召回（HUD 显示 `V2:2`），来源：**[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)**（YCX81 & RdWing）
-    - `PCNNP744_V0.BIN` — 原厂 C1.03 基准（HUD 显示 `V0:S`），来源：从用户自备的原厂 Z50II C1.03 固件 `eg2295_0103d0.bi`（`PCNNP 744`，`0x423400B0`）中本地提取
+    - `PCNNP744_V0.BIN` — 原厂 C1.03 基准（HUD 显示 `V0:S`），来源：从用户自备的原厂 Z50II C1.03 固件 `eg2295_0103d0.bi`（`PCNNP 744`，`0x423400B0`）中本地提取（无 `.bi` 时可只放前两个模型，断电重启即可恢复 NOR 内原厂鸟类模型）
 - **技术文档：** [docs/af-singlepoint-dyn-models.zh-CN.md](docs/af-singlepoint-dyn-models.zh-CN.md#5-机内免重启三档鸟类热切v320x401b0000)
 
 ---
@@ -85,12 +90,14 @@
 ## 环境要求与安装 / 一键恢复原厂
 
 ### 准备条件
-- **相机与固件：** Nikon Z50II 原厂 **C1.03**（`eg2295_0103d0.bi`，SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`）。
+- **相机与固件：** Nikon Z50II 原厂 **C1.03**（若仅刷预编译纯洁净室 `.zplugin`，**电脑端无需自备 `eg2295_0103d0.bi`**；仅本地构建时需要 SHA-256 为 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8` 的原厂 `.bi`）。
 - **刷机工具：** **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)**（Windows 11 / macOS 12+ 桌面工具，[anyz.cam](https://anyz.cam)）+ 一张 SD 存储卡（高级用户亦可用 `ZFlashCli`）。
-- **本地重编译（仅自行构建 `v2.0` / `v3.2` 需要）：** Python 3.10+（`unicorn`、`keystone-engine`、`capstone`）、WSL（Ubuntu）`aarch64-linux-gnu-gcc-14` 及本地自备原厂 `eg2295_0103d0.bi`。
+- **本地重编译（仅自行构建 `v2.0` / `v3.2` 或重编洁净室包时需要）：** Python 3.10+（`unicorn`、`keystone-engine`、`capstone`）、WSL（Ubuntu）`aarch64-linux-gnu-gcc-14` 及本地自备原厂 `eg2295_0103d0.bi`。
 
-### 可直接下载的预编译纯洁净室 `.zplugin` 包
-以下包均含 **`0` 字节原厂固件**与 **`0` 字节第三方权重**，可直接下载刷入：
+### 可直接下载的预编译纯洁净室 `.zplugin` 包（无需 `eg2295_0103d0.bi`）
+以下包均含 **`0` 字节未修改原厂固件**、**`0` 字节 `arena_v35.bin`** 与 **`0` 字节第三方权重**，可直接下载刷入：
+- **洁净室 3 合 1（`V1.1` 预拍 + `v19` 电量 + 纯热切引擎，推荐）：** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin`（前往 **[GitHub Releases](../../releases)** 下载；热切模型需自行放 SD 卡）
+- **洁净室最小热切包（`v19` 电量 + 纯热切引擎）：** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin`（前往 **[GitHub Releases](../../releases)** 下载；热切模型需自行放 SD 卡）
 - **独立电量包 `v19`（最新抗跌压版）：** `Z50II-C103-Battery-Icon-Pct-AllProfiles-v19.zplugin`（前往 **[GitHub Releases](../../releases)** 下载，9 单元）
 - **封版 `v1.1` 合体包（`V1.1` 预拍 + `v18` 电量）：** [`releases/v1.1-combo-c15c30-battv18-20261215/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)（`23,566 B`，13 单元）
 - **封版独立预拍包（仅 `V1.1`，保留原厂电池图标）：** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin`（`6,444 B`，5 单元）
@@ -134,12 +141,14 @@ ZFlashCli.exe --tty COM6 history   # 确认 state=empty
 需在本地自备原厂 `eg2295_0103d0.bi`（已被 `.gitignore` 忽略）：
 
 ```sh
-# 1. 洁净室基础模块（预拍 V1.1 / 电量 v18 & v19 / V1.1+v18 合体）
+# 1. 洁净室基础模块与纯热切包（0 原厂字节、0 arena_v35.bin、0 内嵌权重）
 python tools/verify_a2_map.py --eg /path/to/eg2295_0103d0.bi
 python tools/build_a2.py --eg /path/to/eg2295_0103d0.bi --out build/a2
 python tools/build_battery_v18.py --eg /path/to/eg2295_0103d0.bi --out build/v18/eg-batt-icon-v18.bi
 python tools/build_battery_v19.py --eg /path/to/eg2295_0103d0.bi --out build/v19/eg-batt-icon-v19.bi
 python tools/build_combo.py --eg /path/to/eg2295_0103d0.bi --out build/combo
+python tools/build_hotswap_cleanroom.py --eg /path/to/eg2295_0103d0.bi --mode batt-hotswap --out build/hotswap_cleanroom_batt
+python tools/build_hotswap_cleanroom.py --eg /path/to/eg2295_0103d0.bi --mode cleanroom-3in1 --out build/hotswap_cleanroom_3in1
 
 # 2. v2.0 5 合 1（需本地克隆 South-Bridge/z8-single-point-subject-detection 与 YCX81/expeed7-models）
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --ipu-keys 740,744,754 --bird v4 --out build/af_v4 --emit-zplugin Z50II-C103-COMBO-PreCapV11-BattV18-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754.zplugin
