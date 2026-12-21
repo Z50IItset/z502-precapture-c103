@@ -9,8 +9,8 @@ All **3 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
 | Plugin | Version | Distribution | Hardware Status | Summary |
 |---|---|---|---|---|
 | **1. C15 / C30 14-bit RAW Pre-Capture** | **`V1.1`** *(exp. `V1.2`)* | **Prebuilt download** (`releases/`) | **Live-verified** | Native 14-bit `.NEF` in C15/C30 + direct ACR support |
-| **2. All-Profile Battery `%` HUD** | **`v19`** *(legacy `v18`)* | **Prebuilt download** (`v19` in [Releases](../../releases)) | `v18` verified / `v19` awaiting field feedback | Smoothed `XX%` on Photo/Video LCD & EVF; `v19` adds anti-sag |
-| **3. Rebootless Bird Model Hot-Swap** | **Clean-room pkg** | **Prebuilt download** ([Releases](../../releases)) + **SD self-deploy** | `apply_sim: PASS` (pending field feedback) | Hold `AE-L/AF-L + ISO` to hot-swap bird detection models |
+| **2. All-Profile Battery `%` HUD** | **`v19`** *(legacy `v18`)* | **Prebuilt download** ([`v1.3` Release](../../releases)) | `v18` verified / `v19` awaiting field feedback | Smoothed `XX%` on Photo/Video LCD & EVF; `v19` adds anti-sag |
+| **3. Rebootless Bird Model Hot-Swap** | **`v1.3` clean-room** | **Prebuilt download** ([`v1.3` Release](../../releases)) + **SD self-deploy** | `apply_sim: PASS` (pending field feedback) | Hold `AE-L/AF-L + ISO` to hot-swap bird detection models |
 
 > [!WARNING]
 > `.zplugin` patches modify non-volatile SPI NOR flash (`64 KiB` sectors) and execute with EL1 privileges.
@@ -50,7 +50,7 @@ All **3 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
 
 ---
 
-### Plugin 3: In-Camera Rebootless Bird Model Hot-Swap (Clean-Room Package)
+### Plugin 3: In-Camera Rebootless Bird Model Hot-Swap (`v1.3` Clean-Room Package)
 
 - **Status & Distribution:** The clean-room hot-swap engine (`src/hotswap/`, `0x401B0000`, `4,344 B`) is built by `tools/build_hotswap_cleanroom.py` with **`0` embedded model weights and `0` unmodified stock bytes**. Because its HUD delegates idle battery display to `0x401A0000`, **[GitHub Releases](../../releases)** provides two ready-to-flash clean-room bundles:
   - **Clean-Room 3-in-1 (recommended):** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin` (`V1.1` Pre-Capture + `v19` Battery + Hot-Swap engine)
