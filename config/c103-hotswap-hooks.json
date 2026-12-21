@@ -10,31 +10,31 @@
  },
  "payload": {
   "va": "0x401b0000",
-  "size": 3968,
-  "sha256": "d005815e0bee415e9704cb73f5e89630bc69c5c7d080538b729cacd4f2cdcc16",
+  "size": 4344,
+  "sha256": "e217e9f42c0eee064979b9cb07bee4c38b2dc7285fab9878e6667c22552e3e36",
   "path": "build/bird744_hotswap.bin",
   "bin_file": "build/bird744_hotswap.bin",
   "elf_file": "build/bird744_hotswap.elf",
-  "elf_sha256": "94987897f3141afd48141b44179486fd4a6a70099f61ceb2bf933bd50a4d5ae0",
+  "elf_sha256": "2effa71d769f192fe79789a3487cdc9ddfab57f104d1ee7017ad05a0198f85f0",
   "cave": [
    "0x401b0000",
    "0x401c0000"
   ]
  },
  "entry_points": {
-  "hs_key_hook": "0x401b0940",
-  "hs_gate_hook": "0x401b09b0",
-  "hs_hud_wrap": "0x401b0a08",
-  "hs_tick": "0x401b0120",
-  "hs_ensure": "0x401b00c0",
-  "hs_hud_try": "0x401b0668"
+  "hs_key_hook": "0x401b0ac0",
+  "hs_gate_hook": "0x401b0b30",
+  "hs_hud_wrap": "0x401b0b88",
+  "hs_tick": "0x401b01c8",
+  "hs_ensure": "0x401b016c",
+  "hs_hud_try": "0x401b07ec"
  },
  "patches": [
   {
    "name": "P1_KEY_TAIL_TICK",
    "va": "0x40d29c2c",
    "old_word": "0x320003e8",
-   "new_word": "0x17d21b45",
+   "new_word": "0x17d21ba5",
    "old_match": true,
    "kind": "b",
    "target": "hs_key_hook",
@@ -44,7 +44,7 @@
    "name": "P2_SUBMIT_GATE",
    "va": "0x40c90e40",
    "old_word": "0xa9bf7bf3",
-   "new_word": "0x17d47edc",
+   "new_word": "0x17d47f3c",
    "old_match": true,
    "kind": "b",
    "target": "hs_gate_hook",
@@ -54,7 +54,7 @@
    "name": "P3_HUD_WRAP_0",
    "va": "0x404241b0",
    "old_word": "0x97ffed45",
-   "new_word": "0x97f63216",
+   "new_word": "0x97f63276",
    "old_match": true,
    "kind": "bl",
    "target": "hs_hud_wrap",
@@ -65,7 +65,7 @@
    "name": "P4_HUD_WRAP_1",
    "va": "0x404243a8",
    "old_word": "0x97ffecc7",
-   "new_word": "0x97f63198",
+   "new_word": "0x97f631f8",
    "old_match": true,
    "kind": "bl",
    "target": "hs_hud_wrap",
@@ -76,7 +76,7 @@
    "name": "P5_HUD_WRAP_2",
    "va": "0x40424594",
    "old_word": "0x97ffec4c",
-   "new_word": "0x97f6311d",
+   "new_word": "0x97f6317d",
    "old_match": true,
    "kind": "bl",
    "target": "hs_hud_wrap",
@@ -87,7 +87,7 @@
    "name": "P6_HUD_WRAP_3",
    "va": "0x40424740",
    "old_word": "0x97ffebe1",
-   "new_word": "0x97f630b2",
+   "new_word": "0x97f63112",
    "old_match": true,
    "kind": "bl",
    "target": "hs_hud_wrap",
@@ -98,7 +98,7 @@
    "name": "P7_DRAW_TEXT_POST",
    "va": "0x4042b620",
    "old_word": "0xf81b0ffa",
-   "new_word": "0x17f61526",
+   "new_word": "0x17f61586",
    "old_match": true,
    "kind": "b",
    "target": "hs_draw_text_hook",
@@ -108,19 +108,19 @@
  "entry_symbols": {
   "HOTSWAP_BASE": "0x401b0000",
   "hs_dram_fp_char": "0x401b0000",
-  "hs_ensure": "0x401b00c0",
-  "hs_tick": "0x401b0120",
-  "hs_hud_try": "0x401b0668",
-  "hs_draw_pre": "0x401b0884",
-  "hs_key_hook": "0x401b0940",
-  "hs_gate_hook": "0x401b09b0",
-  "hs_hud_wrap": "0x401b0a08",
-  "hs_draw_text_orig": "0x401b0aac",
-  "hs_draw_text_hook": "0x401b0ab8",
-  "hs_path_e75": "0x401b0b00",
-  "hs_path_v2": "0x401b0b20",
-  "hs_path_v0": "0x401b0b40",
-  "crc32_tab": "0x401b0b60"
+  "hs_ensure": "0x401b016c",
+  "hs_tick": "0x401b01c8",
+  "hs_hud_try": "0x401b07ec",
+  "hs_draw_pre": "0x401b0a04",
+  "hs_key_hook": "0x401b0ac0",
+  "hs_gate_hook": "0x401b0b30",
+  "hs_hud_wrap": "0x401b0b88",
+  "hs_draw_text_orig": "0x401b0c2c",
+  "hs_draw_text_hook": "0x401b0c38",
+  "hs_path_e75": "0x401b0ca0",
+  "hs_path_v2": "0x401b0c80",
+  "hs_path_v0": "0x401b10c0",
+  "crc32_tab": "0x401b0cc0"
  },
  "runtime_slots": [],
  "logical_hooks": [],
@@ -131,7 +131,7 @@
   "magic_ascii": "HS74",
   "layout": {
    "0x00": "u32 magic HS74",
-   "0x04": "u8 active_profile (0=v4 日常,1=v3 密林,2=v2 天空)",
+   "0x04": "u8 active_profile (0=v4 \u65e5\u5e38,1=v3 \u5bc6\u6797,2=v2 \u5929\u7a7a)",
    "0x05": "u8 pending_profile",
    "0x06": "u8 swap_status (0 idle,1 pending,4 reading)",
    "0x07": "u8 hud_code (0=B:V4,1=B:V3,2=B:V2,3=B:ER)",
@@ -146,7 +146,7 @@
  "zero_overlap": {
   "payload_range": [
    "0x401b0000",
-   "0x401b0f80"
+   "0x401b10f8"
   ],
   "overlaps": {
    "v18_batt_hud": false,
@@ -178,8 +178,8 @@
  "build_gates": {
   "data_bss_got_zero": true,
   "sections": {
-   ".text": 2804,
-   ".rodata": 1152
+   ".text": 3188,
+   ".rodata": 1144
   },
   "relocations": 0,
   "payload_fits_64k": true

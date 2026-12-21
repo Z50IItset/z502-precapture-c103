@@ -52,7 +52,7 @@
 
 ### 插件 3：机内免重启鸟类模型热切（纯洁净室热切包）
 
-- **状态与获取：** 纯洁净室热切引擎（`src/hotswap/`，驻留 `0x401B0000`，`3,968 B`）由 `tools/build_hotswap_cleanroom.py` 构建，**不含任何内嵌模型权重与未修改原厂字节**。因热切 HUD 在空闲时自动还原至 `0x401A0000` 电量显示，**[GitHub Releases](../../releases)** 提供两个可直接刷入的纯洁净室组合包：
+- **状态与获取：** 纯洁净室热切引擎（`src/hotswap/`，驻留 `0x401B0000`，`4,344 B`）由 `tools/build_hotswap_cleanroom.py` 构建，**不含任何内嵌模型权重与未修改原厂字节**。因热切 HUD 在空闲时自动还原至 `0x401A0000` 电量显示，**[GitHub Releases](../../releases)** 提供两个可直接刷入的纯洁净室组合包：
   - **洁净室 3 合 1（推荐）：** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin`（`V1.1` 预拍 + `v19` 电量 + 热切引擎）
   - **洁净室最小热切包：** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin`（`v19` 电量 + 热切引擎）
 - **热切操作与 HUD 反馈：**
@@ -62,7 +62,7 @@
   - 本仓库及 Releases **不分发**任何 `.BIN` 模型权重。请从对应上游仓库自行获取模型（按 `Z8M1` 格式封装），放入 **SD 卡根目录**：
     - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview`（HUD 显示 `E5:5`），来源：**[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)**（相关神经对焦研究见 **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**）
     - `PCNNP744_V2.BIN` — `v2 天空` 高召回（HUD 显示 `V2:2`），来源：**[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)**（YCX81 & RdWing）
-    - `PCNNP744_V0.BIN` *（可选）* — 原厂 C1.03 基准（HUD 显示 `V0:S`）；若不放置，直接断电重启相机同样可随时切回原厂鸟类模型。
+    - `PCNNP744_V0.BIN` *（可选）* — 原厂 C1.03 基准（HUD 显示 `V0:S`）；**若不放置，按第 3 下会自动直接从相机 NOR 恢复原厂鸟类模型（显示 `V0:S`）并继续正常循环**，无需重启也不卡死。
 
 ---
 
@@ -74,8 +74,8 @@
 
 ### 可直接下载的预编译纯洁净室 `.zplugin` 包
 以下包均含 **`0` 字节未修改原厂固件**与 **`0` 字节第三方权重**，可直接下载刷入：
-- **洁净室 3 合 1（`V1.1` 预拍 + `v19` 电量 + 纯热切引擎，推荐）：** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin`（前往 **[GitHub Releases](../../releases)** 下载；热切模型需自行放 SD 卡）
-- **洁净室最小热切包（`v19` 电量 + 纯热切引擎）：** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin`（前往 **[GitHub Releases](../../releases)** 下载；热切模型需自行放 SD 卡）
+- **洁净室 3 合 1（`V1.1` 预拍 + `v19` 电量 + 纯热切引擎，推荐）：** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin`（前往 **[GitHub Releases](../../releases)** 下载，`38,892 B`，16 单元；热切模型需自行放 SD 卡）
+- **洁净室最小热切包（`v19` 电量 + 纯热切引擎）：** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin`（前往 **[GitHub Releases](../../releases)** 下载，`32,704 B`，12 单元；热切模型需自行放 SD 卡）
 - **独立电量包 `v19`（最新抗跌压版）：** `Z50II-C103-Battery-Icon-Pct-AllProfiles-v19.zplugin`（前往 **[GitHub Releases](../../releases)** 下载，9 单元）
 - **封版 `v1.1` 合体包（`V1.1` 预拍 + `v18` 电量）：** [`releases/v1.1-combo-c15c30-battv18-20261215/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)（`23,566 B`，13 单元）
 - **封版独立预拍包（仅 `V1.1`，保留原厂电池图标）：** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin`（`6,444 B`，5 单元）

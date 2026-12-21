@@ -188,8 +188,8 @@ class TestAfComboBuilder(unittest.TestCase):
         zp_path.write_bytes(zp_bytes)
         patched, info = replay_zplugin(self.stock_eg, zp_path)
         self._assert_af_invariants(patched)
-        self.assertEqual(info["expected_sha256"], "a1070df9e7db6118b8b46bf8f5f1295095f6719ae347fc11fec99659a69bbb73")
-        self.assertEqual(hashlib.sha256(zp_bytes).hexdigest(), "57a914962306b772ecd75cbf032d1abdb93a8be8e0906b03d39e54019d9aea28")
+        self.assertEqual(info["expected_sha256"], "2af80b25c76d57c9f1bc35f569560c98b4cf3dcbcbf5635b0c9835432b91845f")
+        self.assertEqual(hashlib.sha256(hs_bytes).hexdigest(), hs_cfg["payload"]["sha256"])
 
 
 if __name__ == "__main__":

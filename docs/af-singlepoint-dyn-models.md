@@ -66,7 +66,7 @@ Instead of blindly replacing all 7 models, the `v2.0` release upgrades only the 
 
 ## 5. In-Camera Rebootless Tri-Profile Bird Hot-Swap (`v3.2`, `0x401B0000`)
 
-Added in `v3.2` (`src/hotswap/` + `config/c103-hotswap-hooks.json`, `3,968 B` freestanding C + AArch64 payload at `0x401B0000`):
+Added in `v3.2` (`src/hotswap/` + `config/c103-hotswap-hooks.json`, `4,344 B` freestanding C + AArch64 payload at `0x401B0000`; automatically falls back to NOR `0x423400B0` if `PCNNP744_V0.BIN` is absent on SD):
 
 - **3-file SD card root setup** (no weights are redistributed here—obtain from the upstream sources below in `Z8M1` format, and remove old `PCNNP744_V4.BIN` / `PCNNP744_V3.BIN` from SD root):
   - `PCNNP744_E75_PREVIEW.BIN` (`E7.5-preview`, `variant 8`, HUD `E5:5`) — source: **[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)** (related neural AF research: **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**)

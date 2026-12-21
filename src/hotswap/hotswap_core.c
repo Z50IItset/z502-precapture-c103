@@ -135,6 +135,22 @@ static void hs_fail_rollback(hs_state_t *s, u32 code)
     s->swap_status = 0u;
 }
 
+static void hs_restore_nor(hs_state_t *s)
+{
+    s->swap_status = 4u;   /* gate blocks new submissions while copying */
+    ((void (*)(void *, const void *, u32))HS_MEMCPY_VA)((void *)HS_BODY_VA,
+                                                         (const void *)HS_STOCK_BODY_VA, HS_BODY_LEN);
+    ((void (*)(void *, u32, u32))HS_DC_CLEAN_VA)((void *)HS_BODY_VA, HS_DC_LEN, 0u);
+    s->active = 2u;
+    s->hud_code = 2u;
+    s->hud_start = 0ULL;
+    s->hud_timer = 60u;
+    s->swap_status = 0u;
+    s->err_code = HS_ERR_OK;
+    s->err_stage = 2u;
+    s->swap_count = s->swap_count + 1u;
+}
+
 /* ---------- SD RPC streaming hot swap ---------- */
 static void hs_do_swap(hs_state_t *s, u8 next)
 {
@@ -147,13 +163,18 @@ static void hs_do_swap(hs_state_t *s, u8 next)
     u8 hdr[64];
 
     if (hs_ld32(HS_FILESRV_Q_VA + 0x48u) != HS_FILESRV_DISPATCH) {
+        if (next == 2u) { hs_restore_nor(s); return; }
         hs_fail_early(s, HS_ERR_FILESRV);
         return;
     }
 
     path = (next == 0u) ? hs_path_e75 : ((next == 1u) ? hs_path_v2 : hs_path_v0);
     fd = ((int (*)(const char *, u32, u32))HS_SD_OPEN_VA)(path, 0u, 0x20u);
-    if (fd < 0) { hs_fail_early(s, HS_ERR_OPEN); return; }
+    if (fd < 0) {
+        if (next == 2u) { hs_restore_nor(s); return; }
+        hs_fail_early(s, HS_ERR_OPEN);
+        return;
+    }
 
     got = 0u;
     if (((int (*)(int, void *, u32, u32 *))HS_SD_READ_VA)(fd, (void *)hdr, 64u, &got) != 0

@@ -66,7 +66,7 @@
 
 ## 5. 机内免重启三档鸟类热切（`v3.2`，`0x401B0000`）
 
-`v3.2` 新增机内免重启热切载荷（`src/hotswap/` + `config/c103-hotswap-hooks.json`，`3,968 B` 纯净 C + AArch64 汇编，驻留 `0x401B0000`）：
+`v3.2` 新增机内免重启热切载荷（`src/hotswap/` + `config/c103-hotswap-hooks.json`，`4,344 B` 纯净 C + AArch64 汇编，驻留 `0x401B0000`；第 3 档缺失 `PCNNP744_V0.BIN` 时自动从 NOR `0x423400B0` 恢复）：
 
 - **SD 卡根目录仅保留 3 个模型文件**（本仓库不分发权重，请从对应上游获取并按 `Z8M1` 格式封装；删除旧 `PCNNP744_V4.BIN` 与 `PCNNP744_V3.BIN`）：
   - `PCNNP744_E75_PREVIEW.BIN`（`E7.5-preview`，`variant 8`，HUD 显示 `E5:5`）— 来源：**[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)**（相关神经对焦研究见 **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**）

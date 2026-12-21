@@ -52,7 +52,7 @@ All **3 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
 
 ### Plugin 3: In-Camera Rebootless Bird Model Hot-Swap (Clean-Room Package)
 
-- **Status & Distribution:** The clean-room hot-swap engine (`src/hotswap/`, `0x401B0000`, `3,968 B`) is built by `tools/build_hotswap_cleanroom.py` with **`0` embedded model weights and `0` unmodified stock bytes**. Because its HUD delegates idle battery display to `0x401A0000`, **[GitHub Releases](../../releases)** provides two ready-to-flash clean-room bundles:
+- **Status & Distribution:** The clean-room hot-swap engine (`src/hotswap/`, `0x401B0000`, `4,344 B`) is built by `tools/build_hotswap_cleanroom.py` with **`0` embedded model weights and `0` unmodified stock bytes**. Because its HUD delegates idle battery display to `0x401A0000`, **[GitHub Releases](../../releases)** provides two ready-to-flash clean-room bundles:
   - **Clean-Room 3-in-1 (recommended):** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin` (`V1.1` Pre-Capture + `v19` Battery + Hot-Swap engine)
   - **Clean-Room Minimal Hot-Swap:** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin` (`v19` Battery + Hot-Swap engine)
 - **Hot-swap operation & HUD feedback:**
@@ -62,7 +62,7 @@ All **3 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
   - **No `.BIN` model weights are distributed in this repository or Releases.** Obtain the weights from their respective upstream sources below (wrapped in `Z8M1` format) and place them in your **SD card root**:
     - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview` (HUD `E5:5`), source: **[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)** (related neural AF research: **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**)
     - `PCNNP744_V2.BIN` — `v2 Sky` high-recall (HUD `V2:2`), source: **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** (YCX81 & RdWing)
-    - `PCNNP744_V0.BIN` *(optional)* — stock C1.03 baseline (HUD `V0:S`); if omitted, simply power-cycle the camera anytime to return to the stock NOR bird model.
+    - `PCNNP744_V0.BIN` *(optional)* — stock C1.03 baseline (HUD `V0:S`); **if omitted, the 3rd press automatically restores the stock bird model directly from camera NOR (`V0:S`) and keeps cycling cleanly**—no reboot required.
 
 ---
 
@@ -74,8 +74,8 @@ All **3 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
 
 ### Prebuilt Clean-Room `.zplugin` Downloads
 All packages below contain **`0` unmodified stock firmware bytes** and **`0` third-party weights**, ready to flash directly:
-- **Clean-Room 3-in-1 (`V1.1` Pre-Capture + `v19` Battery + Hot-Swap Engine, recommended):** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin` (**[GitHub Releases](../../releases)**; self-deploy SD models)
-- **Clean-Room Minimal Hot-Swap (`v19` Battery + Hot-Swap Engine):** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin` (**[GitHub Releases](../../releases)**; self-deploy SD models)
+- **Clean-Room 3-in-1 (`V1.1` Pre-Capture + `v19` Battery + Hot-Swap Engine, recommended):** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin` (**[GitHub Releases](../../releases)**, `38,892 B`, `16` NOR units; self-deploy SD models)
+- **Clean-Room Minimal Hot-Swap (`v19` Battery + Hot-Swap Engine):** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin` (**[GitHub Releases](../../releases)**, `32,704 B`, `12` NOR units; self-deploy SD models)
 - **Standalone Battery HUD `v19` (latest anti-sag):** `Z50II-C103-Battery-Icon-Pct-AllProfiles-v19.zplugin` (**[GitHub Releases](../../releases)**, `9` NOR units)
 - **Sealed `v1.1` Combo (`V1.1` Pre-Capture + `v18` Battery):** [`releases/v1.1-combo-c15c30-battv18-20261215/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md) (`23,566 B`, `13` NOR units)
 - **Sealed Standalone Pre-Capture (`V1.1` only — stock battery icon):** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin` (`6,444 B`, `5` NOR units)
