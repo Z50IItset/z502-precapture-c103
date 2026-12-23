@@ -4,13 +4,14 @@
 
 Clean-room persistent NOR firmware plugins (`.zplugin`, SAPLUGIN v6 via **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** / SAPP for one-click install & stock revert) for the **Nikon Z50II running official firmware C1.03**.
 
-All **3 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unmodified stock firmware bytes, `0` third-party model weights)—as long as your camera is on official C1.03, **no unpacked firmware file is required on your computer**:
+All **4 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unmodified stock firmware bytes, `0` third-party model weights)—as long as your camera is on official C1.03, **no unpacked firmware file is required on your computer**:
 
 | Plugin | Version | Distribution | Hardware Status | Summary |
 |---|---|---|---|---|
 | **1. C15 / C30 14-bit RAW Pre-Capture** | **`V1.1`** *(exp. `V1.2`)* | **Prebuilt download** (`releases/`) | **Live-verified** | Native 14-bit `.NEF` in C15/C30 + direct ACR support |
-| **2. All-Profile Battery `%` HUD** | **`v19`** *(legacy `v18`)* | **Prebuilt download** ([`v1.3` Release](../../releases)) | `v18` verified / `v19` awaiting field feedback | Smoothed `XX%` on Photo/Video LCD & EVF; `v19` adds anti-sag |
-| **3. Rebootless Bird Model Hot-Swap** | **`v1.3` clean-room** | **Prebuilt download** ([`v1.3` Release](../../releases)) + **SD self-deploy** | `apply_sim: PASS` (pending field feedback) | Hold `AE-L/AF-L + ISO` to hot-swap bird detection models |
+| **2. All-Profile Battery `%` HUD** | **`v19`** *(legacy `v18`)* | **Prebuilt download** ([`v1.4` / `v1.3` Release](../../releases)) | **Live-verified** | Smoothed `XX%` on Photo/Video LCD & EVF; `v19` adds anti-sag |
+| **3. Rebootless Bird Model Hot-Swap** | **`v1.3` clean-room** | **Prebuilt download** ([`v1.4` / `v1.3` Release](../../releases)) + **SD self-deploy** | **Live-verified** | Hold `AE-L/AF-L + ISO` to hot-swap bird detection models |
+| **4. EXPEED 7 Full-Width PDAF Opt** | **`v1.4` clean-room** | **Prebuilt download** ([`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)) | **Live-verified** | 7-word PDAF fix: anti-twig PairClu, vertical eye `#0x60`, 2× eye-head gate |
 
 > [!WARNING]
 > `.zplugin` patches modify non-volatile SPI NOR flash (`64 KiB` sectors) and execute with EL1 privileges.

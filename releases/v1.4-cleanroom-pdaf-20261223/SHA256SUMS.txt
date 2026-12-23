@@ -1,0 +1,2 @@
+2d82d3a863bd6a9491a5b20297293e6f4a034228c6d7238fbbe074efe6e0b452  Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-PdafFullWidth-v1.4.zplugin
+d6a6820fb946546b18bd8b9e2d9af7f5c182eb6751270e66f2b5279d2df2d85a  standalone/Z50II-C103-CleanRoom-PdafFullWidth-v1.4.zplugin

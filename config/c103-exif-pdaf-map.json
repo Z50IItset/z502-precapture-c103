@@ -1,0 +1,104 @@
+{
+  "schema": "z502-c103-exif-pdaf-map/1",
+  "firmware": {
+    "model": "Nikon Z50II",
+    "version": "C1.03",
+    "region": "eg2295_0103d0.bi",
+    "base": "0x40160000",
+    "size": 80017781,
+    "sha256": "824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8"
+  },
+  "pdaf_fullwidth_patches": [
+    {
+      "id": "PDAF1_COLSPAN_MIN_A",
+      "va": "0x40e0c59c",
+      "old_word": "0x7100117f",
+      "new_word": "0x7100097f",
+      "old_disasm": "cmp w11, #4",
+      "new_disasm": "cmp w11, #2",
+      "purpose": "Move col_span 3..4 out of bare MIN into native PairClu (anti-twig front-focus)"
+    },
+    {
+      "id": "PDAF2_COLSPAN_MIN_B",
+      "va": "0x40e0c760",
+      "old_word": "0x7100117f",
+      "new_word": "0x7100097f",
+      "old_disasm": "cmp w11, #4",
+      "new_disasm": "cmp w11, #2",
+      "purpose": "Second col_span entry parity for PairClu"
+    },
+    {
+      "id": "PDAF3_FULLWIDTH_PAIR",
+      "va": "0x40e0c778",
+      "old_word": "0x540005c1",
+      "new_word": "0xd503201f",
+      "old_disasm": "b.ne #0x40e0c830",
+      "new_disasm": "nop",
+      "purpose": "Full-width PairClu (0x40E0CEB0) for col_span >= 3 (prevents P33 background pull on wide boxes)"
+    },
+    {
+      "id": "PDAF4_EYE1_HEIGHT_60",
+      "va": "0x40e0b178",
+      "old_word": "0x7103011f",
+      "new_word": "0x7101811f",
+      "old_disasm": "cmp w8, #0xc0",
+      "new_disasm": "cmp w8, #0x60",
+      "purpose": "Relax vertical eye#1 height floor from 192 to 96 (1 vertical PDAF strip)"
+    },
+    {
+      "id": "PDAF5_EYE2_HEIGHT_60",
+      "va": "0x40e0b1ec",
+      "old_word": "0x7103011f",
+      "new_word": "0x7101811f",
+      "old_disasm": "cmp w8, #0xc0",
+      "new_disasm": "cmp w8, #0x60",
+      "purpose": "Relax vertical eye#2 height floor from 192 to 96"
+    },
+    {
+      "id": "PDAF6_EYEHEAD_LO_2X",
+      "va": "0x40e0b524",
+      "old_word": "0x528bc00b",
+      "new_word": "0x5297800b",
+      "old_disasm": "mov w11, #0x5e00",
+      "new_disasm": "mov w11, #0xbc00",
+      "purpose": "Relax eye-vs-head consistency gate 2x (0x15E00 -> 0x2BC00 = 179,200)"
+    },
+    {
+      "id": "PDAF7_EYEHEAD_HI_2X",
+      "va": "0x40e0b52c",
+      "old_word": "0x72a0002b",
+      "new_word": "0x72a0004b",
+      "old_disasm": "movk w11, #1, lsl #16",
+      "new_disasm": "movk w11, #2, lsl #16",
+      "purpose": "High 16-bit half of 2x eye-vs-head consistency gate"
+    }
+  ],
+  "exif_blackbox_anchors": {
+    "SiteA_CapInfoSnap": {
+      "func_va": "0x40e98d38",
+      "hook_va": "0x40e98e74",
+      "orig_word": "0xb9004e68",
+      "disasm": "str w8, [x19, #0x4c]",
+      "safe_scratch_window": "[x19+0x1c..+0x3f] (36 B; only 8 B token written)"
+    },
+    "SiteC_AFInfo2Build": {
+      "func_va": "0x406f5820",
+      "hook_va": "0x406f5948",
+      "orig_word": "0x39012aa9",
+      "disasm": "strb w9, [x21, #0x4a]",
+      "safe_zero_window": "AFInfo2[12..59] (48 B)"
+    }
+  },
+  "core2_live_anchors": {
+    "P8_LIVE_TAP": {
+      "hook_va": "0x40e65de8",
+      "orig_word": "0x97f9cf9f",
+      "callee_va": "0x40cd9c64"
+    },
+    "P9_HOOK_B1": {
+      "hook_va": "0x410c0848",
+      "orig_word": "0x94006aca",
+      "callee_va": "0x410db370"
+    }
+  }
+}

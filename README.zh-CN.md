@@ -4,13 +4,14 @@
 
 适用于 **Nikon Z50II 原厂固件 C1.03** 的纯洁净室持久化 NOR 固件插件（`.zplugin`，SAPLUGIN v6，通过 **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** / SAPP 一键刷入与恢复原厂）。
 
-以下 **3 个核心插件均提供预编译纯洁净室 `.zplugin` 包**（含 `0` 字节未修改原厂固件、`0` 字节第三方模型权重）——只要相机已升级至官方 C1.03，**电脑端无需任何原厂固件文件即可直接刷入使用**：
+以下 **4 个核心插件均提供预编译纯洁净室 `.zplugin` 包**（含 `0` 字节未修改原厂固件、`0` 字节第三方模型权重）——只要相机已升级至官方 C1.03，**电脑端无需任何原厂固件文件即可直接刷入使用**：
 
 | 插件 | 版本 | 获取方式 | 实机状态 | 一句话说明 |
 |---|---|---|---|---|
 | **1. C15 / C30 14-bit RAW 预拍摄** | **`V1.1`** *(实验 `V1.2`)* | **直接下载**（`releases/`） | **实机通过** | C15/C30 输出原生 14-bit `.NEF` + ACR 直开 |
-| **2. 四模平滑电量百分比 HUD** | **`v19`** *(旧版 `v18`)* | **直接下载**（[`v1.3` Release](../../releases)） | `v18` 显示通过 / `v19` 待更多实拍反馈 | 拍照/录像 LCD+EVF 原电池位显示 `XX%`，`v19` 抗跌压 |
-| **3. 机内免重启鸟类模型热切** | **`v1.3` 纯洁净室包** | **直接下载**（[`v1.3` Release](../../releases)）+ **SD 卡自部署模型** | `apply_sim: PASS`（待实拍反馈） | 按住 `AE-L/AF-L + ISO` 免重启热切鸟类识别模型 |
+| **2. 四模平滑电量百分比 HUD** | **`v19`** *(旧版 `v18`)* | **直接下载**（[`v1.4` / `v1.3` Release](../../releases)） | **实机通过** | 拍照/录像 LCD+EVF 原电池位显示 `XX%`，`v19` 抗跌压 |
+| **3. 机内免重启鸟类模型热切** | **`v1.3` 纯洁净室包** | **直接下载**（[`v1.4` / `v1.3` Release](../../releases)）+ **SD 卡自部署模型** | **实机通过** | 按住 `AE-L/AF-L + ISO` 免重启热切鸟类识别模型 |
+| **4. EXPEED 7 拍鸟 PDAF 全框宽优化** | **`v1.4` 纯洁净室包** | **直接下载**（[`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)） | **实机通过** | 7 条指令修复防细枝拉前、防宽框拉背景、竖拍小鸟眼与眼头门控 |
 
 > [!WARNING]
 > `.zplugin` 会修改非易失性 SPI NOR 闪存（`64 KiB` 扇区）并以 EL1 最高权限运行。
@@ -63,6 +64,19 @@
     - `PCNNP744_E75_PREVIEW.BIN` — `E7.5-preview`（HUD 显示 `E5:5`），来源：**[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)**（相关神经对焦研究见 **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)**）
     - `PCNNP744_V2.BIN` — `v2 天空` 高召回（HUD 显示 `V2:2`），来源：**[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)**（YCX81 & RdWing）
     - `PCNNP744_V0.BIN` *（可选）* — 原厂 C1.03 基准（HUD 显示 `V0:S`）；**若不放置，按第 3 下会自动直接从相机 NOR 恢复原厂鸟类模型（显示 `V0:S`）并继续正常循环**，无需重启也不卡死。
+
+---
+
+### 插件 4：EXPEED 7 拍鸟 PDAF 全框宽优化（`v1.4` 纯洁净室包）
+
+- **状态与获取：** **已实机验证并通过 20/20 Unicorn ARM64 门控测试**；预编译包位于 [`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)（构建脚本：`tools/build_pdaf_opt.py`）：
+  - **洁净室 4 合 1（最新推荐）：** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-PdafFullWidth-v1.4.zplugin`（`39,129 B`，17 单元）
+  - **独立 PDAF 优化包：** `standalone/Z50II-C103-CleanRoom-PdafFullWidth-v1.4.zplugin`（仅 **`493 B`**，1 个 NOR 单元 `unit 224`）
+- **核心能力（致谢 [Tony-Liu217](https://github.com/Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization)）：**
+  1. **防细枝拉前 + 防宽框背景拉穿**：将 `col_span >= 3` 全框宽统一交由原厂 `PairClu (0x40E0CEB0)` 两格抱团共识均值处理；
+  2. **竖拍远景小鸟眼保护**：竖拍眼高门限由 `#0xC0 (192)` 放宽至 `#0x60 (96)`；
+  3. **眼-头一致性门控放宽 2×**：`#0x15E00 → #0x2BC00`，防止大头框蹭到前景树枝/背景时一票否决干净的鸟眼框。
+- **源码级进阶扩展（不分发上游二进制）：** `src/hotswap_live_bb/` 另提供实机验证通过的 **Core 2 Slot 36 `576×384` 双 NPU 实时融合**与 **`AFInfo2[12..59]` 64 槽连拍零错帧 EXIF 黑匣子**纯源码及零依赖解码器 `tools/decode_v37_exif_bb.py`（详见 [docs/expeed7-pdaf-and-exif-bb.zh-CN.md](docs/expeed7-pdaf-and-exif-bb.zh-CN.md)）。
 
 ---
 

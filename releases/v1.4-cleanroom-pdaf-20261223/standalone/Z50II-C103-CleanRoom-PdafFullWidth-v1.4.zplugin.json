@@ -1,0 +1,84 @@
+{
+  "schema": "z502-c103-package-manifest/1",
+  "generated_by": "tools/build_pdaf_opt.py",
+  "version": "1.4",
+  "mode": "pdaf-only",
+  "clean_room": true,
+  "includes_precap_v11": false,
+  "battery_hud_version": null,
+  "includes_hotswap3p": false,
+  "includes_pdaf_fullwidth": true,
+  "includes_singlepoint_arena": false,
+  "includes_embedded_models": false,
+  "unmodified_stock_literal_bytes": 0,
+  "package": "Z50II-C103-CleanRoom-PdafFullWidth-v1.4.zplugin",
+  "package_sha256": "d6a6820fb946546b18bd8b9e2d9af7f5c182eb6751270e66f2b5279d2df2d85a",
+  "installable": true,
+  "dryrun": false,
+  "region": {
+    "file": "eg2295_0103d0.bi",
+    "bytes": 80017781,
+    "sha256": "824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8"
+  },
+  "pdaf_patches": [
+    {
+      "id": "PDAF1_COLSPAN_MIN_A",
+      "va": "0x40e0c59c",
+      "old": "0x7100117f",
+      "new": "0x7100097f",
+      "disasm": "cmp w11, #2"
+    },
+    {
+      "id": "PDAF2_COLSPAN_MIN_B",
+      "va": "0x40e0c760",
+      "old": "0x7100117f",
+      "new": "0x7100097f",
+      "disasm": "cmp w11, #2"
+    },
+    {
+      "id": "PDAF3_FULLWIDTH_PAIR",
+      "va": "0x40e0c778",
+      "old": "0x540005c1",
+      "new": "0xd503201f",
+      "disasm": "nop"
+    },
+    {
+      "id": "PDAF4_EYE1_HEIGHT_60",
+      "va": "0x40e0b178",
+      "old": "0x7103011f",
+      "new": "0x7101811f",
+      "disasm": "cmp w8, #0x60"
+    },
+    {
+      "id": "PDAF5_EYE2_HEIGHT_60",
+      "va": "0x40e0b1ec",
+      "old": "0x7103011f",
+      "new": "0x7101811f",
+      "disasm": "cmp w8, #0x60"
+    },
+    {
+      "id": "PDAF6_EYEHEAD_LO_2X",
+      "va": "0x40e0b524",
+      "old": "0x528bc00b",
+      "new": "0x5297800b",
+      "disasm": "mov w11, #0xbc00"
+    },
+    {
+      "id": "PDAF7_EYEHEAD_HI_2X",
+      "va": "0x40e0b52c",
+      "old": "0x72a0002b",
+      "new": "0x72a0004b",
+      "disasm": "movk w11, #2, lsl #16"
+    }
+  ],
+  "records": 7,
+  "literal_bytes": 13,
+  "changed_bytes": 13,
+  "file_bytes": 493,
+  "affected_units": [
+    224
+  ],
+  "touched_64k_units": 1,
+  "expected_region_sha256": "3a484bd3d996349bb648d38f16abadb9412cbef8cb6a17a6063502f072cd62fd",
+  "warnings": []
+}
