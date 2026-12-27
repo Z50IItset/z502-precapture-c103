@@ -597,6 +597,10 @@ static void hs_b6_poll(hs_state_t *s)
 /* ---------- boot auto-start readiness gate for Core 2 576x384 live ---------- */
 static int hs_auto_b6_ready(u32 sw0)
 {
+#ifdef HS_CLEANROOM_NO_ELF2
+    (void)sw0;
+    return 0;
+#else
     u64 raw, s29, graw, gpriv;
     u32 gsz;
     if ((sw0 & HS_RELEASE_HALF_MASK) != 0u) return 0;
@@ -617,6 +621,7 @@ static int hs_auto_b6_ready(u32 sw0)
     gsz = hs_ld32(s29 + HS_S29_GPRIV_SZ_OFF);
     if (gsz < HS_B6_GPRIVATE_MIN) return 0;
     return 1;
+#endif
 }
 
 /* ---------- 0x40d29800 bit0-tail tick: all-mode combo edge + boot auto-B6 ---------- */
@@ -640,7 +645,11 @@ void hs_tick(void)
 
     if (combo != 0u && s->last_combo == 0u && s->swap_status == 0u) {
         u8 a = s->active;
+#ifdef HS_CLEANROOM_NO_ELF2
+        u8 next = (a >= 2u) ? 0u : (u8)(a + 1u);
+#else
         u8 next = (a >= 3u) ? 0u : (u8)(a + 1u);
+#endif
         s->auto_b6 = HS_AUTO_B6_DONE;
         s->last_combo = combo;
         s->pending = next;

@@ -12,7 +12,7 @@
 | **2. 四模平滑电量百分比 HUD** | **`v19`** *(旧版 `v18`)* | **直接下载**（[`v1.4` / `v1.3` Release](../../releases)） | **实机通过** | 拍照/录像 LCD+EVF 原电池位显示 `XX%`，`v19` 抗跌压 |
 | **3. 机内免重启鸟类模型热切** | **`v1.3` 纯洁净室包** / **`v3.9.2` 源码** | **直接下载 (`v1.4`/`v1.3`)** + **源码 (`src/hotswap/`)** | **实机 + QEMU 通过** | 按住 `AE-L/AF-L + ISO` 热切；`v3.9.2` 新增 Boot Auto-B6、分片 Core 2 Slot 36/37 与 E7AT v5 黑匣子 |
 | **4. EXPEED 7 拍鸟 PDAF 全框宽优化** | **`v1.4` 纯洁净室包** | **直接下载**（[`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)） | **实机通过** | 7 条指令修复防细枝拉前、防宽框拉背景、竖拍小鸟眼与眼头门控 |
-| **5. 拍鸟 AF 伺服/空间增强钩子 + E7AT v5 解码器** | **`v3.9.2` 源码** | **纯源码**（`src/af_step1/`、`tools/decode_v39_exif_e7at.py`） | **Unicorn 97/97 + `Z50II-QEMU` 通过** | 5 处鸟类 AF 钩子（#4/#5/#7/#8/#16 `S1-W + S1+G`）+ 只读 E7AT v5 EXIF 遥测与 `ShotInfo 0806` 解码 |
+| **5. 拍鸟 AF 伺服/空间增强钩子 + E7AT v5 解码器** | **`v3.9.2` 纯洁净室包** | **直接下载（[`v3.9.2` Release](../../releases/tag/v3.9.2)）** + **压制脚本（`tools/build_v39_2.py`）** | **Unicorn 97/97 + `Z50II-QEMU` 通过** | 5 处鸟类 AF 钩子（#4/#5/#7/#8/#16 `S1-W + S1+G`）+ PDAF + 热切 + E7AT v5 EXIF 与 `ShotInfo 0806` 解码 |
 
 > [!WARNING]
 > `.zplugin` 会修改非易失性 SPI NOR 闪存（`64 KiB` 扇区）并以 EL1 最高权限运行。
@@ -159,7 +159,14 @@ python tools/build_combo.py --eg /path/to/eg2295_0103d0.bi --out build/combo
 python tools/build_hotswap_cleanroom.py --eg /path/to/eg2295_0103d0.bi --mode batt-hotswap --out build/hotswap_cleanroom_batt
 python tools/build_hotswap_cleanroom.py --eg /path/to/eg2295_0103d0.bi --mode cleanroom-3in1 --out build/hotswap_cleanroom_3in1
 
-# 2. 完整本地构建（需另行克隆 South-Bridge/z8-single-point-subject-detection 与 YCX81/expeed7-models）
+# 2. v3.9.2 统一压制脚本（纯洁净室版 / 本机满血自建版）
+# 2a. 压制纯洁净室 .zplugin（V1.1 预拍 + v19 电量 + 7 字 PDAF + 5 处鸟类 AF 钩子 + 热切 + E7AT v5 黑匣子）
+python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode cleanroom --out build/v39_2_cleanroom
+
+# 2b. 本机自建满血版（额外合入用户自备的 YCX81/z8-extended ELF#2 Core 2 Slot 36/37 与可选 ROM 高召回 V2）
+python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode full --z8-extended /path/to/z8-extended --bird-v2 /path/to/PCNNP744_V2.BIN --out build/v39_2_full
+
+# 3. 旧版完整本地构建（v3.2）
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --batt v19 --hotswap --ipu-keys 740,744,754 --bird v4 --out build/v32 --emit-zplugin Z50II-C103-COMBO-v3.2-PreCapV11-BattV19-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754-HotSwap3P-E75.zplugin
 
 # 3. 离线回归校验
