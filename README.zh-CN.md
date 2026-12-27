@@ -10,8 +10,9 @@
 |---|---|---|---|---|
 | **1. C15 / C30 14-bit RAW 预拍摄** | **`V1.1`** *(实验 `V1.2`)* | **直接下载**（`releases/`） | **实机通过** | C15/C30 输出原生 14-bit `.NEF` + ACR 直开 |
 | **2. 四模平滑电量百分比 HUD** | **`v19`** *(旧版 `v18`)* | **直接下载**（[`v1.4` / `v1.3` Release](../../releases)） | **实机通过** | 拍照/录像 LCD+EVF 原电池位显示 `XX%`，`v19` 抗跌压 |
-| **3. 机内免重启鸟类模型热切** | **`v1.3` 纯洁净室包** | **直接下载**（[`v1.4` / `v1.3` Release](../../releases)）+ **SD 卡自部署模型** | **实机通过** | 按住 `AE-L/AF-L + ISO` 免重启热切鸟类识别模型 |
+| **3. 机内免重启鸟类模型热切** | **`v1.3` 纯洁净室包** / **`v3.9.2` 源码** | **直接下载 (`v1.4`/`v1.3`)** + **源码 (`src/hotswap/`)** | **实机 + QEMU 通过** | 按住 `AE-L/AF-L + ISO` 热切；`v3.9.2` 新增 Boot Auto-B6、分片 Core 2 Slot 36/37 与 E7AT v5 黑匣子 |
 | **4. EXPEED 7 拍鸟 PDAF 全框宽优化** | **`v1.4` 纯洁净室包** | **直接下载**（[`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)） | **实机通过** | 7 条指令修复防细枝拉前、防宽框拉背景、竖拍小鸟眼与眼头门控 |
+| **5. 拍鸟 AF 伺服/空间增强钩子 + E7AT v5 解码器** | **`v3.9.2` 源码** | **纯源码**（`src/af_step1/`、`tools/decode_v39_exif_e7at.py`） | **Unicorn 97/97 + `Z50II-QEMU` 通过** | 5 处鸟类 AF 钩子（#4/#5/#7/#8/#16 `S1-W + S1+G`）+ 只读 E7AT v5 EXIF 遥测与 `ShotInfo 0806` 解码 |
 
 > [!WARNING]
 > `.zplugin` 会修改非易失性 SPI NOR 闪存（`64 KiB` 扇区）并以 EL1 最高权限运行。
@@ -137,6 +138,9 @@ ZFlashCli.exe --tty COM6 history   # 确认 state=empty
 | **预拍摄 `V1.2`** | `test_v12_unicorn.py`（`a2_pre_count` C15 3 s / C30 2 s — 离线实验） | **仅离线通过 (32/32)** |
 | **电量 `v18` / `v1.1`** | Z50II 真机四模显示 + `V1.1 + v18` 合体刷写（13 单元、`13/13` 回读 `diff = 0`） | **已封版实机通过** |
 | **纯洁净室热切 + `v19`** | `src/hotswap/` 编译门禁（`.data/.bss/.got = 0`、`0` relocations）+ 双向回放校验 | **离线通过 (`apply_sim: PASS`)** |
+| **`v3.9.2` 拍鸟 AF（`src/af_step1/` + Slot 36/37 + E7AT v5）** | Capstone（`0` FP/SIMD/LLSC/重定位）+ Unicorn（**97/97**）+ `Z50II-QEMU` 冷启/双屏/菜单/单拍/C15 `18` HE NEF | **全部通过 (97/97 + QEMU + 真机实测)** |
+
+详见 [CHANGELOG.md](CHANGELOG.md)（含 Boot Auto-B6、Core 2 Slot 37 `BIRDNP_V2` 分片防卡顿调度 + `150 ms` 冷却/`300 ms` 按键让路、5 处鸟类 AF 钩子 `#4/#5/#7/#8/#16` 与 `Shadow-S1+G` 护栏，以及 `tools/decode_v39_exif_e7at.py`）。
 
 ---
 

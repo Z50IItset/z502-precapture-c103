@@ -10,8 +10,9 @@ All **4 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
 |---|---|---|---|---|
 | **1. C15 / C30 14-bit RAW Pre-Capture** | **`V1.1`** *(exp. `V1.2`)* | **Prebuilt download** (`releases/`) | **Live-verified** | Native 14-bit `.NEF` in C15/C30 + direct ACR support |
 | **2. All-Profile Battery `%` HUD** | **`v19`** *(legacy `v18`)* | **Prebuilt download** ([`v1.4` / `v1.3` Release](../../releases)) | **Live-verified** | Smoothed `XX%` on Photo/Video LCD & EVF; `v19` adds anti-sag |
-| **3. Rebootless Bird Model Hot-Swap** | **`v1.3` clean-room** | **Prebuilt download** ([`v1.4` / `v1.3` Release](../../releases)) + **SD self-deploy** | **Live-verified** | Hold `AE-L/AF-L + ISO` to hot-swap bird detection models |
+| **3. Rebootless Bird Model Hot-Swap** | **`v1.3` clean-room** / **`v3.9.2` source** | **Prebuilt (`v1.4`/`v1.3`)** + **Source (`src/hotswap/`)** | **Live-verified + QEMU** | Hold `AE-L/AF-L + ISO` to hot-swap models; `v3.9.2` adds Boot Auto-B6, sliced Core 2 Slot 36/37 & E7AT v5 EXIF |
 | **4. EXPEED 7 Full-Width PDAF Opt** | **`v1.4` clean-room** | **Prebuilt download** ([`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)) | **Live-verified** | 7-word PDAF fix: anti-twig PairClu, vertical eye `#0x60`, 2× eye-head gate |
+| **5. Bird AF Servo & Spatial Hooks + E7AT v5 Decoder** | **`v3.9.2` source** | **Source-only** (`src/af_step1/`, `tools/decode_v39_exif_e7at.py`) | **Unicorn 97/97 + `Z50II-QEMU` verified** | 5 Bird-AF hooks (#4/#5/#7/#8/#16 `S1-W + S1+G`) + read-only E7AT v5 EXIF telemetry & `ShotInfo 0806` decoder |
 
 > [!WARNING]
 > `.zplugin` patches modify non-volatile SPI NOR flash (`64 KiB` sectors) and execute with EL1 privileges.
@@ -124,6 +125,9 @@ ZFlashCli.exe --tty COM6 history   # Confirm state=empty
 | **Pre-Capture `V1.2`** | `test_v12_unicorn.py` (`a2_pre_count` C15 3 s / C30 2 s — experimental) | **passed offline (32/32)** |
 | **Battery `v18` / `v1.1`** | Z50II 4-profile rendering + `V1.1 + v18` flash (`13` units, `13/13` readback `diff = 0`) | **passed (sealed)** |
 | **Clean-Room Hot-Swap + `v19`** | `src/hotswap/` build gates (`.data/.bss/.got = 0`, `0` relocations) + bidirectional replay check | **passed offline (`apply_sim: PASS`)** |
+| **`v3.9.2` Bird AF (`src/af_step1/` + Slot 36/37 + E7AT v5)** | Capstone (`0` FP/SIMD/LLSC/reloc) + Unicorn (**97/97**) + `Z50II-QEMU` cold boot/LCD-EVF/menu/single-shot/C15 `18` HE NEF | **passed (97/97 + QEMU + field-tested)** |
+
+See [CHANGELOG.md](CHANGELOG.md) for the full `v3.9.2` technical breakdown (Boot Auto-B6, sliced Core 2 Slot 37 `BIRDNP_V2` with `150 ms` cooldown / `300 ms` UI yield, 5 Bird-AF hooks `#4/#5/#7/#8/#16` with `Shadow-S1+G` guards, and `tools/decode_v39_exif_e7at.py`).
 
 ---
 
