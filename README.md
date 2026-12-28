@@ -154,6 +154,15 @@ python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode cleanroom --ou
 # Local Full (adds your own YCX81/z8-extended ELF#2 Core 2 Slot 36/37 & optional ROM High-Recall V2)
 python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode full --z8-extended /path/to/z8-extended --bird-v2 /path/to/PCNNP744_V2.BIN --out build/v39_2_full
 
+# v4.1.2 Local Full Assembler (overlays user-supplied upstream weights/ELF#2/arena onto public CleanRoom-v4.1.2.zplugin; personal use only, do NOT redistribute)
+python tools/build_v41_2_full.py \
+  --eg /path/to/eg2295_0103d0.bi \
+  --cleanroom-zplugin /path/to/Z50II-C103-CleanRoom-v4.1.2-Telephoto-Log-Gyro-iMenu-Persist.zplugin \
+  --z8-extended /path/to/z8-extended \
+  --e7-models /path/to/expeed7-models \
+  --bird-v2 /path/to/PCNNP744_V2.BIN \
+  --out build/v41_2_local_full
+
 # 3. Extended local build (legacy v3.2)
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --batt v19 --hotswap --ipu-keys 740,744,754 --bird v4 --out build/v32 --emit-zplugin Z50II-C103-COMBO-v3.2-PreCapV11-BattV19-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754-HotSwap3P-E75.zplugin
 

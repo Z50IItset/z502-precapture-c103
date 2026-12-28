@@ -167,6 +167,15 @@ python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode cleanroom --ou
 # 2b. 本机自建满血版（额外合入用户自备的 YCX81/z8-extended ELF#2 Core 2 Slot 36/37 与可选 ROM 高召回 V2）
 python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode full --z8-extended /path/to/z8-extended --bird-v2 /path/to/PCNNP744_V2.BIN --out build/v39_2_full
 
+# 2c. v4.1.2 本机自建完整版（基于公开 Release 的 CleanRoom-v4.1.2.zplugin，叠加用户自备上游权重/ELF#2/竞技场，仅供个人自用、切勿二次分发）
+python tools/build_v41_2_full.py \
+  --eg /path/to/eg2295_0103d0.bi \
+  --cleanroom-zplugin /path/to/Z50II-C103-CleanRoom-v4.1.2-Telephoto-Log-Gyro-iMenu-Persist.zplugin \
+  --z8-extended /path/to/z8-extended \
+  --e7-models /path/to/expeed7-models \
+  --bird-v2 /path/to/PCNNP744_V2.BIN \
+  --out build/v41_2_local_full
+
 # 3. 旧版完整本地构建（v3.2）
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --batt v19 --hotswap --ipu-keys 740,744,754 --bird v4 --out build/v32 --emit-zplugin Z50II-C103-COMBO-v3.2-PreCapV11-BattV19-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754-HotSwap3P-E75.zplugin
 
