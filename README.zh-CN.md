@@ -205,10 +205,12 @@ python tests/test_af_combo_verify.py
 
 - **[RdWing/z63patch](https://github.com/RdWing/z63patch)** — 提供了无表 5 钩子 A2 预拍摄生命周期架构（`mark` / `keep` / `re-store` / `fill` / `release`）的核心思路。
 - **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)** — 提供了单点 AF 主体侦测竞技场、双框共存桩及 `06-dynamic-area.md` 动态区域 AF 研究成果。
-- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)（YCX81 & RdWing）** — 感谢提供重新训练的 EXPEED 7 主体侦测 IPU 权重（`PCNNP744_V4/V3/V2.BIN`、`PCNNP740.BIN`、`PCNNP754.BIN`）与评测基准方法。
+- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)（YCX81 & RdWing）** 与 **[YCX81/z8-extended](https://github.com/YCX81/z8-extended)** — 感谢提供重新训练的 EXPEED 7 主体侦测 IPU 权重（`PCNNP744_V4/V3/V2.BIN`、`PCNNP740.BIN`、`PCNNP754.BIN`）、Core 2 Slot 36/37 扩展架构（`BIRD_V4L_576_V1` / `BIRDNP_V2`）及评测基准方法。
 - **[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)** 与 **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)** — 衷心感谢新模型开发者 **NNIIYYYX** 与 **KFusen** 持续训练与分享新一代 EXPEED 7 鸟类识别预览模型（`PCNNP744_E75_PREVIEW.BIN`）及神经对焦研究成果，让 Z50II 也能通过 SD 卡免重启热切体验前沿识别能力。
 - **[Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization](https://github.com/Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization)** — 提供了尼康 EXPEED 7 拍鸟连拍微脱焦实测与对焦遥测机理分析参考。
-- **[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** 与 **`QHXWL/zf-battery`** — 分别提供了 TicoRAW CBR 长度估算、Adobe Camera Raw `0xC7D5` 兼容字段、`SubIFD` 预览槽结构，以及原生 HUD 电量百分比显示与多输出布局设计的宝贵参考。
+- **[BCLWC/Z502-Patch](https://github.com/BCLWC/Z502-Patch)** — 提供了 Z50II 原生双语菜单注入、镜头焦距/距离 HUD、ICM-42605 200 Hz 陀螺仪（Gyroflow `.MOV` / `.gcsv`）、视频码率倍率与 `tkhd` 旋转矩阵等长焦拍摄核心模块参考。
+- **[QHXWL/zf-mods](https://github.com/QHXWL/zf-mods)**、**[QHXWL/zf-burst-precapture](https://github.com/QHXWL/zf-burst-precapture)** 与 **`QHXWL/zf-battery`** — 提供了 Multi-Log（`N-Log / S-Log3 / Log3G10` + View Assist + 高 ISO 降噪解锁）、Open Gate 底边 16 行描述符修复思路、TicoRAW CBR 长度估算、Adobe Camera Raw `0xC7D5` 兼容字段、`SubIFD` 预览槽结构，以及原生 HUD 电量百分比显示设计参考。
+- **[Wayne-u/z52-fxcore](https://github.com/Wayne-u/z52-fxcore)** — 提供了同代 EXPEED 7 SNOR 断电持久化机制、FXCore ABI v3 常驻加载器与热补丁架构、USB/PTP 实时调试工具链及 H.265 3:2 Open Gate 移植参考。
 - **[GoldJohnKing/z8-modfusion](https://github.com/GoldJohnKing/z8-modfusion)** — 提供了多模块无冲突整合、模型组合验证与开源许可合规分发实践参考。
 - **[WonderLantern/Fenestra](https://github.com/WonderLantern/Fenestra)** — 提供了尼康 Z 系列无侵入扩展框架与社区底层研究基础。
 - **[XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch)** — 尼康 Z 系列固件研究与补丁工具链基础设施参考。
