@@ -13,6 +13,7 @@
 | **3. 机内免重启鸟类模型热切** | **`v1.3` 纯洁净室包** / **`v3.9.2` 源码** | **直接下载 (`v1.4`/`v1.3`)** + **源码 (`src/hotswap/`)** | **实机 + QEMU 通过** | 按住 `AE-L/AF-L + ISO` 热切；`v3.9.2` 新增 Boot Auto-B6、分片 Core 2 Slot 36/37 与 E7AT v5 黑匣子 |
 | **4. EXPEED 7 拍鸟 PDAF 全框宽优化** | **`v1.4` 纯洁净室包** | **直接下载**（[`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)） | **实机通过** | 7 条指令修复防细枝拉前、防宽框拉背景、竖拍小鸟眼与眼头门控 |
 | **5. 拍鸟 AF 伺服/空间增强钩子 + E7AT v5 解码器** | **`v3.9.2` 纯洁净室包** | **直接下载（[`v3.9.2` Release](../../releases/tag/v3.9.2)）** + **压制脚本（`tools/build_v39_2.py`）** | **Unicorn 97/97 + `Z50II-QEMU` 通过** | 5 处鸟类 AF 钩子（#4/#5/#7/#8/#16 `S1-W + S1+G`）+ PDAF + 热切 + E7AT v5 EXIF 与 `ShotInfo 0806` 解码 |
+| **6. 长焦图文全能套件 + 三行 `i` 菜单 + 全 8 项 SNOR 掉电持久化** | **`v4.1.2` 纯洁净室包** *(最新)* | **直接下载（[`v4.1.2` Release](../../releases/tag/v4.1.2)）** | **Unicorn + `Z50II-QEMU`（含关机冷重启持久性）通过** | 照片/视频分模三行 `i` 菜单（带图标、方向键/OK/主副拨盘与原厂黄框高亮）、全 8 项真掉电持久化、V1.2 预拍、LCD+EVF 镜头 HUD、Multi-Log+View Assist+高感降噪解锁、Gyroflow 陀螺仪、码率/方向 + 完整 `v3.9.2` 拍鸟 AF |
 
 > [!WARNING]
 > `.zplugin` 会修改非易失性 SPI NOR 闪存（`64 KiB` 扇区）并以 EL1 最高权限运行。

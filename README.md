@@ -13,6 +13,7 @@ All **4 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
 | **3. Rebootless Bird Model Hot-Swap** | **`v1.3` clean-room** / **`v3.9.2` source** | **Prebuilt (`v1.4`/`v1.3`)** + **Source (`src/hotswap/`)** | **Live-verified + QEMU** | Hold `AE-L/AF-L + ISO` to hot-swap models; `v3.9.2` adds Boot Auto-B6, sliced Core 2 Slot 36/37 & E7AT v5 EXIF |
 | **4. EXPEED 7 Full-Width PDAF Opt** | **`v1.4` clean-room** | **Prebuilt download** ([`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)) | **Live-verified** | 7-word PDAF fix: anti-twig PairClu, vertical eye `#0x60`, 2× eye-head gate |
 | **5. Bird AF Servo & Spatial Hooks + E7AT v5 Decoder** | **`v3.9.2` clean-room** | **Prebuilt (`v3.9.2` Release)** + **Builder (`tools/build_v39_2.py`)** | **Unicorn 97/97 + `Z50II-QEMU` verified** | 5 Bird-AF hooks (#4/#5/#7/#8/#16 `S1-W + S1+G`) + PDAF + Hot-Swap + E7AT v5 EXIF & `ShotInfo 0806` decoder |
+| **6. All-in-One Telephoto Photo/Video + 3-Row `i`-Menu + SNOR Persistence** | **`v4.1.2` clean-room** *(Latest)* | **Prebuilt ([`v4.1.2` Release](../../releases/tag/v4.1.2))** | **Unicorn + `Z50II-QEMU` (incl. cold-reboot SNOR) verified** | Mode-split 3-row `i`-menu with icons, D-pad/OK/Main+Sub dials, 8/8 SNOR power-off persistence, V1.2 Pre-Cap, EVF Lens HUD, Multi-Log + View Assist + Log NR, Gyroflow, Bitrate, Orient + full `v3.9.2` Bird AF |
 
 > [!WARNING]
 > `.zplugin` patches modify non-volatile SPI NOR flash (`64 KiB` sectors) and execute with EL1 privileges.
