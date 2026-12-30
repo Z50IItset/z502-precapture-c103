@@ -13,7 +13,7 @@
 | **3. 机内免重启鸟类模型热切** | **`v1.3` 纯洁净室包** / **`v3.9.2` 源码** | **直接下载 (`v1.4`/`v1.3`)** + **源码 (`src/hotswap/`)** | **实机 + QEMU 通过** | 按住 `AE-L/AF-L + ISO` 热切；`v3.9.2` 新增 Boot Auto-B6、分片 Core 2 Slot 36/37 与 E7AT v5 黑匣子 |
 | **4. EXPEED 7 拍鸟 PDAF 全框宽优化** | **`v1.4` 纯洁净室包** | **直接下载**（[`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)） | **实机通过** | 7 条指令修复防细枝拉前、防宽框拉背景、竖拍小鸟眼与眼头门控 |
 | **5. 拍鸟 AF 伺服/空间增强钩子 + E7AT v5 解码器** | **`v3.9.2` 纯洁净室包** | **直接下载（[`v3.9.2` Release](../../releases/tag/v3.9.2)）** + **压制脚本（`tools/build_v39_2.py`）** | **Unicorn 97/97 + `Z50II-QEMU` 通过** | 5 处鸟类 AF 钩子（#4/#5/#7/#8/#16 `S1-W + S1+G`）+ PDAF + 热切 + E7AT v5 EXIF 与 `ShotInfo 0806` 解码 |
-| **6. 长焦图文全能套件 + 三行 `i` 菜单 + 全 8 项 SNOR 掉电持久化** | **`v4.1.2` 纯洁净室包** *(最新)* | **直接下载（[`v4.1.2` Release](../../releases/tag/v4.1.2)）** | **Unicorn + `Z50II-QEMU`（含关机冷重启持久性）通过** | 照片/视频分模三行 `i` 菜单（带图标、方向键/OK/主副拨盘与原厂黄框高亮）、全 8 项真掉电持久化、V1.2 预拍、LCD+EVF 镜头 HUD、Multi-Log+View Assist+高感降噪解锁、Gyroflow 陀螺仪、码率/方向 + 完整 `v3.9.2` 拍鸟 AF |
+| **6. 长焦图文全能套件 + 三行原厂风 `i` 菜单 + 全 8 项 SNOR 掉电持久化** | **`v4.1.4` 纯洁净室包** *(最新)* | **直接下载（[`v4.1.4` Release](../../releases/tag/v4.1.4)）** | **Unicorn 11/11 + `Z50II-QEMU`（含关机冷重启与双屏视觉终审）通过** | `64×38` 原厂粗体图标与 LCD/EVF 原厂级字号对齐、修复腾龙 150-500 等副厂镜头双屏焦距/距离 HUD 重叠截断、照片/视频分模三行 `i` 菜单（实键/拨盘/触摸）、全 8 项真掉电持久化、V1.2 预拍、Multi-Log+View Assist+高感降噪解锁、Gyroflow 陀螺仪、码率/方向 + 完整 `v3.9.2` 拍鸟 AF |
 
 > [!WARNING]
 > `.zplugin` 会修改非易失性 SPI NOR 闪存（`64 KiB` 扇区）并以 EL1 最高权限运行。
@@ -167,14 +167,16 @@ python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode cleanroom --ou
 # 2b. 本机自建满血版（额外合入用户自备的 YCX81/z8-extended ELF#2 Core 2 Slot 36/37 与可选 ROM 高召回 V2）
 python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode full --z8-extended /path/to/z8-extended --bird-v2 /path/to/PCNNP744_V2.BIN --out build/v39_2_full
 
-# 2c. v4.1.2 本机自建完整版（基于公开 Release 的 CleanRoom-v4.1.2.zplugin，叠加用户自备上游权重/ELF#2/竞技场，仅供个人自用、切勿二次分发）
+# 2c. v4.1.x 本机自建完整版（基于公开 Release 的 CleanRoom-v4.1.4.zplugin，叠加用户自备上游权重/ELF#2/竞技场，仅供个人自用、切勿二次分发）
+#     --z8-arena /path/to/arena_v35.bin：可选，启用单点主体识别 + 动态区域 AF S/M/L（South-Bridge/z8-single-point-subject-detection）
 python tools/build_v41_2_full.py \
   --eg /path/to/eg2295_0103d0.bi \
-  --cleanroom-zplugin /path/to/Z50II-C103-CleanRoom-v4.1.2-Telephoto-Log-Gyro-iMenu-Persist.zplugin \
+  --cleanroom-zplugin /path/to/Z50II-C103-CleanRoom-v4.1.4-Telephoto-Log-Gyro-iMenu-Persist.zplugin \
   --z8-extended /path/to/z8-extended \
   --e7-models /path/to/expeed7-models \
   --bird-v2 /path/to/PCNNP744_V2.BIN \
-  --out build/v41_2_local_full
+  --z8-arena /path/to/arena_v35.bin \
+  --out build/v41_4_local_full
 
 # 3. 旧版完整本地构建（v3.2）
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --batt v19 --hotswap --ipu-keys 740,744,754 --bird v4 --out build/v32 --emit-zplugin Z50II-C103-COMBO-v3.2-PreCapV11-BattV19-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754-HotSwap3P-E75.zplugin

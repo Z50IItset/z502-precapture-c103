@@ -194,15 +194,67 @@ def main() -> int:
         embedded_models = [m for m in embedded_models if m["slot"] != "744"]
         embedded_models.append(embed_model_body(eg, "744", args.bird_v2.resolve()))
 
-    # 4. Optional local Single-Point / Dynamic-Area AF arena (0x401E4000)
+    # 4. Optional local Single-Point AF + Dynamic-Area AF (S/M/L) arena (0x401E4000)
     arena_applied = False
+    single_point_af_info: dict | None = None
     if args.z8_arena is not None:
-        arena_raw = args.z8_arena.resolve().read_bytes()
-        arena_off = 0x401E4000 - BASE_VA
-        if any(eg[arena_off : arena_off + len(arena_raw)]):
+        af_map = json.loads(bac.DEFAULT_AF_MAP.read_text(encoding="utf-8"))
+        arena_bytes, arena_info = bac.build_relocated_arena(af_map, args.z8_arena.resolve())
+        arena_off = int(af_map["memory_layout"]["single_point_arena"]["start"], 16) - BASE_VA
+        if any(eg[arena_off : arena_off + len(arena_bytes)]):
             raise RuntimeError("0x401E4000 arena region is not empty — conflict detected!")
-        eg[arena_off : arena_off + len(arena_raw)] = arena_raw
+        eg[arena_off : arena_off + len(arena_bytes)] = arena_bytes
+
+        # CleanRoom-v4.1.2 baseline: all 16 single_point_patches preimages match 16/16.
+        # dynamic_af D4/D5 (0x40ee38ec / 0x40e38e6c) intentionally chain from the
+        # single_point mask_5/mask_6 new words, so apply single_point_patches first
+        # and the dynamic_af patches in their listed order right after.
+        for p in af_map["single_point_patches"]:
+            va, old_w, new_w = int(p["va"], 16), int(p["old"], 16), int(p["new"], 16)
+            cur = struct.unpack_from("<I", eg, va - BASE_VA)[0]
+            if cur != old_w:
+                raise RuntimeError(
+                    f"single_point_patches preimage mismatch at {hex(va)} ({p.get('note', '')}): "
+                    f"got {hex(cur)} != expected {hex(old_w)}"
+                )
+            struct.pack_into("<I", eg, va - BASE_VA, new_w)
+
+        dyn_dir = outdir / "dynappend"
+        dyn_dir.mkdir(parents=True, exist_ok=True)
+        dyn_bytes = bac.compile_dynappend(dyn_dir, af_map, args.wsl_distro)
+        dyn_off = int(af_map["dynamic_af"]["stub_va"], 16) - BASE_VA
+        if any(eg[dyn_off : dyn_off + len(dyn_bytes)]):
+            raise RuntimeError("0x401E5DC0 Dynamic-Area AF stub region is not empty — conflict detected!")
+        eg[dyn_off : dyn_off + len(dyn_bytes)] = dyn_bytes
+
+        for p in af_map["dynamic_af"]["patches"]:
+            va, old_w, new_w = int(p["va"], 16), int(p["old"], 16), int(p["new"], 16)
+            cur = struct.unpack_from("<I", eg, va - BASE_VA)[0]
+            if cur != old_w:
+                raise RuntimeError(
+                    f"dynamic_af.patches preimage mismatch at {hex(va)} ({p.get('note', '')}): "
+                    f"got {hex(cur)} != expected {hex(old_w)}"
+                )
+            struct.pack_into("<I", eg, va - BASE_VA, new_w)
+
         arena_applied = True
+        single_point_af_info = {
+            "enabled": True,
+            "arena_va": arena_info["arena_va"],
+            "arena_bytes": arena_info["arena_bytes"],
+            "arena_sha256": sha256_bytes(arena_bytes),
+            "relocated_branches": arena_info["relocated_branches"],
+            "relocated_const64": arena_info["relocated_const64"],
+            "struct_offset_patches": arena_info["struct_offset_patches"],
+            "patches": len(af_map["single_point_patches"]),
+            "dynamic_af": {
+                "enabled": True,
+                "stub_va": hex(dyn_off + BASE_VA),
+                "stub_bytes": len(dyn_bytes),
+                "stub_sha256": sha256_bytes(dyn_bytes),
+                "patches": len(af_map["dynamic_af"]["patches"]),
+            },
+        }
 
     if eg[:0x40000] != cleanroom_eg[:0x40000]:
         raise RuntimeError("Local overlay unexpectedly modified boot prefix!")
@@ -243,6 +295,7 @@ def main() -> int:
         "affected_units": zp_info["affected_units"],
         "includes_elf2_core2": elf2_patched,
         "includes_z8_arena": arena_applied,
+        "single_point_af": single_point_af_info,
         "embedded_models": embedded_models,
         "apply_sim": "PASS",
         "revert_sim": "PASS",

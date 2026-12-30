@@ -2,6 +2,28 @@
 
 All notable changes to **z502-precapture-c103** are documented in this file.
 
+## [v4.1.4] — 2026-12-30
+
+### Highlights / 核心更新
+
+- **Stock-Matched `i`-Menu Row 3 Icons & Dual-Screen Typography (`v4.1.4`)**:
+  - **Nikon-Style `64×38` Bold Icons**: Redrew all 8 custom `i`-menu icons (`bird`, `raw`, `burst`, `lens`, `log`, `gyro`, `bitrate`, `orient`, `6,040 B` @ `0x401DA000`) with 4× supersampled bold strokes matching the visual weight and footprint of stock Row 1–2 icons on both LCD and EVF.
+  - **4 Independent `FONT_RECORD` Slots & LCD/EVF Size Scaling**: Separated tile value (`0x2520+col`), header title (`0x2530`), description (`0x2531`), and full value (`0x2532`) into 4 dedicated 16 B font records (moving `STATE_SLOT` to slot `231` / `0xA0340C6F0`, well below `0xA0340C7E0`), eliminating same-frame font overwrite and matching native title glyph heights (LCD **34 px vs stock 34 px**, EVF **25 px vs stock 26 px**).
+  - **Full-Width Header Alignment**: Expanded LCD detail header (`[0, 98, 720, 110]`) and aligned EVF detail header (`[224, 428, 576, 96]`) to stock `wid=0x2199`, completely eliminating the EVF gray-bar step with zero clipping or overlap.
+- **3rd-Party Telephoto Lens Info HUD Fix (`v4.1.3`, included in `v4.1.4`)**:
+  - **Tamron 150-500mm & 3rd-Party Lens Support**: Fixed focal length reading to properly fall back to `LV_INFO + 0x318` when `+0x316 == 0`, and removed erroneous `LV_INFO + 0x3C1` `is_inf` check that broke single-mode Focal / Distance display on 3rd-party lenses.
+  - **Dynamic `view 0x3B` Width & Background Clear**: Dynamically widens `view 0x3B item[0]` rect when `BOTH` (Focal + Distance) is active (LCD `44..212`, EVF `234..450`; restored to stock `108 / 310` on `OFF`) and invokes stock background clear (`0x4042B300(0x3B, 0)`), fixing text truncation and character overlap on the `"m"` suffix.
+- **Local Self-Build Script Fix (`tools/build_v41_2_full.py`)**:
+  - Fixed `--z8-arena` to properly relocate `arena_v35.bin` (`0x401E4000`), apply all **16/16** `single_point_patches`, compile/install `dynappend` (`0x401E5DC0`), and apply all **13/13** `dynamic_af.patches` (Single-Point AF subject detection + Dynamic-Area AF S/M/L). Works with both `CleanRoom-v4.1.2` and `CleanRoom-v4.1.4`.
+
+### Verification Summary / 验证摘要
+
+- **Clean-Room Compliance (`CleanRoom-v4.1.4.zplugin`)**: `472,184 B`, **`0` unmodified stock firmware bytes (`coalesce_gap = 0`)**, **`0` third-party model weights**, **`0` ELF#2 bytes**, `44` NOR units, SAPLUGIN v6 CRC32 PASS, `apply_sim` / `revert_sim` PASS (exact stock SHA-256 `824b1cfb…7ef7a8`), `0 B` overlap with FXCore high cave (`0x408D4000..0x408FFFFF`).
+- **Binary Redlines**: `.data/.bss/.got = 0`, `0` relocations, `0` FP/SIMD, `0` LL/SC, `87` Simplified Chinese UI strings (`0` missing glyphs), inline `dc civac + dsb sy` only.
+- **Unicorn & Real-RTOS QEMU (`Z50II-QEMU`) + Independent Cross-Review**:
+  - Unicorn **`11/11 PASS`** (`test_imenu_v412_unicorn` 8/8 + `test_lens_hud_v413_unicorn` 3/3).
+  - QEMU same-package verification: still JPG + 14-bit HE NEF decode PASS; C15 `15+3` (`18` unique 14-bit HE NEF / `0` JPG, `V1.2` 18/18/18) PASS; 8/8 SNOR power-off + same-`nand.img` cold reboot PASS; LCD & EVF settled screenshots verified (`0/0/0/0` EVF stripe transitions across all 4 Row 3 tiles, `unmodelled=0`, `guest_writes=false`).
+
 ## [v4.1.2] — 2026-12-28
 
 ### Highlights / 核心更新

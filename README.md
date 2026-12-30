@@ -13,7 +13,7 @@ All **4 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
 | **3. Rebootless Bird Model Hot-Swap** | **`v1.3` clean-room** / **`v3.9.2` source** | **Prebuilt (`v1.4`/`v1.3`)** + **Source (`src/hotswap/`)** | **Live-verified + QEMU** | Hold `AE-L/AF-L + ISO` to hot-swap models; `v3.9.2` adds Boot Auto-B6, sliced Core 2 Slot 36/37 & E7AT v5 EXIF |
 | **4. EXPEED 7 Full-Width PDAF Opt** | **`v1.4` clean-room** | **Prebuilt download** ([`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)) | **Live-verified** | 7-word PDAF fix: anti-twig PairClu, vertical eye `#0x60`, 2× eye-head gate |
 | **5. Bird AF Servo & Spatial Hooks + E7AT v5 Decoder** | **`v3.9.2` clean-room** | **Prebuilt (`v3.9.2` Release)** + **Builder (`tools/build_v39_2.py`)** | **Unicorn 97/97 + `Z50II-QEMU` verified** | 5 Bird-AF hooks (#4/#5/#7/#8/#16 `S1-W + S1+G`) + PDAF + Hot-Swap + E7AT v5 EXIF & `ShotInfo 0806` decoder |
-| **6. All-in-One Telephoto Photo/Video + 3-Row `i`-Menu + SNOR Persistence** | **`v4.1.2` clean-room** *(Latest)* | **Prebuilt ([`v4.1.2` Release](../../releases/tag/v4.1.2))** | **Unicorn + `Z50II-QEMU` (incl. cold-reboot SNOR) verified** | Mode-split 3-row `i`-menu with icons, D-pad/OK/Main+Sub dials, 8/8 SNOR power-off persistence, V1.2 Pre-Cap, EVF Lens HUD, Multi-Log + View Assist + Log NR, Gyroflow, Bitrate, Orient + full `v3.9.2` Bird AF |
+| **6. All-in-One Telephoto Photo/Video + Stock-Styled 3-Row `i`-Menu + SNOR Persistence** | **`v4.1.4` clean-room** *(Latest)* | **Prebuilt ([`v4.1.4` Release](../../releases/tag/v4.1.4))** | **Unicorn 11/11 + `Z50II-QEMU` (cold-reboot & dual-screen visual audit) verified** | Stock-matched `64×38` bold icons & LCD/EVF typography, 3rd-party lens (Tamron 150-500) HUD fix, mode-split 3-row `i`-menu (D-pad/OK/dials/touch), 8/8 SNOR power-off persistence, V1.2 Pre-Cap, Multi-Log + View Assist + Log NR, Gyroflow, Bitrate, Orient + full `v3.9.2` Bird AF |
 
 > [!WARNING]
 > `.zplugin` patches modify non-volatile SPI NOR flash (`64 KiB` sectors) and execute with EL1 privileges.
@@ -154,14 +154,16 @@ python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode cleanroom --ou
 # Local Full (adds your own YCX81/z8-extended ELF#2 Core 2 Slot 36/37 & optional ROM High-Recall V2)
 python tools/build_v39_2.py --eg /path/to/eg2295_0103d0.bi --mode full --z8-extended /path/to/z8-extended --bird-v2 /path/to/PCNNP744_V2.BIN --out build/v39_2_full
 
-# v4.1.2 Local Full Assembler (overlays user-supplied upstream weights/ELF#2/arena onto public CleanRoom-v4.1.2.zplugin; personal use only, do NOT redistribute)
+# v4.1.x Local Full Assembler (overlays user-supplied upstream weights/ELF#2/arena onto public CleanRoom-v4.1.4.zplugin; personal use only, do NOT redistribute)
+#   --z8-arena /path/to/arena_v35.bin: optional, enables Single-Point AF subject detection + Dynamic-Area AF S/M/L (South-Bridge/z8-single-point-subject-detection)
 python tools/build_v41_2_full.py \
   --eg /path/to/eg2295_0103d0.bi \
-  --cleanroom-zplugin /path/to/Z50II-C103-CleanRoom-v4.1.2-Telephoto-Log-Gyro-iMenu-Persist.zplugin \
+  --cleanroom-zplugin /path/to/Z50II-C103-CleanRoom-v4.1.4-Telephoto-Log-Gyro-iMenu-Persist.zplugin \
   --z8-extended /path/to/z8-extended \
   --e7-models /path/to/expeed7-models \
   --bird-v2 /path/to/PCNNP744_V2.BIN \
-  --out build/v41_2_local_full
+  --z8-arena /path/to/arena_v35.bin \
+  --out build/v41_4_local_full
 
 # 3. Extended local build (legacy v3.2)
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --batt v19 --hotswap --ipu-keys 740,744,754 --bird v4 --out build/v32 --emit-zplugin Z50II-C103-COMBO-v3.2-PreCapV11-BattV19-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754-HotSwap3P-E75.zplugin
