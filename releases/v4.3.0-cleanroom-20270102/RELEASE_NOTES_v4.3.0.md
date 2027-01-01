@@ -2,13 +2,15 @@
 
 ## 简体中文
 
-本版本发布针对 **Nikon Z50II 固件 C1.03**（`eg2295_0103d0.bi`，`80,017,781 B`，SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`）的 **`v4.3.0` 纯洁净室源码包、自绘图标、验证脚本与 SD 模型复刻指南**。
+本版本发布针对 **Nikon Z50II 固件 C1.03**（`eg2295_0103d0.bi`，`80,017,781 B`，SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`）的 **`v4.3.0` 预编译纯洁净室 `.zplugin` 包、原创源码、自绘图标、验证脚本与 SD 模型复刻指南**。
 
-### 合规与发布范围
+### 预编译洁净室包与三零合规审计
 
-- 本次 Release 仅包含原创源码、构建脚本、9 张自绘 `64x38` 灰度 PNG 图标、测试脚本与文档。
-- 含 **`0 B`** 尼康原厂固件（`.bi`）、**`0 B`** 第三方模型权重（`.BIN`）、**`0 B`** ELF#2，不包含 `COMBO-v4.3.0-Full.zplugin`。
-- **关于暂未附带预编译 `CleanRoom-v4.3.0.zplugin` 的说明**。`v4.3-A` 适配器补丁直接引用了 `COMBO-v4.2.0-Full` 中 `hotswap.bin` 的 3 个偏移（`0x401B3060`、`0x401B5C68`、`0x401B5F84`）以及 `0x40F871E0`。因 `CleanRoom-v4.2.0.zplugin` 使用 `HS_CLEANROOM_NO_ELF2` 编译，`hotswap.bin` 区间差异为 `30,991 B`，无法直接套用 `Full` 版差异。后续需基于 `CleanRoom-v4.2.0` 符号表重编并通过 Unicorn 与 QEMU 验证后，再补充合规的预编译 `CleanRoom-v4.3.0.zplugin`。
+- **预编译包** `Z50II-C103-CleanRoom-v4.3.0.zplugin`（`539,386 B`，SAPLUGIN v6，`coalesce_gap = 0`，`13,888` 条记录，`47 x 64 KiB` NOR 扇区）。
+- **包 SHA-256** `7cdf39eb9da9ffaae56345a8eaa78224cd63fff38892ad11d9424473a466fa7c`；**回放 EG SHA-256** `477d7400ed680f0021e0fec1fd93addffcb6b86d60d6fc4ec5a4f1d45e264cfe`。
+- **三零合规** 含 **`0 B`** 未修改尼康原厂固件字面量、**`0 B`** 第三方模型权重（`.BIN`）、**`0 B`** ELF#2 修改，**`0 B`** FXCore 保护区冲突。
+- **离线验证** Unicorn `5/5 PASS`（含 64 KB 单遍流式加载、`target==3` 安全拒绝、热键与 veto 钩子、不进入待机）+ WSL `Z50II-QEMU` 冒烟 `PASS`（LiveView、照片 i-Menu、`R3[0]` 拍鸟模型、`R3[4]` 不进入待机独立图标 `0x7028` / `0x2559`、`NACK=0`、`UNMODELLED=0`）。
+- **洁净室边界** 因不分发 ELF#2，预编译洁净室包在 i-Menu 与热键中提供 3 个 SD IPU 模型（`V5.1`、`V4_CAL`、`RADAR1`），不启用需 ELF#2 的 `V2联合`（Core 2 Slot 36/37）；如需 `V2联合`，请基于本地完整环境自行构建。
 
 ### 主要更新内容
 
@@ -33,12 +35,15 @@
 
 ## English
 
-This release publishes the **`v4.3.0` clean-room source code, custom icon assets, verification scripts, and SD card model replication guide** for **Nikon Z50II firmware C1.03** (`eg2295_0103d0.bi`, `80,017,781 B`, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`).
+This release publishes the **prebuilt clean-room `Z50II-C103-CleanRoom-v4.3.0.zplugin` package**, original source code, custom icon assets, verification scripts, and SD card model replication guide for **Nikon Z50II firmware C1.03** (`eg2295_0103d0.bi`, `80,017,781 B`, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`).
 
-### Legal and clean-room scope
+### Prebuilt Clean-Room Package and Three-Zeros Audit
 
-- Distributes **only original source code, build scripts, 9 custom `64x38` grayscale PNG icons, test scripts, and documentation** (`0 B` Nikon firmware `.bi`, `0 B` third-party `.BIN` weights, `0 B` ELF#2, no `COMBO-v4.3.0-Full.zplugin`).
-- **Why no prebuilt `CleanRoom-v4.3.0.zplugin` is attached yet**. `v4.3-A` patches 3 offsets inside the `COMBO-v4.2.0-Full` `hotswap.bin` layout (`0x401B3060`, `0x401B5C68`, `0x401B5F84`) plus `0x40F871E0`. `CleanRoom-v4.2.0.zplugin` compiles `hotswap.bin` with `HS_CLEANROOM_NO_ELF2`, so that region differs by `30,991 B` and cannot accept `Full` pre-images. Shipping a prebuilt `CleanRoom-v4.3.0.zplugin` requires rebasing `v4.3-A` onto `CleanRoom-v4.2.0` symbols and re-running Unicorn and QEMU verification.
+- **Prebuilt package** `Z50II-C103-CleanRoom-v4.3.0.zplugin` (`539,386 B`, SAPLUGIN v6, `coalesce_gap = 0`, `13,888` records, `47 x 64 KiB` NOR sectors).
+- **Package SHA-256** `7cdf39eb9da9ffaae56345a8eaa78224cd63fff38892ad11d9424473a466fa7c`; **Replayed EG SHA-256** `477d7400ed680f0021e0fec1fd93addffcb6b86d60d6fc4ec5a4f1d45e264cfe`.
+- **Three-zeros compliance** `0 B` unmodified Nikon stock firmware literals, `0 B` third-party `.BIN` model weights, `0 B` ELF#2 changes, `0 B` FXCore overlap.
+- **Offline verification** Unicorn `5/5 PASS` (64 KB single-pass streaming, safe `target==3` rejection, CleanRoom hotkey and veto detours, standby toggle) + WSL `Z50II-QEMU` smoke `PASS` (LiveView, Photo i-Menu, `R3[0]` Bird AF, `R3[4]` No Standby icon `0x7028` / `0x2559`, `NACK=0`, `UNMODELLED=0`).
+- **Clean-room scope** Because ELF#2 is excluded, the prebuilt CleanRoom package exposes the 3 SD IPU models (`V5.1`, `V4_CAL`, `RADAR1`) in i-Menu and hotkey cycling; `V2 Fusion` (Core 2 Slot 36/37) requires a local Full self-build.
 
 ### Changes in v4.3.0
 

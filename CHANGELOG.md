@@ -15,9 +15,9 @@ All notable changes to **z502-precapture-c103** are documented in this file.
 - **No Standby toggle (`v4.3-C`) & custom `R3[4]` icon (`icon_patch`)**:
   - Added Photo i-Menu `R3[4]` (`不进入待机` / `No Standby`, `492 B` at `0x401CF000..0x401CF1EC`), persisted in `Word4` bit 11 (`0x00000800`) with CRC-8.
   - Added custom `64x38` grayscale icon `0x7028` and control `0x2559` on LCD and EVF so `R3[4]` no longer shares lens icon `0x7023`.
-- **Clean-room source release & model guide**:
-  - Ships clean-room source code, 9 custom PNG icons, tests, and verified SD model provenance (`YCX81/expeed7-models`: `PCNNP744_V5_1`, `PCNNP744_V4` calibrated `V4_CAL`, `PCNNP744_RADAR1`, `BIRD_V4L_576_V1`, `BIRDNP_V2`).
-  - No prebuilt `.zplugin` attached yet because `v4.3-A` targets `COMBO-v4.2.0-Full` `hotswap.bin` offsets (`30,991 B` delta vs `CleanRoom-v4.2.0`).
+- **Prebuilt clean-room `.zplugin` & model guide**:
+  - Ships prebuilt **`Z50II-C103-CleanRoom-v4.3.0.zplugin`** (`539,386 B`, SHA-256 `7cdf39eb9da9ffaae56345a8eaa78224cd63fff38892ad11d9424473a466fa7c`, EG SHA-256 `477d7400ed680f0021e0fec1fd93addffcb6b86d60d6fc4ec5a4f1d45e264cfe`, `coalesce_gap = 0`, `13,888` records, `47 x 64 KiB` NOR units), passing three-zeros compliance (`0` stock literals / `0` model weights / `0` ELF#2), Unicorn `5/5 PASS`, and WSL `Z50II-QEMU` smoke `PASS`.
+  - CleanRoom exposes the 3 SD IPU models (`V5.1`, `V4_CAL`, `RADAR1`); `V2 Fusion` (Core 2 Slot 36/37) requires a local Full self-build with ELF#2.
 
 ## [v4.1.4] — 2026-12-30
 
