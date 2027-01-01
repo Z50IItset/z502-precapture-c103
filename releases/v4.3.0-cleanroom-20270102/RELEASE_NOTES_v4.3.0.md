@@ -1,88 +1,56 @@
-# Nikon Z50II C1.03 v4.3.0 Clean-Room Release Notes
+# Nikon Z50II C1.03 v4.3.0 Clean-Room Release / 洁净室发布说明
 
-This release publishes the clean-room source code, icon assets, verification scripts, and SD card model replication guide for **v4.3.0** targeting **Nikon Z50II firmware C1.03** (`eg2295_0103d0.bi`, 80,017,781 B, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`).
+## 简体中文
 
-## Legal and clean-room scope
+本版本发布针对 **Nikon Z50II 固件 C1.03**（`eg2295_0103d0.bi`，`80,017,781 B`，SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`）的 **`v4.3.0` 纯洁净室源码包、自绘图标、验证脚本与 SD 模型复刻指南**。
 
-This release distributes **only original source code, build scripts, icon PNG assets, and documentation**.
-It contains **0 B** of Nikon stock firmware (`.bi`), **0 B** of third-party neural network weights (`.BIN`), **0 B** of ELF#2 payloads, and **no** prebuilt monolithic `COMBO-v4.3.0-Full.zplugin`.
+### 合规与发布范围
 
-Why no prebuilt `CleanRoom-v4.3.0.zplugin` is attached yet. The `v4.3-A` adapter patches 4 addresses inside the `COMBO-v4.2.0-Full` `hotswap.bin` layout (`0x401B3060`, `0x401B5C68`, `0x401B5F84`, `0x40F871E0`). Those 4 pre-images differ from `CleanRoom-v4.2.0.zplugin`, so replaying `v4.3.0` onto `CleanRoom-v4.2.0` fails pre-image checks. Users who want a flashable image must keep stock firmware and third-party model weights locally and build from clean-room sources.
+- 本次 Release 仅包含原创源码、构建脚本、9 张自绘 `64x38` 灰度 PNG 图标、测试脚本与文档。
+- 含 **`0 B`** 尼康原厂固件（`.bi`）、**`0 B`** 第三方模型权重（`.BIN`）、**`0 B`** ELF#2，不包含 `COMBO-v4.3.0-Full.zplugin`。
+- **关于暂未附带预编译 `CleanRoom-v4.3.0.zplugin` 的说明**。`v4.3-A` 适配器补丁直接引用了 `COMBO-v4.2.0-Full` 中 `hotswap.bin` 的 3 个偏移（`0x401B3060`、`0x401B5C68`、`0x401B5F84`）以及 `0x40F871E0`。因 `CleanRoom-v4.2.0.zplugin` 使用 `HS_CLEANROOM_NO_ELF2` 编译，`hotswap.bin` 区间差异为 `30,991 B`，无法直接套用 `Full` 版差异。后续需基于 `CleanRoom-v4.2.0` 符号表重编并通过 Unicorn 与 QEMU 验证后，再补充合规的预编译 `CleanRoom-v4.3.0.zplugin`。
 
-## Changes in v4.3.0
+### 主要更新内容
 
-### Bird AF model switching and i-Menu (`v4.3-A`)
+- **拍鸟模型切换与 i-Menu（`v4.3-A`）**。冷启动恢复 `Word4` 槽位 `3`（`V2联合`）前先确认 `A:` 卷挂载完成；`bird_hs_poll_c()` 区分延后、成功与终止失败，缺文件或 CRC 错误仍 ack 且不改写 `Word4`；`z502_bird_model_set()` 支持在 `HS_STATE_VA` 初始化前入邮箱。修复 `src/v43_a/bird_sd.inc` 实机 SD 读取报错，移除读满 `1,543,726 B` 后的多余 1 字节 EOF 试读，并将双遍 1 KB 读取改为 64 B 头部校验加单遍 `24 x 64 KB`（`0x10000`）流式写入 `HS_BODY_VA`（`0x0A0124C0B0`）。
+- **视频 N-Log EVF View Assist 修复（`v4.3-B`）**。基于真机只读 DRAM 真值表，撤销 2 处共享钩子、新增 2 处分支钩子并更新 2 处 Dirty 钩子（`0x401D5000..0x401D5810`，`2,064 B`）。开启 EVF View Assist 后切回 Photo M 档不再残留假色。
+- **不进入待机开关（`v4.3-C`，W4-D B1-a）**。新增照片 i-Menu `R3[4]`（`不进入待机`），`492 B` 纯代码位于 `0x401CF000..0x401CF1EC`，使用 `Word4` bit 11（`0x00000800`）带 CRC-8 断电持久化。
+- **独立 `R3[4]` 图标（`icon_patch`）**。新增第 9 个 `64x38` 灰度图标 `0x7028`（禁止月牙符号）与控件 `0x2559`（LCD `0x401DC000` / EVF `0x401DD000`），与 `R3[3]` 镜头图标 `0x7023` 彻底区分。
 
-- Cold boot now restores `Word4` model slot `3` (`V2联合`) only after volume `A:` is mounted. When `A:` is not ready, the hook retries on later ticks without marking `restored`.
-- `bird_hs_poll_c()` returns deferred, success, or terminal failure. Terminal SD or CRC failures still acknowledge the request and leave `Word4` unchanged without retrying or rewriting saved state.
-- `z502_bird_model_set()` accepts valid model indices before `HS_STATE_VA` initialization. The periodic hook calls `HS_ENSURE()` before consuming the mailbox request.
-- Real-device SD fix in `src/v43_a/bird_sd.inc`. Removed the extra 1-byte `HS_SD_READ` probe past EOF (`1,543,726 B`) that returned non-zero on real FileService and triggered `ER` / `SD失败,保留当前模型`.
-- Replaced the 1,508-call 1 KB two-pass pre-read with a 64 B header check followed by single-pass `24 x 64 KB` (`0x10000`) streaming directly into `HS_BODY_VA` (`0x0A0124C0B0`). Mid-stream read errors or body CRC mismatches fall back to ROM `HS_STOCK_BODY_VA` and stop alias scanning.
-- Adapter size dropped by 216 B to `5,664 B` (`[0x401E2000, 0x401E3620)`). `imenu.bin` is `6,496 B` (`[0x401E0000, 0x401E1960)`). Overlap with `v4.3-B`, `v4.3-C`, and `icon_patch` is `0 B`.
-- Verified `v43_hotkey_detour` passes `w20` strictly in `0..3` (`3 -> 0 -> 1 -> 2 -> 3`), matching `bird_paths[]` and `imenu_catalog.h` (`0=V0/V5.1`, `1=E75/V4_CAL`, `2=V2/RADAR1`, `3=V2联合`).
+### SD 卡模型名称、位置、来源与使用场景
 
-### Video N-Log EVF View Assist fix (`v4.3-B`)
+将以下 5 个文件放在 **SD 卡根目录**（相机内 `A:\`）。本仓库不分发 `.BIN` 权重。所有模型均源自 [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)。
 
-- Fixed N-Log View Assist color handling across LCD and EVF using live DRAM state truth tables captured on real Z50II hardware.
-- Reverted 2 shared hooks (`0x402D9450`, `0x402D9638`), added 2 branch hooks (`0x402D94F4`, `0x402D974C`), and updated 2 dirty hooks (`0x402D5A90`, `0x402DD130`) inside cave `0x401D5000..0x401D5810` (`2,064 B`).
-- Switching from video N-Log with EVF View Assist back to Photo M mode no longer leaves false-color LUT output on LCD or EVF.
+| SD 根目录文件名 | 菜单标签 | 大小 (B) | Body CRC-32 (`w5`) | `w8` | 上游来源与复刻方式 | 特点与适用场景 |
+| --- | --- | ---: | --- | ---: | --- | --- |
+| `PCNNP744_V0.BIN` | `V5.1` | 1,543,790 | `0x73091afe` | `0` | `optimized_models/ipu/PCNNP744_V5_1.BIN`（同载荷，重封 `w8=0`） | 硬负样本强化版（Neg800 净帧待机 `94.9%` / AF-ON `89.4%`），适合杂乱林地、枯枝、芦苇防误报。 |
+| `PCNNP744_E75_PREVIEW.BIN` | `V4_CAL` | 1,543,790 | `0x36aa22e8` | `8` | `PCNNP744_V4.BIN` + `measurement/head_bias.py` 偏置 `[+0.75, +0.25, +0.25, 0.0, 0.0]`，重封 `w8=8` | 基底 `V4` 总眼部 AP30 第一（`0.5934`），正面/缩颈/暗羽最佳，净帧 `91.0%`，日常综合拍鸟首选。 |
+| `PCNNP744_V2.BIN` | `RADAR1` | 1,543,790 | `0x8c00d73f` | `2` | `optimized_models/ipu/PCNNP744_RADAR1.BIN`（同载荷，重封 `w8=2`） | BA2 安全高召回雷达（小鸟 `235/355`，极小鸟 `50/103`，枯枝误报 `0`），适合远景小鸟与天空搜寻。 |
+| `BIRD_V4L_576_V1.BIN` | `V2联合`（Slot 36） | 1,150,528 | `0xdef5fa52`（`BC2U`） | 无 | `optimized_models/core2_hd/BIRD_V4L_576_V1.BIN`（逐字节一致） | `576x384` 高清副 NPU（`27.6 ms` / `22.9 FPS`），增强远鸟复核。 |
+| `BIRDNP_V2.BIN` | `V2联合`（Slot 37） | 1,116,992 | `0x70689b58`（`Z8M1`） | `0` | `optimized_models/neupro_s/BIRDNP_V2.BIN`（逐字节一致） | `96x96` INT16 NeuPro-S（`pcs<=16`，`0` 回绕），负责鸟眼精定位与滤树枝。 |
 
-### No Standby toggle (`v4.3-C`, W4-D B1-a)
+---
 
-- Added Photo i-Menu tile `R3[4]` (`不进入待机` / `No Standby`) backed by `492 B` pure code in `0x401CF000..0x401CF1EC`.
-- Hooks `0x40D61B14` (`bl 0x401CF000`) and `0x4038C794` (`bl 0x401CF048`) to override `c3` standby timer to `No limit` when enabled.
-- Persists state in `Word4` bit 11 (`0x00000800`) with CRC-8 protection. All `Word4` bitfields remain mutually disjoint.
+## English
 
-### Custom R3[4] icon (`icon_patch`)
+This release publishes the **`v4.3.0` clean-room source code, custom icon assets, verification scripts, and SD card model replication guide** for **Nikon Z50II firmware C1.03** (`eg2295_0103d0.bi`, `80,017,781 B`, SHA-256 `824b1cfbaca58e29351bf997eb385bc04eb84da8006074968dff5764dd7ef7a8`).
 
-- Added the 9th 64x38 grayscale icon `0x7028` (crossed crescent moon) and control `0x2559` on LCD (`0x401DC000`) and EVF (`0x401DD000`).
-- Photo i-Menu `R3[3]` (`镜头信息显示`) and `R3[4]` (`不进入待机`) no longer share icon `0x7023`. Video `R3[4]` keeps control `0x2558`.
+### Legal and clean-room scope
 
-## Verification status
+- Distributes **only original source code, build scripts, 9 custom `64x38` grayscale PNG icons, test scripts, and documentation** (`0 B` Nikon firmware `.bi`, `0 B` third-party `.BIN` weights, `0 B` ELF#2, no `COMBO-v4.3.0-Full.zplugin`).
+- **Why no prebuilt `CleanRoom-v4.3.0.zplugin` is attached yet**. `v4.3-A` patches 3 offsets inside the `COMBO-v4.2.0-Full` `hotswap.bin` layout (`0x401B3060`, `0x401B5C68`, `0x401B5F84`) plus `0x40F871E0`. `CleanRoom-v4.2.0.zplugin` compiles `hotswap.bin` with `HS_CLEANROOM_NO_ELF2`, so that region differs by `30,991 B` and cannot accept `Full` pre-images. Shipping a prebuilt `CleanRoom-v4.3.0.zplugin` requires rebasing `v4.3-A` onto `CleanRoom-v4.2.0` symbols and re-running Unicorn and QEMU verification.
 
-| Check | Scope | Result |
-| --- | --- | --- |
-| Real device (first build) | N-Log EVF, Photo M no false color, R3[4] No Standby toggle, i-Menu icons | PASS |
-| Real device (re-test pending) | Combo hotkey and i-Menu bird switching after `bird_sd.inc` EOF and 64 KB streaming fix | Pending hardware re-test |
-| Unicorn (`test_v430_bird_unicorn.py`) | 7 cases including non-zero EOF read stub, 64 B probe plus single-pass 24x64 KB stream, `touched` ROM fallback, hotkey `3->0->1->2->3`, cold-boot `Word4=3`, uninitialized `HS_STATE_VA` | PASS (7/7) |
-| Offline replay (`verify_v430_combo.py`) | ZPLUGIN v6 772/772 records, 30 expected regions (31,352 B), 0 unintended `v4.2.0` edits | PASS |
-| WSL QEMU smoke (`qemu_v430_smoke.py`) | LiveView, Photo i-Menu 5 custom icons, R3[0] and R3[4] focus and toggle, `NACK=0`, `UNMODELLED=0` | PASS |
+### Changes in v4.3.0
 
-## SD card model names, locations, checksums, and sources
+- **Bird AF switching and i-Menu (`v4.3-A`)**. Cold-boot `Word4=3` waits for volume `A:`; `bird_hs_poll_c()` acknowledges terminal failures without changing `Word4`; `z502_bird_model_set()` accepts calls before `HS_STATE_VA` init. `src/v43_a/bird_sd.inc` removes the extra 1-byte EOF read that failed on real FileService and switches to a 64 B header check plus single-pass `24 x 64 KB` streaming into `HS_BODY_VA` (`0x0A0124C0B0`).
+- **Video N-Log EVF View Assist fix (`v4.3-B`)**. Reverted 2 shared hooks, added 2 branch hooks, and updated 2 dirty hooks (`0x401D5000..0x401D5810`, `2,064 B`). Switching back to Photo M leaves no false color.
+- **No Standby toggle (`v4.3-C`) and custom `R3[4]` icon (`icon_patch`)**. Added Photo i-Menu `R3[4]` (`492 B` at `0x401CF000..0x401CF1EC`), persisted in `Word4` bit 11 (`0x00000800`) with CRC-8, and custom `64x38` icon `0x7028` / control `0x2559` (LCD `0x401DC000`, EVF `0x401DD000`).
 
-Place these 5 files in the **root directory of your SD card** (`A:\` in camera). This repository does **not** redistribute any `.BIN` weights.
+### Included clean-room files
 
-| SD root filename | UI label (`imenu_catalog.h`) | Slot / index | Size (B) | Body CRC-32 (`w5`) | Header `w8` | File SHA-256 | Exact upstream source |
-| --- | --- | --- | ---: | --- | ---: | --- | --- |
-| `PCNNP744_V0.BIN` | `V5.1` / `V0 (V5.1)` | Hot-swap target `0` | 1,543,790 | `0x73091afe` | `0` | `47635a40df11edc9f81182e1889db912e755a3c6d0c563a94cdc532d699ae04a` | [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) `optimized_models/ipu/PCNNP744_V5_1.BIN` (same body, upstream `w8=6`, repacked header `w8=0`) |
-| `PCNNP744_E75_PREVIEW.BIN` | `V4_CAL` / `E75 (V4_CAL)` | Hot-swap target `1` | 1,543,790 | `0x36aa22e8` | `8` | `863cd0b37ec20209e4292b81603419ad1684e196b99bd09512488af3958bd582` | Derived from [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) `optimized_models/ipu/PCNNP744_V4.BIN` using `measurement/head_bias.py` with anchor offsets `[+0.75, +0.25, +0.25, 0.0, 0.0]`, header `w8=8` |
-| `PCNNP744_V2.BIN` | `RADAR1` / `V2 (RADAR1, SD卡)` | Hot-swap target `2` | 1,543,790 | `0x8c00d73f` | `2` | `406b9825eb460a4e5fc6f6415d1cb0e6b1259dd30c6ea109805acba5b52282bc` | [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) `optimized_models/ipu/PCNNP744_RADAR1.BIN` (same body, upstream `w8=6`, repacked header `w8=2`) |
-| `BIRD_V4L_576_V1.BIN` | `V2联合` (Core 2 Slot 36) | Slot 36 (576x384 fusion) | 1,150,528 | `0xdef5fa52` (`BC2U`) | n/a | `692b5f40e7d01e2cd87a3fc267f2896d56e1cd66eab8fc87a026614f3e45792e` | [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) `optimized_models/core2_hd/BIRD_V4L_576_V1.BIN` (exact byte match) |
-| `BIRDNP_V2.BIN` | `V2联合` (Core 2 Slot 37) | Slot 37 (ROI verifier) | 1,116,992 | `0x70689b58` (`Z8M1`) | `0` | `144873ec35165a36bc5de12ea01fd09d07e8560ca05c0e04c5da07ccdd15c52c` | [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) `optimized_models/neupro_s/BIRDNP_V2.BIN` (exact byte match) |
+- `src/v43_a/`, `src/v43_b/`, `src/v43_c/`, `src/icon_patch/`, `SHA256SUMS.txt`.
 
-Note on `Z8M1` header repacking. `bird_sd.inc` verifies `words[0]==0x314D385A` (`Z8M1`), `words[1]==1`, `words[2]==0`, `words[4]==1,543,726`, `words[6]==0`, `words[7]==0xB0`, header CRC-32 `words[15]==~crc32(hdr[:0x3C])`, variant `words[8]`, and body CRC-32 `words[5]==~crc32(body)`. When repacking `PCNNP744_V5_1.BIN` as `PCNNP744_V0.BIN` or `PCNNP744_RADAR1.BIN` as `PCNNP744_V2.BIN`, update `words[8]` (`0` or `2`) and recompute `words[15]`.
+### Safety and license
 
-## Model characteristics and when to use each slot
-
-Metrics below are from [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models) `README.zh-CN.md`.
-
-| Scenario | Recommended slot | SD file(s) | Key characteristics |
-| --- | --- | --- | --- |
-| Daily mixed birding, front-facing, tucked-neck, dark plumage (crows, doves) | `V4_CAL` (slot `1`) | `PCNNP744_E75_PREVIEW.BIN` | Eye-recall calibrated from `PCNNP744_V4.BIN` (`[+0.75, +0.25, +0.25, 0.0, 0.0]`). Base `V4` leads total Eye AP30 (`0.5934`), front-facing (`44.0%`), tucked-neck (`59.1%`), dark plumage (`79.7%`), and non-bird clean rate (`91.0%`, `92.5%` with `BIRDNP`). |
-| Dense forest, twigs, reeds, high false-positive risk | `V5.1` (slot `0`) | `PCNNP744_V0.BIN` | Hard-negative reinforced IPU0 detector (`384x256` FP16). Neg800 clean rate `94.9%` idle and `89.4%` during AF-ON, field recall `2,510/2,963`. |
-| Distant tiny birds, sky or open-water search lock-on | `RADAR1` (slot `2`) | `PCNNP744_V2.BIN` | BA2-safe surgical calibration of `PCNNP744_TRUNK1.BIN` (`9,749` frames, `0` unsafe FP16 overflow). Small-bird Top-1 `235/355`, tiny-bird (`12-32 px`) Top-1 `50/103`, twig single-eye false positives `0`. |
-| Distant birds needing high-res verification and twig filtering | `V2联合` (slot `3`) | `BIRD_V4L_576_V1.BIN` + `BIRDNP_V2.BIN` | Core 2 Slot 36 (`576x384` `BC2U`, `27.6 ms` / `22.9 FPS`) for high-res crop verification plus Slot 37 (`96x96` INT16 NeuPro-S, `pcs<=16`, `0` wrap) for sub-pixel eye localization and twig rejection. |
-
-## Included clean-room files
-
-- `src/v43_a/`. Bird AF V2, i-Menu, and `bird_sd.inc` real-device EOF and 64 KB streaming fix.
-- `src/v43_b/`. Video N-Log EVF View Assist fix, build script, and Unicorn tests.
-- `src/v43_c/`. W4-D B1-a No Standby toggle, build script, glyph validator, and Unicorn tests.
-- `src/icon_patch/`. 9 custom 64x38 grayscale icons (`*.png`) and generator scripts (`gen_icons_v430.py`, `build_imenu_v430_icon.py`).
-- `SHA256SUMS.txt`. SHA-256 manifest for every staged file.
-
-## Safety and flashing reminder
-
-- Always run `ZFlashCli revert` (or **Revert / Remove** in `ZFlashKit`) to return to `state=empty` before installing any `.zplugin`.
-- Never stack `.zplugin` packages.
-- License is **AGPL-3.0-or-later**. No warranty is provided.
+- Always run `ZFlashCli revert` (or **Revert / Remove** in `ZFlashKit`) to return to `state=empty` before installing any `.zplugin`. Never stack `.zplugin` packages.
+- Licensed under **AGPL-3.0-or-later**. No warranty is provided.

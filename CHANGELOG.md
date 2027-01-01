@@ -2,6 +2,23 @@
 
 All notable changes to **z502-precapture-c103** are documented in this file.
 
+## [v4.3.0] — 2027-01-02
+
+### Highlights / 核心更新
+
+- **Bird AF `bird_sd.inc` real-device SD fix & i-Menu fixes (`v4.3-A`)**:
+  - Removed the extra 1-byte EOF `HS_SD_READ` probe that returned non-zero on real FileService and replaced 1,508-call 1 KB two-pass pre-read with a 64 B header check plus single-pass `24 x 64 KB` streaming into `HS_BODY_VA` (`0x0A0124C0B0`).
+  - Fixed cold-boot `Word4=3` (`V2联合`) volume readiness retry, acknowledged terminal SD/CRC failures without overwriting `Word4`, and allowed `z502_bird_model_set()` before `HS_STATE_VA` init.
+  - 中文。移除实机精确 EOF 试读报错，改为 64 B 头部校验加单遍 `24x64 KB` 流式加载；修复冷启动 `Word4=3` 等待 `A:` 挂载、失败 ack 不改写 `Word4` 以及未初始化先入邮箱。
+- **Video N-Log EVF View Assist fix (`v4.3-B`)**:
+  - Fixed N-Log View Assist color path using live DRAM truth tables (`2,064 B` at `0x401D5000..0x401D5810`); switching back to Photo M leaves no false color.
+- **No Standby toggle (`v4.3-C`) & custom `R3[4]` icon (`icon_patch`)**:
+  - Added Photo i-Menu `R3[4]` (`不进入待机` / `No Standby`, `492 B` at `0x401CF000..0x401CF1EC`), persisted in `Word4` bit 11 (`0x00000800`) with CRC-8.
+  - Added custom `64x38` grayscale icon `0x7028` and control `0x2559` on LCD and EVF so `R3[4]` no longer shares lens icon `0x7023`.
+- **Clean-room source release & model guide**:
+  - Ships clean-room source code, 9 custom PNG icons, tests, and verified SD model provenance (`YCX81/expeed7-models`: `PCNNP744_V5_1`, `PCNNP744_V4` calibrated `V4_CAL`, `PCNNP744_RADAR1`, `BIRD_V4L_576_V1`, `BIRDNP_V2`).
+  - No prebuilt `.zplugin` attached yet because `v4.3-A` targets `COMBO-v4.2.0-Full` `hotswap.bin` offsets (`30,991 B` delta vs `CleanRoom-v4.2.0`).
+
 ## [v4.1.4] — 2026-12-30
 
 ### Highlights / 核心更新
