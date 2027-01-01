@@ -1,0 +1,33 @@
+{
+  "schema": "z50ii-c103-v4.3-imenu-entry/1",
+  "target_mode": "photo",
+  "target_slot": "R3[4]",
+  "photo_column": 4,
+  "explicit_widget_id": "0x2558",
+  "widget_collision_note": "Photo col 4 MUST map to widget 0x2558 (same column-4 rect on LCD/EVF), NOT 0x2550+4=0x2554 (Video col 0 Log).",
+  "rects": {
+    "lcd": [480, 354, 120, 72],
+    "evf": [608, 645, 96, 58]
+  },
+  "item": {
+    "id": "standby_b1a",
+    "icon_id": "0x7023",
+    "get": "z502_standby_b1a_menu_get",
+    "set": "z502_standby_b1a_menu_set",
+    "recording_lock": false,
+    "zh": {
+      "short": "不进入待机",
+      "title": "不进入待机",
+      "help": "开:不按c3待机时长进入待机",
+      "values": ["关", "开"],
+      "details": ["关闭 (跟随c3设置)", "开 (c3待机不限时)"]
+    },
+    "en": {
+      "short": "No Standby",
+      "title": "Keep Awake (No Standby)",
+      "help": "Override c3 standby timer to No limit.",
+      "values": ["Off", "On"],
+      "details": ["Off (follows c3)", "On (c3 No limit)"]
+    }
+  }
+}

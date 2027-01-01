@@ -1,0 +1,9 @@
+{
+  "standby_b1a.short": "不进入待机",
+  "standby_b1a.title": "不进入待机",
+  "standby_b1a.help": "开:不按c3待机时长进入待机",
+  "standby_b1a.value.0": "关",
+  "standby_b1a.value.1": "开",
+  "standby_b1a.detail.0": "关闭 (跟随c3设置)",
+  "standby_b1a.detail.1": "开 (c3待机不限时)"
+}
