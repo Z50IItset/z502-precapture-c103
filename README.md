@@ -4,7 +4,7 @@
 
 Clean-room persistent NOR firmware plugins (`.zplugin`, SAPLUGIN v6 via **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** / SAPP for one-click install & stock revert) for the **Nikon Z50II running official firmware C1.03**.
 
-All **4 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unmodified stock firmware bytes, `0` third-party model weights)—as long as your camera is on official C1.03, **no unpacked firmware file is required on your computer**:
+All **7 releases below ship as prebuilt clean-room `.zplugin` packages** (`0` unmodified stock firmware bytes, `0` third-party model weights, `0` ELF#2)—as long as your camera is on official C1.03, **no unpacked firmware file is required on your computer**. Most users should install the latest all-in-one **[`v4.3.0` Clean-Room Release](../../releases/tag/v4.3.0)** (`Z50II-C103-CleanRoom-v4.3.0.zplugin`):
 
 | Plugin | Version | Distribution | Hardware Status | Summary |
 |---|---|---|---|---|
@@ -70,6 +70,18 @@ All **4 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
 
 ---
 
+### Plugin 4–7: All-in-One Telephoto, Bird AF, 3-Row `i`-Menu & `v4.3.0` Clean-Room Suite *(Latest Recommended)*
+
+- **Status & Distribution:** Prebuilt **[`Z50II-C103-CleanRoom-v4.3.0.zplugin`](../../releases/tag/v4.3.0)** (`539,386 B`, `47 x 64 KiB` NOR units, SHA-256 `7cdf39eb9da9ffaae56345a8eaa78224cd63fff38892ad11d9424473a466fa7c`) integrates every feature from `V1.1/V1.2`, `v19`, `v1.4` PDAF, `v3.9.2` Bird AF, `v4.1.4` 3-row `i`-menu, and `v4.3.0` fixes into a single clean-room package (`0 B` stock literals, `0 B` weights, `0 B` ELF#2).
+- **What's new in `v4.3.0`:**
+  - **Bird AF `bird_sd.inc` real-device SD fix (`v4.3-A`):** Removes the extra 1-byte EOF probe that failed on camera FileService and switches to a 64 B header check plus single-pass `24 x 64 KB` streaming into `HS_BODY_VA` (`0x0A0124C0B0`). Exposes 3 SD IPU models (`V5.1` -> `PCNNP744_V0.BIN`, `V4_CAL` -> `PCNNP744_E75_PREVIEW.BIN`, `RADAR1` -> `PCNNP744_V2.BIN`, all sourced from [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models); `V2 Fusion` Core 2 Slot 36/37 requires a local Full self-build with ELF#2).
+  - **Video N-Log EVF View Assist fix (`v4.3-B`):** Reverts 2 shared hooks and installs 4 dedicated branch/dirty hooks (`2,064 B` at `0x401D5000`); switching back from N-Log EVF View Assist to Photo M leaves no false color.
+  - **No Standby toggle (`v4.3-C`) + custom `R3[4]` icon (`icon_patch`):** Adds Photo `i`-menu `R3[4]` (`No Standby` / `不进入待机`, `492 B` at `0x401CF000`, persisted in `Word4` bit 11 with CRC-8) with dedicated `64x38` icon `0x7028` / control `0x2559` on LCD and EVF.
+  - **Built on `v4.1.4` & `v3.9.2`:** Retains stock-styled 3-row `i`-menu (D-pad/OK/dials/touch), 3rd-party telephoto lens HUD fix, SNOR power-off persistence, Multi-Log + View Assist + Log NR, Gyroflow 200 Hz telemetry, Bitrate, Orient, 7-word PDAF (`v1.4`), and 5 Bird-AF hooks (`v3.9.2`).
+- **Full release notes & SD model replication table:** [`releases/v4.3.0-cleanroom-20270102/RELEASE_NOTES_v4.3.0.md`](releases/v4.3.0-cleanroom-20270102/RELEASE_NOTES_v4.3.0.md)
+
+---
+
 ## Requirements, Install & Stock Revert
 
 ### Requirements
@@ -77,13 +89,12 @@ All **4 plugins below ship as prebuilt clean-room `.zplugin` packages** (`0` unm
 - **Flashing tool:** **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** (Windows 11 / macOS 12+, [anyz.cam](https://anyz.cam)) + SD card (or `ZFlashCli` for CLI users).
 
 ### Prebuilt Clean-Room `.zplugin` Downloads
-All packages below contain **`0` unmodified stock firmware bytes** and **`0` third-party weights**, ready to flash directly:
-- **Clean-Room 3-in-1 (`V1.1` Pre-Capture + `v19` Battery + Hot-Swap Engine, recommended):** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin` (**[GitHub Releases](../../releases)**, `38,892 B`, `16` NOR units; self-deploy SD models)
-- **Clean-Room Minimal Hot-Swap (`v19` Battery + Hot-Swap Engine):** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin` (**[GitHub Releases](../../releases)**, `32,704 B`, `12` NOR units; self-deploy SD models)
-- **Standalone Battery HUD `v19` (latest anti-sag):** `Z50II-C103-Battery-Icon-Pct-AllProfiles-v19.zplugin` (**[GitHub Releases](../../releases)**, `9` NOR units)
-- **Sealed `v1.1` Combo (`V1.1` Pre-Capture + `v18` Battery):** [`releases/v1.1-combo-c15c30-battv18-20261215/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md) (`23,566 B`, `13` NOR units)
-- **Sealed Standalone Pre-Capture (`V1.1` only — stock battery icon):** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin` (`6,444 B`, `5` NOR units)
-- **Sealed Standalone Battery HUD (legacy `v18`):** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-Battery-Icon-Pct-AllProfiles-v18.zplugin` (`17,378 B`, `9` NOR units)
+All packages below contain **`0` unmodified stock firmware bytes**, **`0` third-party weights**, and **`0` ELF#2**, ready to flash directly:
+- **All-in-One `v4.3.0` Clean-Room Suite *(Latest Recommended)*:** [`Z50II-C103-CleanRoom-v4.3.0.zplugin`](../../releases/tag/v4.3.0) (`539,386 B`, `47` NOR units; 3-row `i`-menu, single-pass SD Bird AF hot-swap, N-Log EVF fix, `R3[4]` No Standby, Gyroflow, Multi-Log, Pre-Cap, PDAF & Bird AF hooks)
+- **Previous All-in-One `v4.1.4` Clean-Room:** **[`v4.1.4` Release](../../releases/tag/v4.1.4)**
+- **Bird AF `v3.9.2` Clean-Room:** **[`v3.9.2` Release](../../releases/tag/v3.9.2)**
+- **Clean-Room 4-in-1 / Standalone PDAF (`v1.4`):** [`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md) (`39,129 B` 4-in-1 / `493 B` standalone PDAF)
+- **Legacy Minimal Bundles (`v1.3` / `v19` / `v1.1`):** **[GitHub Releases](../../releases)** and [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md) (standalone `V1.1` Pre-Capture `6,444 B` / standalone `v19` Battery HUD)
 
 ### Method A: One-Click Install / Revert with ZFlashKit (Recommended)
 1. **Prepare the SD card:** Insert your camera's SD card and let ZFlashKit write the service boot files automatically.
@@ -128,6 +139,8 @@ ZFlashCli.exe --tty COM6 history   # Confirm state=empty
 | **Battery `v18` / `v1.1`** | Z50II 4-profile rendering + `V1.1 + v18` flash (`13` units, `13/13` readback `diff = 0`) | **passed (sealed)** |
 | **Clean-Room Hot-Swap + `v19`** | `src/hotswap/` build gates (`.data/.bss/.got = 0`, `0` relocations) + bidirectional replay check | **passed offline (`apply_sim: PASS`)** |
 | **`v3.9.2` Bird AF (`src/af_step1/` + Slot 36/37 + E7AT v5)** | Capstone (`0` FP/SIMD/LLSC/reloc) + Unicorn (**97/97**) + `Z50II-QEMU` cold boot/LCD-EVF/menu/single-shot/C15 `18` HE NEF | **passed (97/97 + QEMU + field-tested)** |
+| **`v4.1.4` Telephoto + 3-Row `i`-Menu + SNOR Persist** | Unicorn (**11/11**) + `Z50II-QEMU` cold-reboot & dual-screen LCD/EVF visual audit | **passed (11/11 + QEMU)** |
+| **`v4.3.0` Clean-Room Suite (`Z50II-C103-CleanRoom-v4.3.0.zplugin`)** | Three-zeros audit (`0` stock literals / `0` weights / `0` ELF#2) + Unicorn (**5/5**) + WSL `Z50II-QEMU` LiveView / Photo `i`-Menu / `R3[0]` / `R3[4]` (`0x7028`) smoke (`NACK=0`, `UNMODELLED=0`) | **passed (5/5 + QEMU + three-zeros)** |
 
 See [CHANGELOG.md](CHANGELOG.md) for the full `v3.9.2` technical breakdown (Boot Auto-B6, sliced Core 2 Slot 37 `BIRDNP_V2` with `150 ms` cooldown / `300 ms` UI yield, 5 Bird-AF hooks `#4/#5/#7/#8/#16` with `Shadow-S1+G` guards, and `tools/decode_v39_exif_e7at.py`).
 
@@ -169,7 +182,7 @@ python tools/build_v41_2_full.py \
 # 3. Extended local build (legacy v3.2)
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --batt v19 --hotswap --ipu-keys 740,744,754 --bird v4 --out build/v32 --emit-zplugin Z50II-C103-COMBO-v3.2-PreCapV11-BattV19-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754-HotSwap3P-E75.zplugin
 
-# 3. Offline regression suites
+# 4. Offline regression suites
 python tests/test_a2_unicorn_b2.py
 python tests/test_dynappend_unicorn.py
 python tests/test_af_combo_verify.py

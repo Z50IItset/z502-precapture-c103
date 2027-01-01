@@ -4,7 +4,7 @@
 
 适用于 **Nikon Z50II 原厂固件 C1.03** 的纯洁净室持久化 NOR 固件插件（`.zplugin`，SAPLUGIN v6，通过 **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)** / SAPP 一键刷入与恢复原厂）。
 
-以下 **4 个核心插件均提供预编译纯洁净室 `.zplugin` 包**（含 `0` 字节未修改原厂固件、`0` 字节第三方模型权重）——只要相机已升级至官方 C1.03，**电脑端无需任何原厂固件文件即可直接刷入使用**：
+以下 **7 个版本均提供预编译纯洁净室 `.zplugin` 包**（含 `0` 字节未修改原厂固件、`0` 字节第三方模型权重、`0` 字节 ELF#2）——只要相机已升级至官方 C1.03，**电脑端无需任何原厂固件文件即可直接刷入使用**。绝大多数用户直接刷入最新全能合集 **[`v4.3.0` 洁净室 Release](../../releases/tag/v4.3.0)**（`Z50II-C103-CleanRoom-v4.3.0.zplugin`）即可：
 
 | 插件 | 版本 | 获取方式 | 实机状态 | 一句话说明 |
 |---|---|---|---|---|
@@ -73,13 +73,25 @@
 ### 插件 4：EXPEED 7 拍鸟 PDAF 全框宽优化（`v1.4` 纯洁净室包）
 
 - **状态与获取：** **已实机验证并通过 20/20 Unicorn ARM64 门控测试**；预编译包位于 [`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)（构建脚本：`tools/build_pdaf_opt.py`）：
-  - **洁净室 4 合 1（最新推荐）：** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-PdafFullWidth-v1.4.zplugin`（`39,129 B`，17 单元）
+  - **洁净室 4 合 1（经典轻量化）：** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-PdafFullWidth-v1.4.zplugin`（`39,129 B`，17 单元）
   - **独立 PDAF 优化包：** `standalone/Z50II-C103-CleanRoom-PdafFullWidth-v1.4.zplugin`（仅 **`493 B`**，1 个 NOR 单元 `unit 224`）
 - **核心能力（致谢 [Tony-Liu217](https://github.com/Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization)）：**
   1. **防细枝拉前 + 防宽框背景拉穿**：将 `col_span >= 3` 全框宽统一交由原厂 `PairClu (0x40E0CEB0)` 两格抱团共识均值处理；
   2. **竖拍远景小鸟眼保护**：竖拍眼高门限由 `#0xC0 (192)` 放宽至 `#0x60 (96)`；
   3. **眼-头一致性门控放宽 2×**：`#0x15E00 → #0x2BC00`，防止大头框蹭到前景树枝/背景时一票否决干净的鸟眼框。
 - **源码级进阶扩展（不分发上游二进制）：** `src/hotswap_live_bb/` 另提供实机验证通过的 **Core 2 Slot 36 `576×384` 双 NPU 实时融合**与 **`AFInfo2[12..59]` 64 槽连拍零错帧 EXIF 黑匣子**纯源码及零依赖解码器 `tools/decode_v37_exif_bb.py`（详见 [docs/expeed7-pdaf-and-exif-bb.zh-CN.md](docs/expeed7-pdaf-and-exif-bb.zh-CN.md)）。
+
+---
+
+### 插件 5–7：长焦图文全能套件、三行 `i` 菜单与 `v4.3.0` 洁净室合集（最新推荐）
+
+- **状态与获取：** 预编译 **[`Z50II-C103-CleanRoom-v4.3.0.zplugin`](../../releases/tag/v4.3.0)**（`539,386 B`，`47 x 64 KiB` NOR 扇区，SHA-256 `7cdf39eb9da9ffaae56345a8eaa78224cd63fff38892ad11d9424473a466fa7c`）整合了 `V1.1/V1.2`、`v19`、`v1.4` PDAF、`v3.9.2` 拍鸟 AF、`v4.1.4` 三行 `i` 菜单以及 `v4.3.0` 全部修复，严格通过三零合规审计（`0 B` 未修改原厂字节、`0 B` 模型权重、`0 B` ELF#2）。
+- **`v4.3.0` 核心更新：**
+  - **拍鸟热切 SD 读取修复（`v4.3-A`）：** 移除实机 FileService 报错的多余 1 字节 EOF 试读，改为 64 B 头部校验 + 单遍 `24 x 64 KB` 流式加载至 `HS_BODY_VA`（`0x0A0124C0B0`）。洁净室包在 `i` 菜单与热键中提供 3 个 SD IPU 模型（`V5.1` -> `PCNNP744_V0.BIN`、`V4_CAL` -> `PCNNP744_E75_PREVIEW.BIN`、`RADAR1` -> `PCNNP744_V2.BIN`，均源自 [YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)；需 ELF#2 的 `V2联合` 仅限本地完整自建）。
+  - **视频 N-Log EVF View Assist 修复（`v4.3-B`）：** 撤销 2 处共享钩子并安装 4 处专用分支/Dirty 钩子（`0x401D5000`，`2,064 B`），开启 EVF View Assist 后切回 Photo M 档无残留假色。
+  - **不进入待机开关（`v4.3-C`）+ 独立 `R3[4]` 图标（`icon_patch`）：** 照片 `i` 菜单新增 `R3[4]`（`不进入待机`，`492 B` @ `0x401CF000`，`Word4` bit 11 带 CRC-8 断电持久化），配套独立 `64x38` 图标 `0x7028` / 控件 `0x2559`（LCD 与 EVF 双屏）。
+  - **完整继承 `v4.1.4` 与 `v3.9.2`：** 保留原厂风三行 `i` 菜单（实键/拨盘/触摸）、副厂长焦 HUD 修复、SNOR 掉电持久化、Multi-Log + View Assist + 高 ISO 降噪解锁、Gyroflow 200 Hz 陀螺仪、码率/方向、7 字 PDAF 与 5 处拍鸟 AF 钩子。
+- **完整发布说明与 SD 模型对照表：** [`releases/v4.3.0-cleanroom-20270102/RELEASE_NOTES_v4.3.0.md`](releases/v4.3.0-cleanroom-20270102/RELEASE_NOTES_v4.3.0.md)
 
 ---
 
@@ -90,13 +102,12 @@
 - **刷机工具：** **[AnyZcam/ZFlashKit](https://github.com/AnyZcam/ZFlashKit)**（Windows 11 / macOS 12+ 桌面工具，[anyz.cam](https://anyz.cam)）+ 一张 SD 存储卡（高级用户亦可用 `ZFlashCli`）。
 
 ### 可直接下载的预编译纯洁净室 `.zplugin` 包
-以下包均含 **`0` 字节未修改原厂固件**与 **`0` 字节第三方权重**，可直接下载刷入：
-- **洁净室 3 合 1（`V1.1` 预拍 + `v19` 电量 + 纯热切引擎，推荐）：** `Z50II-C103-CleanRoom-PreCapV11-BattV19-HotSwap3P-E75.zplugin`（前往 **[GitHub Releases](../../releases)** 下载，`38,892 B`，16 单元；热切模型需自行放 SD 卡）
-- **洁净室最小热切包（`v19` 电量 + 纯热切引擎）：** `Z50II-C103-CleanRoom-BattV19-HotSwap3P-E75.zplugin`（前往 **[GitHub Releases](../../releases)** 下载，`32,704 B`，12 单元；热切模型需自行放 SD 卡）
-- **独立电量包 `v19`（最新抗跌压版）：** `Z50II-C103-Battery-Icon-Pct-AllProfiles-v19.zplugin`（前往 **[GitHub Releases](../../releases)** 下载，9 单元）
-- **封版 `v1.1` 合体包（`V1.1` 预拍 + `v18` 电量）：** [`releases/v1.1-combo-c15c30-battv18-20261215/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30-BATT-V18.zplugin`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)（`23,566 B`，13 单元）
-- **封版独立预拍包（仅 `V1.1`，保留原厂电池图标）：** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-A2-PreCapture-ENABLE1-RAWONLY-V11-C15C30.zplugin`（`6,444 B`，5 单元）
-- **封版独立电量包（旧版 `v18`）：** `releases/v1.1-combo-c15c30-battv18-20261215/standalone/Z50II-C103-Battery-Icon-Pct-AllProfiles-v18.zplugin`（`17,378 B`，9 单元）
+以下包均含 **`0` 字节未修改原厂固件**、**`0` 字节第三方权重**与 **`0` 字节 ELF#2**，可直接下载刷入：
+- **全能 `v4.3.0` 洁净室合集（最新推荐）：** [`Z50II-C103-CleanRoom-v4.3.0.zplugin`](../../releases/tag/v4.3.0)（`539,386 B`，47 单元；三行 `i` 菜单、单遍 SD 拍鸟热切、N-Log EVF 修复、`R3[4]` 不进入待机、Gyroflow、Multi-Log、预拍、PDAF 与拍鸟 AF 钩子）
+- **上一代全能 `v4.1.4` 洁净室包：** **[`v4.1.4` Release](../../releases/tag/v4.1.4)**
+- **拍鸟 AF `v3.9.2` 洁净室包：** **[`v3.9.2` Release](../../releases/tag/v3.9.2)**
+- **洁净室 4 合 1 / 独立 PDAF（`v1.4`）：** [`releases/v1.4-cleanroom-pdaf-20261223/`](releases/v1.4-cleanroom-pdaf-20261223/RELEASE-README.md)（4 合 1 `39,129 B` / 独立 PDAF `493 B`）
+- **历史轻量化组合与独立包（`v1.3` / `v19` / `v1.1`）：** **[GitHub Releases](../../releases)** 与 [`releases/v1.1-combo-c15c30-battv18-20261215/`](releases/v1.1-combo-c15c30-battv18-20261215/RELEASE-README.md)（独立 `V1.1` 预拍 `6,444 B` / 独立 `v19` 电量 HUD）
 
 ### 方式一：使用 ZFlashKit 图形界面安装与恢复（推荐）
 1. **准备存储卡：** 将相机 SD 卡插入电脑，按 ZFlashKit 提示自动写入服务引导文件。
@@ -141,6 +152,8 @@ ZFlashCli.exe --tty COM6 history   # 确认 state=empty
 | **电量 `v18` / `v1.1`** | Z50II 真机四模显示 + `V1.1 + v18` 合体刷写（13 单元、`13/13` 回读 `diff = 0`） | **已封版实机通过** |
 | **纯洁净室热切 + `v19`** | `src/hotswap/` 编译门禁（`.data/.bss/.got = 0`、`0` relocations）+ 双向回放校验 | **离线通过 (`apply_sim: PASS`)** |
 | **`v3.9.2` 拍鸟 AF（`src/af_step1/` + Slot 36/37 + E7AT v5）** | Capstone（`0` FP/SIMD/LLSC/重定位）+ Unicorn（**97/97**）+ `Z50II-QEMU` 冷启/双屏/菜单/单拍/C15 `18` HE NEF | **全部通过 (97/97 + QEMU + 真机实测)** |
+| **`v4.1.4` 长焦全能 + 三行 `i` 菜单 + SNOR 持久化** | Unicorn（**11/11**）+ `Z50II-QEMU` 关机冷重启与 LCD/EVF 双屏视觉终审 | **通过 (11/11 + QEMU)** |
+| **`v4.3.0` 洁净室全能合集（`Z50II-C103-CleanRoom-v4.3.0.zplugin`）** | 三零审计（`0` 原厂字面量 / `0` 权重 / `0` ELF#2）+ Unicorn（**5/5**）+ WSL `Z50II-QEMU` LiveView / 照片 `i` 菜单 / `R3[0]` / `R3[4]`（`0x7028`）冒烟（`NACK=0`、`UNMODELLED=0`） | **通过 (5/5 + QEMU + 三零合规)** |
 
 详见 [CHANGELOG.md](CHANGELOG.md)（含 Boot Auto-B6、Core 2 Slot 37 `BIRDNP_V2` 分片防卡顿调度 + `150 ms` 冷却/`300 ms` 按键让路、5 处鸟类 AF 钩子 `#4/#5/#7/#8/#16` 与 `Shadow-S1+G` 护栏，以及 `tools/decode_v39_exif_e7at.py`）。
 
@@ -182,7 +195,7 @@ python tools/build_v41_2_full.py \
 # 3. 旧版完整本地构建（v3.2）
 python tools/build_af_combo.py --eg /path/to/eg2295_0103d0.bi --z8-arena /path/to/arena_v35.bin --e7-models /path/to/expeed7-models --batt v19 --hotswap --ipu-keys 740,744,754 --bird v4 --out build/v32 --emit-zplugin Z50II-C103-COMBO-v3.2-PreCapV11-BattV19-SinglePointAF-DynAF-Bird744V4-Animal740-Airplane754-HotSwap3P-E75.zplugin
 
-# 3. 离线回归校验
+# 4. 离线回归校验
 python tests/test_a2_unicorn_b2.py
 python tests/test_dynappend_unicorn.py
 python tests/test_af_combo_verify.py
