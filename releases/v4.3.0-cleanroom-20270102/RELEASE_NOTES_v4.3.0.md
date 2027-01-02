@@ -25,11 +25,24 @@
 
 | SD 根目录文件名 | 菜单标签 | 大小 (B) | Body CRC-32 (`w5`) | `w8` | 上游来源与复刻方式 | 特点与适用场景 |
 | --- | --- | ---: | --- | ---: | --- | --- |
-| `PCNNP744_V0.BIN` | `V5.1` | 1,543,790 | `0x73091afe` | `0` | `optimized_models/ipu/PCNNP744_V5_1.BIN`（同载荷，重封 `w8=0`） | 硬负样本强化版（Neg800 净帧待机 `94.9%` / AF-ON `89.4%`），适合杂乱林地、枯枝、芦苇防误报。 |
-| `PCNNP744_E75_PREVIEW.BIN` | `V4_CAL` | 1,543,790 | `0x36aa22e8` | `8` | `PCNNP744_V4.BIN` + `measurement/head_bias.py` 偏置 `[+0.75, +0.25, +0.25, 0.0, 0.0]`，重封 `w8=8` | 基底 `V4` 总眼部 AP30 第一（`0.5934`），正面/缩颈/暗羽最佳，净帧 `91.0%`，日常综合拍鸟首选。 |
-| `PCNNP744_V2.BIN` | `RADAR1` | 1,543,790 | `0x8c00d73f` | `2` | `optimized_models/ipu/PCNNP744_RADAR1.BIN`（同载荷，重封 `w8=2`） | BA2 安全高召回雷达（小鸟 `235/355`，极小鸟 `50/103`，枯枝误报 `0`），适合远景小鸟与天空搜寻。 |
-| `BIRD_V4L_576_V1.BIN` | `V2联合`（Slot 36） | 1,150,528 | `0xdef5fa52`（`BC2U`） | 无 | `optimized_models/core2_hd/BIRD_V4L_576_V1.BIN`（逐字节一致） | `576x384` 高清副 NPU（`27.6 ms` / `22.9 FPS`），增强远鸟复核。 |
-| `BIRDNP_V2.BIN` | `V2联合`（Slot 37） | 1,116,992 | `0x70689b58`（`Z8M1`） | `0` | `optimized_models/neupro_s/BIRDNP_V2.BIN`（逐字节一致） | `96x96` INT16 NeuPro-S（`pcs<=16`，`0` 回绕），负责鸟眼精定位与滤树枝。 |
+| `PCNNP744_V0.BIN` | `V5.1` | 1,543,790 | `0x73091afe` | `0` | `optimized_models/ipu/PCNNP744_V5_1.BIN`（同载荷，重封 `w8=0`） | 林鸟硬负样本强化版（Hard 500 `42.30` / 留出 `Test 80` `36.63`）。适合杂乱林地、枯枝、芦苇防误报，**不要用于飞板**（FlowBIF-v5 `23.54` 低于原厂）。 |
+| `PCNNP744_E75_PREVIEW.BIN` | `V4_CAL` | 1,543,790 | `0x36aa22e8` | `8` | `PCNNP744_V4.BIN` + `measurement/head_bias.py` 偏置 `[+0.75, +0.25, +0.25, 0.0, 0.0]`，重封 `w8=8` | 中近距重眼点与极低空景误报（Hard 眼点 `49.0%`、空水空天误报仅 `2.7%`）。适合近距呆鸟/暗羽，**不要用于飞板**（FlowBIF-v5 `23.99`）。 |
+| `PCNNP744_V2.BIN` | `RADAR1` | 1,543,790 | `0x8c00d73f` | `2` | `optimized_models/ipu/PCNNP744_RADAR1.BIN`（同载荷，重封 `w8=2`） | **飞板与远距小鸟首选**（FlowBIF-v5 `49.12`，同管线超原厂 `+10.89`，空水误报 `18.8%` 低于原厂 `24.5%`；Hard 留出 `Test 80` `54.07`）。 |
+| `BIRD_V4L_576_V1.BIN` | `V2联合`（Slot 36） | 1,150,528 | `0xdef5fa52`（`BC2U`） | 无 | `optimized_models/core2_hd/BIRD_V4L_576_V1.BIN`（逐字节一致） | `576x384` 高清副 NPU（`27.6 ms` / `22.9 FPS`），增强远鸟复核（需本地完整构建）。 |
+| `BIRDNP_V2.BIN` | `V2联合`（Slot 37） | 1,116,992 | `0x70689b58`（`Z8M1`） | `0` | `optimized_models/neupro_s/BIRDNP_V2.BIN`（逐字节一致） | `96x96` INT16 NeuPro-S（`pcs<=16`，`0` 回绕），负责鸟眼精定位与滤树枝（需本地完整构建）。 |
+
+#### 离线实测对照（`aoyukkk/forest-bird-af` 公开集，同管线对比）
+
+使用 Z50II C1.03 固件自带 `744` 解码表（`eg2295_0103d0.bi` 原厂 `PCNNP744` 与 Z8 C3.11 逐字节一致，`body_sha256 = e8d371e7...39722b`）在公开 **Benchmark 500 Hard**（500 张难例）与 **FlowBIF-v5 Open 40**（40 段 24 fps 飞板视频 / `7,680` 帧，`Frame-24` 无状态赛道）同管线 `float32` 实测结果如下：
+
+| 模型 | Hard 500 (`v4`) ↑ | Hard 留出 `Test 80` ↑ | Hard 眼点 `4px` | FlowBIF `STGU-125` ↑ | 飞板远距 / 横飞 / 起飞 | 空水空天误报 ↓ | 推荐场景 |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| **Z50II C1.03 原厂** | 25.23 | 18.21 | 25.5% | 38.23 | 7.5 / 65.6 / 77.5 | 24.5% | 基准对照 |
+| **`V5.1` (`PCNNP744_V0.BIN`)** | **42.30** | **36.63** | 49.5% | 23.54 | 9.9 / 43.9 / 55.9 | 37.5% | 林地呆鸟、杂枝防误报（勿拍飞板） |
+| **`V4_CAL` (`PCNNP744_E75_PREVIEW.BIN`)** | 26.92 | 26.84 | **49.0%** | 23.99 | 0.6 / 37.9 / 50.0 | **2.7%** | 中近距重眼点、极低空景误报（勿拍飞板） |
+| **`RADAR1` (`PCNNP744_V2.BIN`)** | 78.72\* | **54.07** | 82.3%\* | **49.12** | **20.4 / 75.6 / 83.5** | **18.8%** | **飞板、远距小鸟、开阔水面起飞** |
+
+> **口径说明：** ① `RADAR1` 在 Hard 500 的 `Train 340`（`85.94`）明显高于留出 `Test 80`（`54.07`），存在公开训练集重叠，标 `*` 项不可作盲测分，请以留出 `Test 80`（`54.07`）与全新发布的 FlowBIF-v5 飞板分（`49.12`）为准；② FlowBIF-v5 管线采用 `PyTorch float32 + PIL.BILINEAR`，同机原厂比仓库 `FP16-RTZ` 硬件回放基线（`33.70`）系统性偏高 `+4.53`，4 档内部相对分差完全可比，跨品牌横向对比时按 `-4.5` 分折算（`RADAR1` 折合约 `44.6`，高于 `Frame-24` 赛道原厂旗舰）；③ 离线测试仅反映单帧 IPU 主体检测精度，不计入 `v4.3.0` 固件内 7-word PDAF 与 5 处拍鸟 AF 伺服钩子的实拍闭环收益。
 
 ---
 
@@ -50,6 +63,19 @@ This release publishes the **prebuilt clean-room `Z50II-C103-CleanRoom-v4.3.0.zp
 - **Bird AF switching and i-Menu (`v4.3-A`)**. Cold-boot `Word4=3` waits for volume `A:`; `bird_hs_poll_c()` acknowledges terminal failures without changing `Word4`; `z502_bird_model_set()` accepts calls before `HS_STATE_VA` init. `src/v43_a/bird_sd.inc` removes the extra 1-byte EOF read that failed on real FileService and switches to a 64 B header check plus single-pass `24 x 64 KB` streaming into `HS_BODY_VA` (`0x0A0124C0B0`).
 - **Video N-Log EVF View Assist fix (`v4.3-B`)**. Reverted 2 shared hooks, added 2 branch hooks, and updated 2 dirty hooks (`0x401D5000..0x401D5810`, `2,064 B`). Switching back to Photo M leaves no false color.
 - **No Standby toggle (`v4.3-C`) and custom `R3[4]` icon (`icon_patch`)**. Added Photo i-Menu `R3[4]` (`492 B` at `0x401CF000..0x401CF1EC`), persisted in `Word4` bit 11 (`0x00000800`) with CRC-8, and custom `64x38` icon `0x7028` / control `0x2559` (LCD `0x401DC000`, EVF `0x401DD000`).
+
+### Offline SD Model Benchmark (`aoyukkk/forest-bird-af`, Same-Pipeline Comparison)
+
+Z50II C1.03 stock `PCNNP744` is byte-identical to Z8 C3.11 (`body_sha256 = e8d371e7...39722b`). Measured offline with Z50II C1.03's own 744 decoder tables on public **Benchmark 500 Hard** (`500` frames) and **FlowBIF-v5 Open 40** (`40` pure-BIF 24 fps clips / `7,680` frames, `Frame-24` stateless track):
+
+| Model | Hard 500 (`v4`) ↑ | Held-out `Test 80` ↑ | Hard Eye `4px` | FlowBIF `STGU-125` ↑ | Distant / Pan / Takeoff | Empty Sky/Water FAR ↓ | Best Use |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| **Z50II C1.03 Stock** | 25.23 | 18.21 | 25.5% | 38.23 | 7.5 / 65.6 / 77.5 | 24.5% | Factory baseline |
+| **`V5.1` (`PCNNP744_V0.BIN`)** | **42.30** | **36.63** | 49.5% | 23.54 | 9.9 / 43.9 / 55.9 | 37.5% | Cluttered woods / branches (avoid for BIF) |
+| **`V4_CAL` (`PCNNP744_E75_PREVIEW.BIN`)** | 26.92 | 26.84 | **49.0%** | 23.99 | 0.6 / 37.9 / 50.0 | **2.7%** | Perched close/mid eye lock, ultra-low empty FAR (avoid for BIF) |
+| **`RADAR1` (`PCNNP744_V2.BIN`)** | 78.72\* | **54.07** | 82.3%\* | **49.12** | **20.4 / 75.6 / 83.5** | **18.8%** | **Bird-in-Flight (BIF), distant small birds, open takeoff** |
+
+> **Notes:** (1) `RADAR1` shows `Train 340` (`85.94`) vs `Test 80` (`54.07`) overlap on Hard 500; treat `*` as public-set replay and rely on held-out `Test 80` (`54.07`) and newly published FlowBIF-v5 (`49.12`). (2) The `float32 + PIL.BILINEAR` FlowBIF pipeline reads `+4.53` above the frozen `FP16-RTZ` stock replay (`33.70`), so subtract ~`4.5` when comparing against external `Frame-24` flagships (`RADAR1` ~`44.6`, still above stock flagships). (3) Offline detector scores do not measure the in-camera gains from `v4.3.0`'s 7-word PDAF and 5 Bird-AF servo hooks.
 
 ### Included clean-room files
 
