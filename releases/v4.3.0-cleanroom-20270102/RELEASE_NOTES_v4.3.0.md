@@ -33,16 +33,21 @@
 
 #### 离线实测对照（`aoyukkk/forest-bird-af` 公开集，同管线对比）
 
-使用 Z50II C1.03 固件自带 `744` 解码表（`eg2295_0103d0.bi` 原厂 `PCNNP744` 与 Z8 C3.11 逐字节一致，`body_sha256 = e8d371e7...39722b`）在公开 **Benchmark 500 Hard**（500 张难例）与 **FlowBIF-v5 Open 40**（40 段 24 fps 飞板视频 / `7,680` 帧，`Frame-24` 无状态赛道）同管线 `float32` 实测结果如下：
+使用 Z50II C1.03 固件自带 `744` 解码表（`eg2295_0103d0.bi` 原厂 `PCNNP744` 与 Z8 C3.11 逐字节一致，`body_sha256 = e8d371e7...39722b`）在公开 **Benchmark 1500 `v2-HQ` 难例 500**（品牌中立 SAM 2.1 掩码重标 + 零超参 `hierarchical-af-ap-v1` 三级 AF AP）与 **FlowBIF-v5 Open 40**（40 段 24 fps 飞板视频 / `7,680` 帧，`Frame-24` 无状态赛道）同管线 `float32` 实测结果如下：
 
-| 模型 | Hard 500 (`v4`) ↑ | Hard 留出 `Test 80` ↑ | Hard 眼点 `4px` | FlowBIF `STGU-125` ↑ | 飞板远距 / 横飞 / 起飞 | 空水空天误报 ↓ | 推荐场景 |
-| --- | ---: | ---: | ---: | ---: | --- | ---: | --- |
-| **Z50II C1.03 原厂** | 25.23 | 18.21 | 25.5% | 38.23 | 7.5 / 65.6 / 77.5 | 24.5% | 基准对照 |
-| **`V5.1` (`PCNNP744_V0.BIN`)** | **42.30** | **36.63** | 49.5% | 23.54 | 9.9 / 43.9 / 55.9 | 37.5% | 林地呆鸟、杂枝防误报（勿拍飞板） |
-| **`V4_CAL` (`PCNNP744_E75_PREVIEW.BIN`)** | 26.92 | 26.84 | **49.0%** | 23.99 | 0.6 / 37.9 / 50.0 | **2.7%** | 中近距重眼点、极低空景误报（勿拍飞板） |
-| **`RADAR1` (`PCNNP744_V2.BIN`)** | 78.72\* | **54.07** | 82.3%\* | **49.12** | **20.4 / 75.6 / 83.5** | **18.8%** | **飞板、远距小鸟、开阔水面起飞** |
+| 模型 | Hard `v4` ↑ | 留出 `Test 80` (`v4`) ↑ | `v2-HQ` `Eye AP` | `v2-HQ` 三级均分 / `Te80` ↑ | `v2-HQ` `Bird AP@50` | FlowBIF `STGU-125` ↑ | 飞板远距 / 横飞 / 起飞 | 空水空天误报 ↓ | 推荐场景 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| **Z50II C1.03 原厂** | 25.23 | 18.21 | 12.44 | 28.69 / 24.97 | 10.58 | 38.23 | 7.5 / 65.6 / 77.5 | 24.5% | 基准对照 |
+| **`V5.1` (`PCNNP744_V0.BIN`)** | **42.30** | **36.63** | 29.13 | **44.63 / 38.65** | **36.31** | 23.54 | 9.9 / 43.9 / 55.9 | 37.5% | 林地呆鸟、杂枝防误报（勿拍飞板） |
+| **`V4_CAL` (`PCNNP744_E75_PREVIEW.BIN`)** | 26.92 | 26.84 | **32.40** | 38.97 / 32.11 | 19.93 | 23.99 | 0.6 / 37.9 / 50.0 | **2.7%** | 中近距重眼点、极低空景误报（勿拍飞板） |
+| **`RADAR1` (`PCNNP744_V2.BIN`)** | 78.72\* | **54.07** | 56.64\* | 75.72\* / **58.63** | 58.87\* | **49.12** | **20.4 / 75.6 / 83.5** | **18.8%** | **飞板、远距小鸟、开阔水面起飞** |
 
-> **口径说明：** ① `RADAR1` 在 Hard 500 的 `Train 340`（`85.94`）明显高于留出 `Test 80`（`54.07`），存在公开训练集重叠，标 `*` 项不可作盲测分，请以留出 `Test 80`（`54.07`）与全新发布的 FlowBIF-v5 飞板分（`49.12`）为准；② FlowBIF-v5 管线采用 `PyTorch float32 + PIL.BILINEAR`，同机原厂比仓库 `FP16-RTZ` 硬件回放基线（`33.70`）系统性偏高 `+4.53`，4 档内部相对分差完全可比，跨品牌横向对比时按 `-4.5` 分折算（`RADAR1` 折合约 `44.6`，高于 `Frame-24` 赛道原厂旗舰）；③ 离线测试仅反映单帧 IPU 主体检测精度，不计入 `v4.3.0` 固件内 7-word PDAF 与 5 处拍鸟 AF 伺服钩子的实拍闭环收益。
+> **口径说明：** ① `Benchmark 1500 v2-HQ` 的常规 500 含未公开本地原片、空景 500 未随仓分发像素，因此新模型仅在 500/500 SHA-256 冻结的 Hard 500 与留出 `Test 80` 上实测（同机原厂 `v2-HQ` 三级均分 `28.69` 与仓库冻结 `ref:z8_stock` `28.74` 仅差 `-0.05`）；② `RADAR1` 在 Hard 500 的 `Train 340`（`85.94`）明显高于留出 `Test 80`（`54.07`），存在公开训练集重叠，标 `*` 项不可作盲测分，请以留出 `Test 80`（`v4 54.07` / 三级均分 `58.63`）与全新发布的 FlowBIF-v5 飞板分（`49.12`）为准；③ FlowBIF-v5 管线采用 `PyTorch float32 + PIL.BILINEAR`，同机原厂比仓库 `FP16-RTZ` 硬件回放基线（`33.70`）系统性偏高 `+4.53`，4 档内部相对分差完全可比，跨品牌横向对比时按 `-4.5` 分折算（`RADAR1` 折合约 `44.6`，高于 `Frame-24` 赛道原厂旗舰）；④ 离线测试仅反映单帧 IPU 主体检测精度，不计入 `v4.3.0` 固件内 7-word PDAF 与 5 处拍鸟 AF 伺服钩子的实拍闭环收益。
+
+### 致谢
+
+- 衷心感谢 **[aoyukkk/forest-bird-af](https://github.com/aoyukkk/forest-bird-af)** 开源高质量的林鸟与飞板评测基准（Benchmark 500 Hard、Benchmark 1500 `v2-HQ` 品牌中立重标与 `hierarchical-af-ap-v1` 三级 AF AP、FlowBIF-v5 Open 40 `STGU-125`），为 Z50II SD 模型选型提供了客观、可复现的离线量化依据。
+- 衷心感谢 **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)**（YCX81 & RdWing）训练并开源 `PCNNP744_V5_1`、`V4`、`RADAR1` 以及 Core 2 / NeuPro-S 扩展模型与评测工具。
 
 ---
 
@@ -66,16 +71,21 @@ This release publishes the **prebuilt clean-room `Z50II-C103-CleanRoom-v4.3.0.zp
 
 ### Offline SD Model Benchmark (`aoyukkk/forest-bird-af`, Same-Pipeline Comparison)
 
-Z50II C1.03 stock `PCNNP744` is byte-identical to Z8 C3.11 (`body_sha256 = e8d371e7...39722b`). Measured offline with Z50II C1.03's own 744 decoder tables on public **Benchmark 500 Hard** (`500` frames) and **FlowBIF-v5 Open 40** (`40` pure-BIF 24 fps clips / `7,680` frames, `Frame-24` stateless track):
+Z50II C1.03 stock `PCNNP744` is byte-identical to Z8 C3.11 (`body_sha256 = e8d371e7...39722b`). Measured offline with Z50II C1.03's own 744 decoder tables on public **Benchmark 1500 `v2-HQ` Hard 500** (brand-neutral SAM 2.1 mask re-annotation + zero-hyperparameter `hierarchical-af-ap-v1` 3-tier AF AP) and **FlowBIF-v5 Open 40** (`40` pure-BIF 24 fps clips / `7,680` frames, `Frame-24` stateless track):
 
-| Model | Hard 500 (`v4`) ↑ | Held-out `Test 80` ↑ | Hard Eye `4px` | FlowBIF `STGU-125` ↑ | Distant / Pan / Takeoff | Empty Sky/Water FAR ↓ | Best Use |
-| --- | ---: | ---: | ---: | ---: | --- | ---: | --- |
-| **Z50II C1.03 Stock** | 25.23 | 18.21 | 25.5% | 38.23 | 7.5 / 65.6 / 77.5 | 24.5% | Factory baseline |
-| **`V5.1` (`PCNNP744_V0.BIN`)** | **42.30** | **36.63** | 49.5% | 23.54 | 9.9 / 43.9 / 55.9 | 37.5% | Cluttered woods / branches (avoid for BIF) |
-| **`V4_CAL` (`PCNNP744_E75_PREVIEW.BIN`)** | 26.92 | 26.84 | **49.0%** | 23.99 | 0.6 / 37.9 / 50.0 | **2.7%** | Perched close/mid eye lock, ultra-low empty FAR (avoid for BIF) |
-| **`RADAR1` (`PCNNP744_V2.BIN`)** | 78.72\* | **54.07** | 82.3%\* | **49.12** | **20.4 / 75.6 / 83.5** | **18.8%** | **Bird-in-Flight (BIF), distant small birds, open takeoff** |
+| Model | Hard `v4` ↑ | Held-out `Test 80` (`v4`) ↑ | `v2-HQ` `Eye AP` | `v2-HQ` Tier-3 Mean / `Te80` ↑ | `v2-HQ` `Bird AP@50` | FlowBIF `STGU-125` ↑ | Distant / Pan / Takeoff | Empty Sky/Water FAR ↓ | Best Use |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| **Z50II C1.03 Stock** | 25.23 | 18.21 | 12.44 | 28.69 / 24.97 | 10.58 | 38.23 | 7.5 / 65.6 / 77.5 | 24.5% | Factory baseline |
+| **`V5.1` (`PCNNP744_V0.BIN`)** | **42.30** | **36.63** | 29.13 | **44.63 / 38.65** | **36.31** | 23.54 | 9.9 / 43.9 / 55.9 | 37.5% | Cluttered woods / branches (avoid for BIF) |
+| **`V4_CAL` (`PCNNP744_E75_PREVIEW.BIN`)** | 26.92 | 26.84 | **32.40** | 38.97 / 32.11 | 19.93 | 23.99 | 0.6 / 37.9 / 50.0 | **2.7%** | Perched close/mid eye lock, ultra-low empty FAR (avoid for BIF) |
+| **`RADAR1` (`PCNNP744_V2.BIN`)** | 78.72\* | **54.07** | 56.64\* | 75.72\* / **58.63** | 58.87\* | **49.12** | **20.4 / 75.6 / 83.5** | **18.8%** | **Bird-in-Flight (BIF), distant small birds, open takeoff** |
 
-> **Notes:** (1) `RADAR1` shows `Train 340` (`85.94`) vs `Test 80` (`54.07`) overlap on Hard 500; treat `*` as public-set replay and rely on held-out `Test 80` (`54.07`) and newly published FlowBIF-v5 (`49.12`). (2) The `float32 + PIL.BILINEAR` FlowBIF pipeline reads `+4.53` above the frozen `FP16-RTZ` stock replay (`33.70`), so subtract ~`4.5` when comparing against external `Frame-24` flagships (`RADAR1` ~`44.6`, still above stock flagships). (3) Offline detector scores do not measure the in-camera gains from `v4.3.0`'s 7-word PDAF and 5 Bird-AF servo hooks.
+> **Notes:** (1) `Benchmark 1500 v2-HQ` Ordinary 500 contains private photos and Negative 500 pixels are not bundled, so new models are evaluated on the 500/500 SHA-256-verified Hard 500 and held-out `Test 80` cohorts (same-camera stock `v2-HQ` Tier-3 Mean `28.69` matches frozen `ref:z8_stock` `28.74` within `-0.05`). (2) `RADAR1` shows `Train 340` (`85.94`) vs `Test 80` (`54.07`) overlap on Hard 500; treat `*` as public-set replay and rely on held-out `Test 80` (`v4 54.07` / Tier-3 Mean `58.63`) and newly published FlowBIF-v5 (`49.12`). (3) The `float32 + PIL.BILINEAR` FlowBIF pipeline reads `+4.53` above the frozen `FP16-RTZ` stock replay (`33.70`), so subtract ~`4.5` when comparing against external `Frame-24` flagships (`RADAR1` ~`44.6`, still above stock flagships). (4) Offline detector scores do not measure the in-camera gains from `v4.3.0`'s 7-word PDAF and 5 Bird-AF servo hooks.
+
+### Acknowledgements
+
+- Sincere thanks to **[aoyukkk/forest-bird-af](https://github.com/aoyukkk/forest-bird-af)** for open-sourcing the forest-bird and BIF evaluation suites (Benchmark 500 Hard, Benchmark 1500 `v2-HQ` brand-neutral re-annotation with `hierarchical-af-ap-v1`, and FlowBIF-v5 Open 40 `STGU-125`), enabling objective, reproducible SD model selection for the Z50II.
+- Sincere thanks to **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)** (YCX81 & RdWing) for training and sharing `PCNNP744_V5_1`, `V4`, `RADAR1`, Core 2 / NeuPro-S models, and measurement tooling.
 
 ### Included clean-room files
 

@@ -221,7 +221,8 @@ python tests/test_af_combo_verify.py
 
 - **[RdWing/z63patch](https://github.com/RdWing/z63patch)** — 提供了无表 5 钩子 A2 预拍摄生命周期架构（`mark` / `keep` / `re-store` / `fill` / `release`）的核心思路。
 - **[South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection)** — 提供了单点 AF 主体侦测竞技场、双框共存桩及 `06-dynamic-area.md` 动态区域 AF 研究成果。
-- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)（YCX81 & RdWing）** 与 **[YCX81/z8-extended](https://github.com/YCX81/z8-extended)** — 感谢提供重新训练的 EXPEED 7 主体侦测 IPU 权重（`PCNNP744_V4/V3/V2.BIN`、`PCNNP740.BIN`、`PCNNP754.BIN`）、Core 2 Slot 36/37 扩展架构（`BIRD_V4L_576_V1` / `BIRDNP_V2`）及评测基准方法。
+- **[YCX81/expeed7-models](https://github.com/YCX81/expeed7-models)（YCX81 & RdWing）** 与 **[YCX81/z8-extended](https://github.com/YCX81/z8-extended)** — 感谢提供重新训练的 EXPEED 7 主体侦测 IPU 权重（`PCNNP744_V5_1/RADAR1/V4/V3/V2.BIN`、`PCNNP740.BIN`、`PCNNP754.BIN`）、Core 2 Slot 36/37 扩展架构（`BIRD_V4L_576_V1` / `BIRDNP_V2`）及评测工具。
+- **[aoyukkk/forest-bird-af](https://github.com/aoyukkk/forest-bird-af)** — 衷心感谢开源林鸟与飞板离线评测基准（Benchmark 500 Hard、Benchmark 1500 `v2-HQ` 品牌中立 SAM 2.1 重标与 `hierarchical-af-ap-v1` 三级 AF AP、FlowBIF-v5 Open 40 `STGU-125` 飞板视频赛道），为 Z50II `v4.3.0` SD 鸟类模型的场景化选型提供了客观、可复现的量化依据。
 - **[NNIIYYYX/e7.5-preview](https://github.com/NNIIYYYX/e7.5-preview)** 与 **[KFusen/expeed7-NeuralAEAF](https://github.com/KFusen/expeed7-NeuralAEAF)** — 衷心感谢新模型开发者 **NNIIYYYX** 与 **KFusen** 持续训练与分享新一代 EXPEED 7 鸟类识别预览模型（`PCNNP744_E75_PREVIEW.BIN`）及神经对焦研究成果，让 Z50II 也能通过 SD 卡免重启热切体验前沿识别能力。
 - **[Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization](https://github.com/Tony-Liu217/Nikon-Z8-Expeed7-AF-Research-and-Optimization)** — 提供了尼康 EXPEED 7 拍鸟连拍微脱焦实测与对焦遥测机理分析参考。
 - **[BCLWC/Z502-Patch](https://github.com/BCLWC/Z502-Patch)** — 提供了 Z50II 原生双语菜单注入、镜头焦距/距离 HUD、ICM-42605 200 Hz 陀螺仪（Gyroflow `.MOV` / `.gcsv`）、视频码率倍率与 `tkhd` 旋转矩阵等长焦拍摄核心模块参考。
